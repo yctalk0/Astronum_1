@@ -87,7 +87,7 @@ export default function PredictionResult() {
       {/* Top Banner Image */}
       <div className="relative h-48 overflow-hidden">
         <img 
-          src="https://readdy.ai/api/search-image?query=mystical%20golden%20astrology%20wheel%20mandala%20cosmic%20purple%20space%20background%20numerology%20sacred%20geometry%20ancient%20symbols%20spiritual%20divine%20energy%20chakra%20meditation&width=375&height=192&seq=banner-top&orientation=landscape"
+          src="https://placehold.co/375x192.png"
           alt="Numerology Banner"
           className="w-full h-full object-cover"
         />
@@ -101,7 +101,7 @@ export default function PredictionResult() {
           >
             <i className="ri-arrow-left-line text-white text-lg"></i>
           </button>
-          <div className="w-10"></div>
+          
           <div className="relative">
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
