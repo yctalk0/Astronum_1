@@ -1,0 +1,256 @@
+
+'use client';
+
+import { useMemo, useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import PredictionChart from './PredictionChart';
+import DetailedAnalysis from './DetailedAnalysis';
+import { calculateNumerology } from '../lib/numerologyCalculator';
+
+interface UserData {
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
+}
+
+export default function PredictionResult() {
+  const router = useRouter();
+  const [userData, setUserData] = useState<UserData | null>(null);
+  const [showDetailedAnalysis, setShowDetailedAnalysis] = useState(false);
+  const [showProfileMenu, setShowProfileMenu] = useState(false);
+
+  useEffect(() => {
+    const storedUserData = localStorage.getItem('userData');
+    if (storedUserData) {
+      setUserData(JSON.parse(storedUserData));
+    } else {
+      // Redirect to home if no data is found, maybe after a small delay
+      router.push('/');
+    }
+  }, [router]);
+
+  const prediction = useMemo(() => {
+    if (!userData) return null;
+    return calculateNumerology(userData.firstName, userData.dateOfBirth);
+  }, [userData]);
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const options: Intl.DateTimeFormatOptions = { 
+      weekday: 'long', 
+      month: 'long', 
+      day: 'numeric' 
+    };
+    return date.toLocaleDateString('en-US', options);
+  };
+
+  const handleLogout = () => {
+    setShowProfileMenu(false);
+    localStorage.removeItem('userData');
+    router.push('/');
+  };
+
+  if (showDetailedAnalysis) {
+    if (!userData) return null;
+    return (
+      <DetailedAnalysis 
+        userData={userData} 
+        onBack={() => setShowDetailedAnalysis(false)} 
+      />
+    );
+  }
+  
+  if (!userData || !prediction) {
+    return (
+        <div className="flex items-center justify-center min-h-screen bg-gray-900 text-white">
+            Loading...
+        </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-900">
+      {/* Top Banner Image */}
+      <div className="relative h-48 overflow-hidden">
+        <img 
+          src="https://readdy.ai/api/search-image?query=mystical%20golden%20astrology%20wheel%20mandala%20cosmic%20purple%20space%20background%20numerology%20sacred%20geometry%20ancient%20symbols%20spiritual%20divine%20energy%20chakra%20meditation&width=375&height=192&seq=banner-top&orientation=landscape"
+          alt="Numerology Banner"
+          className="w-full h-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60"></div>
+        
+        {/* Header overlay on banner */}
+        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4">
+          <button
+            onClick={() => router.push('/')}
+            className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
+          >
+            <i className="ri-arrow-left-line text-white text-lg"></i>
+          </button>
+          <div className="w-10"></div>
+          <div className="relative">
+            <button
+              onClick={() => setShowProfileMenu(!showProfileMenu)}
+              className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
+            >
+              <i className="ri-user-line text-white text-lg"></i>
+            </button>
+            
+            {/* Profile Menu Dropdown */}
+            {showProfileMenu && (
+              <div className="absolute right-0 top-12 w-48 bg-gray-800/95 backdrop-blur-sm rounded-xl border border-gray-700/50 shadow-lg z-[9999]">
+                <div className="p-3 border-b border-gray-700/50">
+                  <div className="text-white font-medium text-sm capitalize">{userData.firstName} {userData.lastName}</div>
+                  <div className="text-gray-400 text-xs">{formatDate(userData.dateOfBirth)}</div>
+                </div>
+                <div className="p-2">
+                  <Link href="/profile" className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
+                    <i className="ri-user-settings-line mr-3 text-base"></i>
+                    Profile Settings
+                  </Link>
+                  <button className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
+                    <i className="ri-notification-line mr-3 text-base"></i>
+                    Notifications
+                  </button>
+                  <button className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
+                    <i className="ri-history-line mr-3 text-base"></i>
+                    Reading History
+                  </button>
+                  <button className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
+                    <i className="ri-help-line mr-3 text-base"></i>
+                    Help & Support
+                  </button>
+                  <div className="border-t border-gray-700/50 mt-2 pt-2">
+                    <button 
+                      onClick={handleLogout}
+                      className="w-full flex items-center px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg text-sm transition-colors"
+                    >
+                      <i className="ri-logout-box-r-line mr-3 text-base"></i>
+                      Logout
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+        
+        {/* Title at bottom left */}
+        <div className="absolute bottom-4 left-4">
+          <h1 className="text-lg font-bold text-white">Daily Numerology</h1>
+        </div>
+      </div>
+
+      {/* Click outside to close menu */}
+      {showProfileMenu && (
+        <div 
+          className="fixed inset-0 z-[9998]" 
+          onClick={() => setShowProfileMenu(false)}
+        ></div>
+      )}
+
+      <div className="px-4 pb-6 bg-gray-900 pt-2">
+        {/* User info section - positioned under banner */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-2 mb-4 border border-gray-700/50 -mt-6 relative z-10">
+          <div className="flex items-center justify-between">
+            {/* Left side - Name and Date */}
+            <div className="text-left">
+              <h2 className="text-xl font-bold text-white capitalize mb-0.5">{userData.firstName} {userData.lastName}</h2>
+              <p className="text-white/80 text-xs mb-0">{formatDate(userData.dateOfBirth)}</p>
+            </div>
+            
+            {/* Right side - Life Path and Destiny Numbers */}
+            <div className="flex space-x-6">
+              <div className="text-center">
+                <div className="text-xs text-white/70 mb-0.5">Life Path</div>
+                <div className="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center mx-auto">
+                  <span className="text-white font-bold text-sm">{prediction.lifePathNumber}</span>
+                </div>
+              </div>
+              <div className="text-center">
+                <div className="text-xs text-white/70 mb-0.5">Destiny</div>
+                <div className="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center mx-auto">
+                  <span className="text-white font-bold text-sm">{prediction.nameNumber}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Prediction Chart */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 mb-4 border border-gray-700/50">
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-semibold text-white">Today's mood prediction as per Numerology</h3>
+            <button className="text-gray-400 hover:text-white">
+              <i className="ri-close-line text-lg"></i>
+            </button>
+          </div>
+          <PredictionChart predictions={prediction.dailyPredictions} />
+        </div>
+
+        {/* Lucky Numbers */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+          <div className="flex items-center mb-3">
+            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-hashtag text-white text-sm"></i>
+            </div>
+            <h3 className="text-base font-semibold text-white">Lucky Numbers</h3>
+          </div>
+          <p className="text-gray-300 text-sm leading-relaxed">
+            Today's lucky numbers are {prediction.luckyNumbers.join(', ')}. Use these numbers for important decisions or activities.
+          </p>
+        </div>
+
+        {/* Lucky Colors */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+          <div className="flex items-center mb-3">
+            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-palette-line text-white text-sm"></i>
+            </div>
+            <h3 className="text-base font-semibold text-white">Lucky Colors</h3>
+          </div>
+          <p className="text-gray-300 text-sm leading-relaxed">
+            Wear or surround yourself with {prediction.luckyColors.map(c => c.name).join(' and ')} today for enhanced positive energy and success.
+          </p>
+        </div>
+
+        {/* Favorable Activities */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+          <div className="flex items-center mb-3">
+            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-calendar-check-line text-white text-sm"></i>
+            </div>
+            <h3 className="text-base font-semibold text-white">Favorable Activities</h3>
+          </div>
+          <p className="text-gray-300 text-sm leading-relaxed">
+            {prediction.predictionText}
+          </p>
+        </div>
+
+        {/* Auspicious Timing */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-6 border border-gray-700/50">
+          <div className="flex items-center mb-3">
+            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-time-line text-white text-sm"></i>
+            </div>
+            <h3 className="text-base font-semibold text-white">Auspicious Timing</h3>
+          </div>
+          <p className="text-gray-300 text-sm leading-relaxed">
+            Most favorable hours: 10 AM - 12 PM and 3 PM - 5 PM. Plan important tasks during these times.
+          </p>
+        </div>
+
+        {/* Get Detailed Analysis Button */}
+        <button 
+          onClick={() => setShowDetailedAnalysis(true)}
+          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4 px-6 rounded-xl font-bold text-base hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg"
+        >
+          Get Detailed Analysis
+        </button>
+      </div>
+    </div>
+  );
+}
+
+    
