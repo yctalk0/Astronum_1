@@ -31,7 +31,7 @@ export default function UserForm() {
       };
       // Store data in localStorage to be accessed by the prediction page
       localStorage.setItem('userData', JSON.stringify(userData));
-      router.push('/PredictionResult');
+      router.push(`/PredictionResult?firstName=${userData.firstName}&lastName=${userData.lastName}&dateOfBirth=${userData.dateOfBirth}`);
     }
   };
 

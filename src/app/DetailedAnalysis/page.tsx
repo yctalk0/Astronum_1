@@ -2,7 +2,7 @@
 'use client';
 
 import { useMemo, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
 
 interface UserData {
@@ -14,16 +14,26 @@ interface UserData {
 export default function DetailedAnalysis() {
   const [userData, setUserData] = useState<UserData | null>(null);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    const storedUserData = localStorage.getItem('userData');
-    if (storedUserData) {
-      setUserData(JSON.parse(storedUserData));
+    const firstName = searchParams.get('firstName');
+    const lastName = searchParams.get('lastName');
+    const dateOfBirth = searchParams.get('dateOfBirth');
+
+    if (firstName && lastName && dateOfBirth) {
+      setUserData({ firstName, lastName, dateOfBirth });
     } else {
-      // Redirect or handle case where user data is not available
-      router.push('/');
+      // Fallback to localStorage if URL params are not present
+      const storedUserData = localStorage.getItem('userData');
+      if (storedUserData) {
+        setUserData(JSON.parse(storedUserData));
+      } else {
+        // Redirect or handle case where user data is not available
+        router.push('/');
+      }
     }
-  }, [router]);
+  }, [router, searchParams]);
 
   const analysis = useMemo(() => {
     if (!userData) return null;

@@ -2,10 +2,9 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
-import Link from 'next/link';
 import PredictionChart from '../PredictionChart/page';
 import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 interface UserData {
   firstName: string;
@@ -17,14 +16,28 @@ export default function PredictionResult() {
   const [userData, setUserData] = useState<UserData | null>(null);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const router = useRouter();
-
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    const storedUserData = localStorage.getItem('userData');
-    if (storedUserData) {
-      setUserData(JSON.parse(storedUserData));
+    const firstName = searchParams.get('firstName');
+    const lastName = searchParams.get('lastName');
+    const dateOfBirth = searchParams.get('dateOfBirth');
+
+    if (firstName && lastName && dateOfBirth) {
+      const data = { firstName, lastName, dateOfBirth };
+      setUserData(data);
+      // Also save to localStorage so it persists for the detailed analysis page
+      localStorage.setItem('userData', JSON.stringify(data));
+    } else {
+       // Fallback to localStorage if URL params are not present
+      const storedUserData = localStorage.getItem('userData');
+      if (storedUserData) {
+        setUserData(JSON.parse(storedUserData));
+      } else {
+        router.push('/');
+      }
     }
-  }, []);
+  }, [router, searchParams]);
 
   const prediction = useMemo(() => {
     if (!userData) return null;
@@ -51,6 +64,7 @@ export default function PredictionResult() {
   }, [userData]);
 
   const formatDate = (dateString: string) => {
+    if (!dateString) return '';
     const date = new Date(dateString);
     const options: Intl.DateTimeFormatOptions = { 
       weekday: 'long', 
@@ -71,7 +85,9 @@ export default function PredictionResult() {
   }
 
   const handleDetailedAnalysisClick = () => {
-    router.push('/DetailedAnalysis');
+     if (!userData) return;
+    const { firstName, lastName, dateOfBirth } = userData;
+    router.push(`/DetailedAnalysis?firstName=${firstName}&lastName=${lastName}&dateOfBirth=${dateOfBirth}`);
   };
 
   const handleProfileClick = () => {
