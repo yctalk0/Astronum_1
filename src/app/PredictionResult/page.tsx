@@ -74,6 +74,10 @@ export default function PredictionResult() {
     router.push('/DetailedAnalysis');
   };
 
+  const handleProfileClick = () => {
+    router.push('/profile');
+  };
+
   if (!userData || !prediction) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
@@ -85,7 +89,7 @@ export default function PredictionResult() {
   return (
     <div className="min-h-screen bg-gray-900">
       {/* Top Banner Image */}
-      <div className="relative h-48 overflow-hidden">
+      <div className="relative h-48">
         <img 
           src="https://placehold.co/375x192.png"
           alt="Numerology Banner"
@@ -94,7 +98,7 @@ export default function PredictionResult() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60"></div>
         
         {/* Header overlay on banner */}
-        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-50">
+        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-[10000]">
           <button
             onClick={onBack}
             className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
@@ -118,10 +122,10 @@ export default function PredictionResult() {
                   <div className="text-gray-400 text-xs">{formatDate(userData.dateOfBirth)}</div>
                 </div>
                 <div className="p-2">
-                  <Link href="/profile" className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
+                  <button onClick={handleProfileClick} className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
                     <i className="ri-user-settings-line mr-3 text-base"></i>
                     Profile Settings
-                  </Link>
+                  </button>
                   <button className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
                     <i className="ri-notification-line mr-3 text-base"></i>
                     Notifications
