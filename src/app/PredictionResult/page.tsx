@@ -78,6 +78,10 @@ export default function PredictionResult() {
     router.push('/profile');
   };
 
+  const handleNotificationsClick = () => {
+    router.push('/notifications');
+  };
+
   if (!userData || !prediction) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
@@ -126,7 +130,7 @@ export default function PredictionResult() {
                     <i className="ri-user-settings-line mr-3 text-base"></i>
                     Profile Settings
                   </button>
-                  <button className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
+                  <button onClick={handleNotificationsClick} className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
                     <i className="ri-notification-line mr-3 text-base"></i>
                     Notifications
                   </button>
