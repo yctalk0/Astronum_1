@@ -94,7 +94,7 @@ export default function PredictionResult() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60"></div>
         
         {/* Header overlay on banner */}
-        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-20">
+        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-50">
           <button
             onClick={onBack}
             className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
