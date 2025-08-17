@@ -1,0 +1,372 @@
+
+'use client';
+
+import { useMemo } from 'react';
+import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
+
+
+interface DetailedAnalysisProps {
+  userData: {
+    firstName: string;
+    lastName: string;
+    dateOfBirth: string;
+  };
+  onBack: () => void;
+}
+
+export default function DetailedAnalysis({ userData, onBack }: DetailedAnalysisProps) {
+  const analysis = useMemo(() => {
+    const { firstName, dateOfBirth } = userData;
+    const lifePathNumber = calculateLifePathNumber(new Date(dateOfBirth));
+    const nameNumber = calculateExpressionNumber(firstName);
+    const luckyNumbers = Array.from({length: 3}, () => Math.floor(Math.random() * 30) + 1)
+    const luckyColors = [{name: 'Blue', hex: '#3B82F6'},{name: 'Green', hex: '#10B981'}];
+    return { lifePathNumber, nameNumber, luckyNumbers, luckyColors };
+  }, [userData]);
+
+  const getLifePathMeaning = (number: number) => {
+    const meanings: { [key: number]: { title: string; description: string; traits: string[] } } = {
+      1: {
+        title: "The Leader",
+        description: "You are a natural-born leader with strong independence and pioneering spirit. Your path involves creating new opportunities and inspiring others to follow your vision.",
+        traits: ["Independent", "Ambitious", "Innovative", "Confident", "Determined"]
+      },
+      2: {
+        title: "The Peacemaker",
+        description: "You excel in cooperation and partnerships. Your sensitivity and diplomatic nature make you an excellent mediator and team player.",
+        traits: ["Cooperative", "Sensitive", "Diplomatic", "Patient", "Supportive"]
+      },
+      3: {
+        title: "The Creative Communicator",
+        description: "Your life path is filled with creativity, self-expression, and joy. You have a natural talent for inspiring others through art, words, or performance.",
+        traits: ["Creative", "Expressive", "Optimistic", "Charismatic", "Artistic"]
+      },
+      4: {
+        title: "The Builder",
+        description: "You are practical, reliable, and methodical. Your mission is to build solid foundations and create lasting structures in all areas of life.",
+        traits: ["Practical", "Reliable", "Hardworking", "Organized", "Loyal"]
+      },
+      5: {
+        title: "The Free Spirit",
+        description: "Adventure, freedom, and variety drive your life path. You're meant to experience diverse cultures, ideas, and ways of life.",
+        traits: ["Adventurous", "Versatile", "Curious", "Progressive", "Dynamic"]
+      },
+      6: {
+        title: "The Nurturer",
+        description: "Your path involves caring for others and creating harmony. Family, home, and community are central to your life's purpose.",
+        traits: ["Caring", "Responsible", "Protective", "Healing", "Compassionate"]
+      },
+      7: {
+        title: "The Seeker",
+        description: "You are on a spiritual quest for truth and wisdom. Your analytical mind and intuitive abilities lead to deep understanding.",
+        traits: ["Analytical", "Spiritual", "Intuitive", "Mysterious", "Wise"]
+      },
+      8: {
+        title: "The Achiever",
+        description: "Material mastery and business acumen define your path. You're meant to achieve success in the material world while maintaining integrity.",
+        traits: ["Ambitious", "Practical", "Authoritative", "Efficient", "Results-oriented"]
+      },
+      9: {
+        title: "The Humanitarian",
+        description: "Your purpose involves serving humanity and completing cycles. You're meant to be a beacon of wisdom and compassion for others.",
+        traits: ["Compassionate", "Generous", "Wise", "Universal", "Charitable"]
+      }
+    };
+    return meanings[number] || meanings[1];
+  };
+
+  const getNameNumberMeaning = (number: number) => {
+    const meanings: { [key: number]: { focus: string; strengths: string[] } } = {
+      1: { focus: "Leadership and Independence", strengths: ["Natural leadership", "Innovation", "Self-reliance"] },
+      2: { focus: "Cooperation and Harmony", strengths: ["Team work", "Diplomacy", "Emotional intelligence"] },
+      3: { focus: "Creative Expression", strengths: ["Artistic abilities", "Communication", "Inspiration"] },
+      4: { focus: "Structure and Stability", strengths: ["Organization", "Reliability", "Persistence"] },
+      5: { focus: "Freedom and Adventure", strengths: ["Adaptability", "Curiosity", "Progressive thinking"] },
+      6: { focus: "Service and Care", strengths: ["Nurturing", "Healing", "Responsibility"] },
+      7: { focus: "Wisdom and Analysis", strengths: ["Research", "Intuition", "Spiritual insight"] },
+      8: { focus: "Material Success", strengths: ["Business acumen", "Authority", "Achievement"] },
+      9: { focus: "Universal Service", strengths: ["Compassion", "Wisdom", "Global thinking"] }
+    };
+    return meanings[number] || meanings[1];
+  };
+
+  const lifePathMeaning = getLifePathMeaning(analysis.lifePathNumber);
+  const nameMeaning = getNameNumberMeaning(analysis.nameNumber);
+
+  return (
+    <div className="min-h-screen bg-gray-900">
+      {/* Header */}
+      <div className="sticky top-0 z-50 bg-gray-900/95 backdrop-blur-sm border-b border-gray-700/50">
+        <div className="flex items-center justify-between px-4 py-4">
+          <button
+            onClick={onBack}
+            className="w-10 h-10 flex items-center justify-center bg-gray-800 rounded-full"
+          >
+            <i className="ri-arrow-left-line text-white text-lg"></i>
+          </button>
+          <h1 className="text-lg font-bold text-white">Detailed Analysis</h1>
+          <div className="w-10"></div>
+        </div>
+      </div>
+
+      <div className="px-4 pb-6">
+        {/* Personal Numbers Overview */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+          <h2 className="text-lg font-bold text-white mb-4 text-center">Your Numerology Profile</h2>
+          <div className="text-center mb-4">
+            <h3 className="text-xl font-bold text-white capitalize">{userData.firstName} {userData.lastName}</h3>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-gray-700/50 rounded-xl p-3 text-center">
+              <div className="text-xs text-gray-300 mb-1">Life Path Number</div>
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                <span className="text-white font-bold text-lg">{analysis.lifePathNumber}</span>
+              </div>
+              <div className="text-xs text-white font-medium">{lifePathMeaning.title}</div>
+            </div>
+            <div className="bg-gray-700/50 rounded-xl p-3 text-center">
+              <div className="text-xs text-gray-300 mb-1">Destiny Number</div>
+              <div className="w-12 h-12 bg-gradient-to-r from-teal-500 to-green-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                <span className="text-white font-bold text-lg">{analysis.nameNumber}</span>
+              </div>
+              <div className="text-xs text-white font-medium">Your Expression</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Life Path Analysis */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+          <div className="flex items-center mb-3">
+            <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-road-map-line text-white text-sm"></i>
+            </div>
+            <h3 className="text-base font-semibold text-white">Life Path Analysis</h3>
+          </div>
+          <div className="mb-3">
+            <h4 className="text-purple-300 font-medium text-sm mb-2">{lifePathMeaning.title}</h4>
+            <p className="text-gray-300 text-sm leading-relaxed mb-3">{lifePathMeaning.description}</p>
+          </div>
+          <div>
+            <h5 className="text-white text-sm font-medium mb-2">Core Traits:</h5>
+            <div className="flex flex-wrap gap-2">
+              {lifePathMeaning.traits.map((trait, index) => (
+                <span key={index} className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded-lg text-xs">
+                  {trait}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Destiny Number Analysis */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+          <div className="flex items-center mb-3">
+            <div className="w-6 h-6 bg-teal-500 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-star-line text-white text-sm"></i>
+            </div>
+            <h3 className="text-base font-semibold text-white">Destiny Number Analysis</h3>
+          </div>
+          <div className="mb-3">
+            <h4 className="text-teal-300 font-medium text-sm mb-2">{nameMeaning.focus}</h4>
+            <p className="text-gray-300 text-sm leading-relaxed mb-3">
+              Your name vibrates with the energy of number {analysis.nameNumber}, which influences how you express yourself and interact with the world.
+            </p>
+          </div>
+          <div>
+            <h5 className="text-white text-sm font-medium mb-2">Key Strengths:</h5>
+            <div className="space-y-1">
+              {nameMeaning.strengths.map((strength, index) => (
+                <div key={index} className="flex items-center text-sm text-gray-300">
+                  <i className="ri-checkbox-circle-line text-teal-400 text-xs mr-2"></i>
+                  {strength}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Lucky Elements Expanded */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+          <div className="flex items-center mb-3">
+            <div className="w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-gift-line text-white text-sm"></i>
+            </div>
+            <h3 className="text-base font-semibold text-white">Your Lucky Elements</h3>
+          </div>
+          
+          <div className="space-y-4">
+            <div>
+              <h4 className="text-yellow-300 text-sm font-medium mb-2">Lucky Numbers</h4>
+              <div className="flex gap-2">
+                {analysis.luckyNumbers.map((number, index) => (
+                  <div key={index} className="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
+                    <span className="text-gray-900 font-bold text-sm">{number}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-gray-400 text-xs mt-2">Use these for important decisions, lottery tickets, or dates</p>
+            </div>
+
+            <div>
+              <h4 className="text-yellow-300 text-sm font-medium mb-2">Lucky Colors</h4>
+              <div className="flex gap-2 mb-2">
+                {analysis.luckyColors.map((color, index) => (
+                  <div key={index} className="flex items-center">
+                    <div 
+                      className="w-6 h-6 rounded-full mr-2 border border-gray-600"
+                      style={{ backgroundColor: color.hex }}
+                    ></div>
+                    <span className="text-gray-300 text-sm">{color.name}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-gray-400 text-xs">Wear or surround yourself with these colors for enhanced energy</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Compatibility Insights */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+          <div className="flex items-center mb-3">
+            <div className="w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-heart-line text-white text-sm"></i>
+            </div>
+            <h3 className="text-base font-semibold text-white">Relationship Compatibility</h3>
+          </div>
+          <div className="space-y-3">
+            <div>
+              <h4 className="text-pink-300 text-sm font-medium mb-2">Most Compatible Numbers</h4>
+              <div className="flex gap-2 mb-2">
+                {[1, 5, 7].filter(n => n !== analysis.lifePathNumber).slice(0, 2).map((num, index) => (
+                  <div key={index} className="bg-pink-500/20 text-pink-300 px-2 py-1 rounded-lg text-sm">
+                    {num}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h4 className="text-pink-300 text-sm font-medium mb-2">Challenging Numbers</h4>
+              <div className="flex gap-2">
+                {[4, 8].filter(n => n !== analysis.lifePathNumber).slice(0, 2).map((num, index) => (
+                  <div key={index} className="bg-red-500/20 text-red-300 px-2 py-1 rounded-lg text-sm">
+                    {num}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Career Guidance */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+          <div className="flex items-center mb-3">
+            <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-briefcase-line text-white text-sm"></i>
+            </div>
+            <h3 className="text-base font-semibold text-white">Career & Life Purpose</h3>
+          </div>
+          <div className="space-y-3">
+            <div>
+              <h4 className="text-blue-300 text-sm font-medium mb-2">Ideal Career Paths</h4>
+              <div className="text-gray-300 text-sm space-y-1">
+                {analysis.lifePathNumber === 1 && (
+                  <>
+                    <div>• Leadership roles, Entrepreneurship</div>
+                    <div>• Management, Innovation fields</div>
+                  </>
+                )}
+                {analysis.lifePathNumber === 2 && (
+                  <>
+                    <div>• Counseling, Mediation, HR</div>
+                    <div>• Healthcare, Social work</div>
+                  </>
+                )}
+                {analysis.lifePathNumber === 3 && (
+                  <>
+                    <div>• Arts, Entertainment, Writing</div>
+                    <div>• Marketing, Public speaking</div>
+                  </>
+                )}
+                {analysis.lifePathNumber === 4 && (
+                  <>
+                    <div>• Engineering, Construction</div>
+                    <div>• Accounting, Project management</div>
+                  </>
+                )}
+                {analysis.lifePathNumber === 5 && (
+                  <>
+                    <div>• Travel, Sales, Media</div>
+                    <div>• Adventure sports, Tourism</div>
+                  </>
+                )}
+                {analysis.lifePathNumber === 6 && (
+                  <>
+                    <div>• Healthcare, Teaching</div>
+                    <div>• Childcare, Interior design</div>
+                  </>
+                )}
+                {analysis.lifePathNumber === 7 && (
+                  <>
+                    <div>• Research, Science, Spirituality</div>
+                    <div>• Psychology, Investigation</div>
+                  </>
+                )}
+                {analysis.lifePathNumber === 8 && (
+                  <>
+                    <div>• Business, Finance, Real estate</div>
+                    <div>• Corporate leadership, Banking</div>
+                  </>
+                )}
+                {analysis.lifePathNumber === 9 && (
+                  <>
+                    <div>• Humanitarian work, Teaching</div>
+                    <div>• Healing arts, Global causes</div>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Monthly Forecast */}
+        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-6 border border-gray-700/50">
+          <div className="flex items-center mb-3">
+            <div className="w-6 h-6 bg-indigo-500 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-calendar-line text-white text-sm"></i>
+            </div>
+            <h3 className="text-base font-semibold text-white">This Month's Focus</h3>
+          </div>
+          <div className="space-y-3">
+            <div className="bg-indigo-500/10 rounded-lg p-3">
+              <h4 className="text-indigo-300 text-sm font-medium mb-2">Key Themes</h4>
+              <p className="text-gray-300 text-sm leading-relaxed">
+                {analysis.lifePathNumber <= 3 ? 
+                  "Focus on personal growth and new beginnings. Your creative energies are heightened, making it an excellent time for starting projects." :
+                  analysis.lifePathNumber <= 6 ?
+                  "Stability and relationships take center stage. Strengthen your foundations and nurture important connections." :
+                  "Spiritual growth and inner wisdom guide your path. Trust your intuition and seek deeper understanding."
+                }
+              </p>
+            </div>
+            <div>
+              <h4 className="text-indigo-300 text-sm font-medium mb-2">Action Steps</h4>
+              <div className="text-gray-300 text-sm space-y-1">
+                <div>• Set clear intentions aligned with your life path</div>
+                <div>• Use your lucky numbers in important decisions</div>
+                <div>• Wear your lucky colors during key meetings</div>
+                <div>• Practice meditation or reflection daily</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button 
+          onClick={onBack}
+          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4 px-6 rounded-xl font-bold text-base hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg"
+        >
+          Back to Daily Prediction
+        </button>
+      </div>
+    </div>
+  );
+}

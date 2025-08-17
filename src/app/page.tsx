@@ -31,7 +31,7 @@ export default function UserForm() {
       };
       // Store data in localStorage to be accessed by the prediction page
       localStorage.setItem('userData', JSON.stringify(userData));
-      router.push('/prediction');
+      router.push('/PredictionResult');
     }
   };
 
@@ -291,5 +291,3 @@ export default function UserForm() {
     </div>
   );
 }
-
-    

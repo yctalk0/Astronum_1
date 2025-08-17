@@ -2,11 +2,11 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import PredictionChart from './PredictionChart';
-import DetailedAnalysis from './DetailedAnalysis';
-import { calculateNumerology } from '../lib/numerologyCalculator';
+import PredictionChart from '../PredictionChart/page';
+import DetailedAnalysis from '../DetailedAnalysis/page';
+import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
+import { useRouter } from 'next/navigation';
 
 interface UserData {
   firstName: string;
@@ -15,24 +15,41 @@ interface UserData {
 }
 
 export default function PredictionResult() {
-  const router = useRouter();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [showDetailedAnalysis, setShowDetailedAnalysis] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const router = useRouter();
+
 
   useEffect(() => {
     const storedUserData = localStorage.getItem('userData');
     if (storedUserData) {
       setUserData(JSON.parse(storedUserData));
-    } else {
-      // Redirect to home if no data is found, maybe after a small delay
-      router.push('/');
     }
-  }, [router]);
+  }, []);
 
   const prediction = useMemo(() => {
     if (!userData) return null;
-    return calculateNumerology(userData.firstName, userData.dateOfBirth);
+    const { firstName, dateOfBirth } = userData;
+    const lifePathNumber = calculateLifePathNumber(new Date(dateOfBirth));
+    const nameNumber = calculateExpressionNumber(firstName);
+    const dailyPredictions = {
+      health: Math.floor(Math.random() * 51) + 50,
+      energy: Math.floor(Math.random() * 51) + 50,
+      money: Math.floor(Math.random() * 51) + 50,
+      love: Math.floor(Math.random() * 51) + 50,
+      emotions: Math.floor(Math.random() * 51) + 50,
+      intuition: Math.floor(Math.random() * 51) + 50,
+      mind: Math.floor(Math.random() * 51) + 50,
+      job: Math.floor(Math.random() * 51) + 50,
+      creativity: Math.floor(Math.random() * 51) + 50,
+    };
+    const luckyNumbers = Array.from({length: 3}, () => Math.floor(Math.random() * 30) + 1)
+    const luckyColors = [{name: 'Blue', hex: '#3B82F6'},{name: 'Green', hex: '#10B981'}];
+    const predictionText = "This is a good day for creative pursuits and starting new projects. Your energy is high.";
+
+
+    return { lifePathNumber, nameNumber, dailyPredictions, luckyNumbers, luckyColors, predictionText };
   }, [userData]);
 
   const formatDate = (dateString: string) => {
@@ -51,6 +68,10 @@ export default function PredictionResult() {
     router.push('/');
   };
 
+  const onBack = () => {
+    router.back();
+  }
+
   if (showDetailedAnalysis) {
     if (!userData) return null;
     return (
@@ -60,12 +81,12 @@ export default function PredictionResult() {
       />
     );
   }
-  
+
   if (!userData || !prediction) {
     return (
-        <div className="flex items-center justify-center min-h-screen bg-gray-900 text-white">
-            Loading...
-        </div>
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <p className="text-white">Loading...</p>
+      </div>
     );
   }
 
@@ -83,7 +104,7 @@ export default function PredictionResult() {
         {/* Header overlay on banner */}
         <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4">
           <button
-            onClick={() => router.push('/')}
+            onClick={onBack}
             className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
           >
             <i className="ri-arrow-left-line text-white text-lg"></i>
@@ -252,5 +273,3 @@ export default function PredictionResult() {
     </div>
   );
 }
-
-    
