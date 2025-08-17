@@ -1,21 +1,32 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
 
-
-interface DetailedAnalysisProps {
-  userData: {
-    firstName: string;
-    lastName: string;
-    dateOfBirth: string;
-  };
-  onBack: () => void;
+interface UserData {
+  firstName: string;
+  lastName: string;
+  dateOfBirth: string;
 }
 
-export default function DetailedAnalysis({ userData, onBack }: DetailedAnalysisProps) {
+export default function DetailedAnalysis() {
+  const [userData, setUserData] = useState<UserData | null>(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    const storedUserData = localStorage.getItem('userData');
+    if (storedUserData) {
+      setUserData(JSON.parse(storedUserData));
+    } else {
+      // Redirect or handle case where user data is not available
+      router.push('/');
+    }
+  }, [router]);
+
   const analysis = useMemo(() => {
+    if (!userData) return null;
     const { firstName, dateOfBirth } = userData;
     const lifePathNumber = calculateLifePathNumber(new Date(dateOfBirth));
     const nameNumber = calculateExpressionNumber(firstName);
@@ -90,6 +101,18 @@ export default function DetailedAnalysis({ userData, onBack }: DetailedAnalysisP
     return meanings[number] || meanings[1];
   };
 
+  const onBack = () => {
+    router.back();
+  }
+
+  if (!analysis || !userData) {
+    return (
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <p className="text-white">Loading...</p>
+      </div>
+    );
+  }
+  
   const lifePathMeaning = getLifePathMeaning(analysis.lifePathNumber);
   const nameMeaning = getNameNumberMeaning(analysis.nameNumber);
 

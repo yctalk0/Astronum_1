@@ -4,7 +4,6 @@
 import { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 import PredictionChart from '../PredictionChart/page';
-import DetailedAnalysis from '../DetailedAnalysis/page';
 import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
 import { useRouter } from 'next/navigation';
 
@@ -16,7 +15,6 @@ interface UserData {
 
 export default function PredictionResult() {
   const [userData, setUserData] = useState<UserData | null>(null);
-  const [showDetailedAnalysis, setShowDetailedAnalysis] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const router = useRouter();
 
@@ -72,15 +70,9 @@ export default function PredictionResult() {
     router.back();
   }
 
-  if (showDetailedAnalysis) {
-    if (!userData) return null;
-    return (
-      <DetailedAnalysis 
-        userData={userData} 
-        onBack={() => setShowDetailedAnalysis(false)} 
-      />
-    );
-  }
+  const handleDetailedAnalysisClick = () => {
+    router.push('/DetailedAnalysis');
+  };
 
   if (!userData || !prediction) {
     return (
@@ -264,7 +256,7 @@ export default function PredictionResult() {
 
         {/* Get Detailed Analysis Button */}
         <button 
-          onClick={() => setShowDetailedAnalysis(true)}
+          onClick={handleDetailedAnalysisClick}
           className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4 px-6 rounded-xl font-bold text-base hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg"
         >
           Get Detailed Analysis
