@@ -94,7 +94,7 @@ export default function PredictionResult() {
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60"></div>
         
         {/* Header overlay on banner */}
-        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4">
+        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-20">
           <button
             onClick={onBack}
             className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
@@ -150,7 +150,7 @@ export default function PredictionResult() {
         </div>
         
         {/* Title at bottom left */}
-        <div className="absolute bottom-4 left-4">
+        <div className="absolute bottom-4 left-4 z-10">
           <h1 className="text-lg font-bold text-white">Daily Numerology</h1>
         </div>
       </div>
