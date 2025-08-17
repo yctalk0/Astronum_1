@@ -99,7 +99,7 @@ export default function PredictionResult() {
       {/* Top Banner Image */}
       <div className="relative h-48">
         <img 
-          src="https://placehold.co/375x192.png"
+          src="/assets/images/image.jpg"
           alt="Numerology Banner"
           className="w-full h-full object-cover"
         />
