@@ -28,9 +28,9 @@ export default function PredictionChart({ predictions }: PredictionChartProps) {
           <div key={category.key} className="flex items-center">
             <div className="w-20 text-sm text-white capitalize font-medium text-left">{category.label}:</div>
             <div className="flex-1 mx-4">
-              <div className="w-full bg-gray-600/40 rounded-full h-5">
+              <div className="w-full bg-gray-600/40 rounded-full h-3">
                 <div
-                  className="h-5 rounded-full transition-all duration-700 ease-out"
+                  className="h-3 rounded-full transition-all duration-700 ease-out"
                   style={{ 
                     width: `${percentage}%`,
                     backgroundColor: category.color,
