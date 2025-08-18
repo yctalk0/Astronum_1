@@ -1,3 +1,4 @@
+
 const CHALDEAN_LETTER_VALUES: { [key: string]: number } = {
   'A': 1, 'I': 1, 'J': 1, 'Q': 1, 'Y': 1,
   'B': 2, 'K': 2, 'R': 2,
@@ -17,15 +18,16 @@ function reduceToSingleDigit(num: number): number {
     return num;
   }
   
-  let s = String(num);
-  while (s.length > 1) {
-    const sum = s.split('').reduce((acc, digit) => acc + parseInt(digit, 10), 0);
-    if (MASTER_NUMBERS.has(sum)) {
-      return sum;
+  let currentNum = num;
+  while (currentNum > 9) {
+    if (MASTER_NUMBERS.has(currentNum)) {
+      return currentNum;
     }
-    s = String(sum);
+    currentNum = String(currentNum)
+      .split('')
+      .reduce((acc, digit) => acc + parseInt(digit, 10), 0);
   }
-  return parseInt(s, 10);
+  return currentNum;
 }
 
 export function calculateLifePathNumber(date: Date): number {
