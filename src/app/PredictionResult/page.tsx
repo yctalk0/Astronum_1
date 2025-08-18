@@ -83,7 +83,7 @@ export default function PredictionResult() {
     return { lifePathNumber, nameNumber };
   }, [userData]);
 
-  const formatDate = (dateString: string) => {
+  const formatDate = (dateString?: string | Date) => {
     if (!dateString) return '';
     const date = new Date(dateString);
     const options: Intl.DateTimeFormatOptions = { 
@@ -221,7 +221,7 @@ export default function PredictionResult() {
             {/* Left side - Name and Date */}
             <div className="text-left">
               <h2 className="text-xl font-bold text-white capitalize mb-0.5">{userData.firstName} {userData.lastName}</h2>
-              <p className="text-white/80 text-xs mb-0">{formatDate(userData.dateOfBirth)}</p>
+              <p className="text-white/80 text-xs mb-0">{formatDate(new Date())}</p>
             </div>
             
             {/* Right side - Life Path and Destiny Numbers */}
