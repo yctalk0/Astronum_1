@@ -340,7 +340,6 @@ export default function UserForm() {
           )}
 
           <div className="mt-6 pt-6 border-t border-gray-700 text-center">
-             <p className="text-sm text-gray-400 mb-3">Already have an account?</p>
              <div className="space-y-3">
                  <form onSubmit={handleLogin} className="space-y-3">
                      <input
