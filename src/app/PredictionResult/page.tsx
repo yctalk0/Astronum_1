@@ -5,6 +5,7 @@ import { useMemo, useState, useEffect } from 'react';
 import PredictionChart from '../PredictionChart/page';
 import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { getDailyPrediction, DailyPredictionOutput } from '@/ai/flows/get-daily-prediction';
 
 interface UserData {
   firstName: string;
@@ -14,6 +15,8 @@ interface UserData {
 
 export default function PredictionResult() {
   const [userData, setUserData] = useState<UserData | null>(null);
+  const [prediction, setPrediction] = useState<DailyPredictionOutput | null>(null);
+  const [loading, setLoading] = useState(true);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -26,10 +29,8 @@ export default function PredictionResult() {
     if (firstName && lastName && dateOfBirth) {
       const data = { firstName, lastName, dateOfBirth };
       setUserData(data);
-      // Also save to localStorage so it persists for the detailed analysis page
       localStorage.setItem('userData', JSON.stringify(data));
     } else {
-       // Fallback to localStorage if URL params are not present
       const storedUserData = localStorage.getItem('userData');
       if (storedUserData) {
         setUserData(JSON.parse(storedUserData));
@@ -39,28 +40,47 @@ export default function PredictionResult() {
     }
   }, [router, searchParams]);
 
-  const prediction = useMemo(() => {
+  useEffect(() => {
+    const fetchPrediction = async () => {
+      if (!userData) return;
+
+      const today = new Date().toDateString();
+      const lastPredictionDate = localStorage.getItem('lastPredictionDate');
+      const storedPrediction = localStorage.getItem('dailyPrediction');
+
+      if (lastPredictionDate === today && storedPrediction) {
+        setPrediction(JSON.parse(storedPrediction));
+        setLoading(false);
+      } else {
+        try {
+          setLoading(true);
+          const result = await getDailyPrediction({
+            firstName: userData.firstName,
+            dateOfBirth: userData.dateOfBirth,
+          });
+          setPrediction(result);
+          localStorage.setItem('dailyPrediction', JSON.stringify(result));
+          localStorage.setItem('lastPredictionDate', today);
+        } catch (error) {
+          console.error("Failed to fetch daily prediction:", error);
+          // Optionally, handle the error in the UI
+        } finally {
+          setLoading(false);
+        }
+      }
+    };
+
+    if (userData) {
+      fetchPrediction();
+    }
+  }, [userData]);
+  
+  const numerologyNumbers = useMemo(() => {
     if (!userData) return null;
     const { firstName, dateOfBirth } = userData;
     const lifePathNumber = calculateLifePathNumber(new Date(dateOfBirth));
     const nameNumber = calculateExpressionNumber(firstName);
-    const dailyPredictions = {
-      health: Math.floor(Math.random() * 51) + 50,
-      energy: Math.floor(Math.random() * 51) + 50,
-      money: Math.floor(Math.random() * 51) + 50,
-      love: Math.floor(Math.random() * 51) + 50,
-      emotions: Math.floor(Math.random() * 51) + 50,
-      intuition: Math.floor(Math.random() * 51) + 50,
-      mind: Math.floor(Math.random() * 51) + 50,
-      job: Math.floor(Math.random() * 51) + 50,
-      creativity: Math.floor(Math.random() * 51) + 50,
-    };
-    const luckyNumbers = Array.from({length: 3}, () => Math.floor(Math.random() * 30) + 1)
-    const luckyColors = [{name: 'Blue', hex: '#3B82F6'},{name: 'Green', hex: '#10B981'}];
-    const predictionText = "This is a good day for creative pursuits and starting new projects. Your energy is high.";
-
-
-    return { lifePathNumber, nameNumber, dailyPredictions, luckyNumbers, luckyColors, predictionText };
+    return { lifePathNumber, nameNumber };
   }, [userData]);
 
   const formatDate = (dateString: string) => {
@@ -76,7 +96,7 @@ export default function PredictionResult() {
 
   const handleLogout = () => {
     setShowProfileMenu(false);
-    localStorage.removeItem('userData');
+    localStorage.clear();
     router.push('/');
   };
 
@@ -102,10 +122,13 @@ export default function PredictionResult() {
     router.push('/history');
   };
 
-  if (!userData || !prediction) {
+  if (loading || !userData || !prediction || !numerologyNumbers) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <p className="text-white">Loading...</p>
+        <div className="text-center">
+            <div className="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-purple-500 mx-auto"></div>
+            <p className="text-white mt-4">Calculating your daily prediction...</p>
+        </div>
       </div>
     );
   }
@@ -206,13 +229,13 @@ export default function PredictionResult() {
               <div className="text-center">
                 <div className="text-xs text-white/70 mb-0.5">Life Path</div>
                 <div className="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center mx-auto">
-                  <span className="text-white font-bold text-sm">{prediction.lifePathNumber}</span>
+                  <span className="text-white font-bold text-sm">{numerologyNumbers.lifePathNumber}</span>
                 </div>
               </div>
               <div className="text-center">
                 <div className="text-xs text-white/70 mb-0.5">Destiny</div>
                 <div className="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center mx-auto">
-                  <span className="text-white font-bold text-sm">{prediction.nameNumber}</span>
+                  <span className="text-white font-bold text-sm">{numerologyNumbers.nameNumber}</span>
                 </div>
               </div>
             </div>
@@ -227,7 +250,7 @@ export default function PredictionResult() {
               <i className="ri-close-line text-lg"></i>
             </button>
           </div>
-          <PredictionChart predictions={prediction.dailyPredictions} />
+          <PredictionChart predictions={prediction.predictions} />
         </div>
 
         {/* Lucky Numbers */}
