@@ -4,49 +4,47 @@
 import { useMemo, useState, useEffect } from 'react';
 import PredictionChart from '../PredictionChart/page';
 import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { getDailyPrediction, DailyPredictionOutput } from '@/ai/flows/get-daily-prediction';
-
-interface UserData {
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-}
+import { auth } from '@/lib/firebase';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { getUserData, UserProfile } from '@/services/user';
 
 export default function PredictionResult() {
-  const [userData, setUserData] = useState<UserData | null>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [userData, setUserData] = useState<UserProfile | null>(null);
   const [prediction, setPrediction] = useState<DailyPredictionOutput | null>(null);
   const [loading, setLoading] = useState(true);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   useEffect(() => {
-    const firstName = searchParams.get('firstName');
-    const lastName = searchParams.get('lastName');
-    const dateOfBirth = searchParams.get('dateOfBirth');
-
-    if (firstName && lastName && dateOfBirth) {
-      const data = { firstName, lastName, dateOfBirth };
-      setUserData(data);
-      localStorage.setItem('userData', JSON.stringify(data));
-    } else {
-      const storedUserData = localStorage.getItem('userData');
-      if (storedUserData) {
-        setUserData(JSON.parse(storedUserData));
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        const profile = await getUserData(currentUser.uid);
+        if (profile) {
+            setUserData(profile);
+        } else {
+            // Handle case where user is authenticated but no profile data is found
+            router.push('/');
+        }
       } else {
+        // User is signed out
         router.push('/');
       }
-    }
-  }, [router, searchParams]);
+    });
+
+    return () => unsubscribe();
+  }, [router]);
 
   useEffect(() => {
     const fetchPrediction = async () => {
       if (!userData) return;
 
       const today = new Date().toDateString();
-      const lastPredictionDate = localStorage.getItem('lastPredictionDate');
-      const storedPrediction = localStorage.getItem('dailyPrediction');
+      const lastPredictionDate = localStorage.getItem(`lastPredictionDate_${user?.uid}`);
+      const storedPrediction = localStorage.getItem(`dailyPrediction_${user?.uid}`);
 
       if (lastPredictionDate === today && storedPrediction) {
         setPrediction(JSON.parse(storedPrediction));
@@ -59,8 +57,10 @@ export default function PredictionResult() {
             dateOfBirth: userData.dateOfBirth,
           });
           setPrediction(result);
-          localStorage.setItem('dailyPrediction', JSON.stringify(result));
-          localStorage.setItem('lastPredictionDate', today);
+          if (user) {
+            localStorage.setItem(`dailyPrediction_${user.uid}`, JSON.stringify(result));
+            localStorage.setItem(`lastPredictionDate_${user.uid}`, today);
+          }
         } catch (error) {
           console.error("Failed to fetch daily prediction:", error);
           // Optionally, handle the error in the UI
@@ -70,10 +70,10 @@ export default function PredictionResult() {
       }
     };
 
-    if (userData) {
+    if (userData && user) {
       fetchPrediction();
     }
-  }, [userData]);
+  }, [userData, user]);
   
   const numerologyNumbers = useMemo(() => {
     if (!userData) return null;
@@ -96,7 +96,7 @@ export default function PredictionResult() {
 
   const handleLogout = () => {
     setShowProfileMenu(false);
-    localStorage.clear();
+    auth.signOut();
     router.push('/');
   };
 

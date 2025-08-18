@@ -1,39 +1,37 @@
 
 'use client';
 
-import { useMemo, useEffect, useState } from 'react';
+import { useMemo, useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { getUserData, UserProfile } from '@/services/user';
 
-interface UserData {
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
-}
-
-export default function DetailedAnalysis() {
-  const [userData, setUserData] = useState<UserData | null>(null);
+function DetailedAnalysisContent() {
+  const [user, setUser] = useState<User | null>(null);
+  const [userData, setUserData] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   useEffect(() => {
-    const firstName = searchParams.get('firstName');
-    const lastName = searchParams.get('lastName');
-    const dateOfBirth = searchParams.get('dateOfBirth');
-
-    if (firstName && lastName && dateOfBirth) {
-      setUserData({ firstName, lastName, dateOfBirth });
-    } else {
-      // Fallback to localStorage if URL params are not present
-      const storedUserData = localStorage.getItem('userData');
-      if (storedUserData) {
-        setUserData(JSON.parse(storedUserData));
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      if (currentUser) {
+        setUser(currentUser);
+        const profile = await getUserData(currentUser.uid);
+        if (profile) {
+            setUserData(profile);
+        } else {
+            router.push('/');
+        }
       } else {
-        // Redirect or handle case where user data is not available
         router.push('/');
       }
-    }
-  }, [router, searchParams]);
+      setLoading(false);
+    });
+    return () => unsubscribe();
+  }, [router]);
+
 
   const analysis = useMemo(() => {
     if (!userData) return null;
@@ -115,7 +113,7 @@ export default function DetailedAnalysis() {
     router.back();
   }
 
-  if (!analysis || !userData) {
+  if (loading || !analysis || !userData) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
         <p className="text-white">Loading...</p>
@@ -402,4 +400,13 @@ export default function DetailedAnalysis() {
       </div>
     </div>
   );
+}
+
+
+export default function DetailedAnalysis() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-gray-900 flex items-center justify-center"><p className="text-white">Loading...</p></div>}>
+            <DetailedAnalysisContent />
+        </Suspense>
+    )
 }

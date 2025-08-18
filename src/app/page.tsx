@@ -1,13 +1,18 @@
 
 'use client';
 
+import * as React from 'react';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, PhoneAuthProvider, signInWithPhoneNumber, RecaptchaVerifier } from 'firebase/auth';
+import { auth, db } from '@/lib/firebase';
+import { saveUserData } from '@/services/user';
 
-interface UserData {
-  firstName: string;
-  lastName: string;
-  dateOfBirth: string;
+declare global {
+  interface Window {
+    recaptchaVerifier?: RecaptchaVerifier;
+    confirmationResult?: any;
+  }
 }
 
 export default function UserForm() {
@@ -16,42 +21,88 @@ export default function UserForm() {
   const [countryCode, setCountryCode] = useState('+1');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
-  const [loginPhoneNumber, setLoginPhoneNumber] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+
   const [showPhoneLogin, setShowPhoneLogin] = useState(false);
   const [step, setStep] = useState(1);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (firstName.trim() && lastName.trim() && dateOfBirth) {
-      const userData: UserData = {
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        dateOfBirth,
-      };
-      // Store data in localStorage to be accessed by the prediction page
-      localStorage.setItem('userData', JSON.stringify(userData));
-      router.push(`/PredictionResult?firstName=${userData.firstName}&lastName=${userData.lastName}&dateOfBirth=${userData.dateOfBirth}`);
-    }
-  };
-
-  const handlePhoneLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (loginPhoneNumber.trim()) {
-      console.log('Login with phone:', loginPhoneNumber);
-    }
-  };
 
   const handleNextStep = () => {
     if (step === 1 && firstName.trim() && lastName.trim()) {
       setStep(2);
     } else if (step === 2 && phoneNumber.trim()) {
-      setStep(3);
+      setStep(3)
+    } else if (step === 3 && email.trim() && password.trim()) {
+      setStep(4)
     }
   };
 
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!isStep4Valid) return;
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+      await saveUserData({
+        uid: user.uid,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phoneNumber: `${countryCode}${phoneNumber.trim()}`,
+        dateOfBirth,
+        email: user.email || '',
+      });
+      
+      router.push(`/PredictionResult`);
+
+    } catch (error: any) {
+      setError(error.message);
+      console.error("Error signing up:", error);
+    }
+  };
+  
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    try {
+      await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
+      router.push('/PredictionResult');
+    } catch (error: any) {
+      setError(error.message);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setError(null);
+    const provider = new GoogleAuthProvider();
+    try {
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+       await saveUserData({
+        uid: user.uid,
+        firstName: user.displayName?.split(' ')[0] || '',
+        lastName: user.displayName?.split(' ')[1] || '',
+        phoneNumber: user.phoneNumber || '',
+        dateOfBirth: '', // Google Auth doesn't provide DOB
+        email: user.email || '',
+      });
+      router.push('/PredictionResult');
+    } catch (error: any) {
+       setError(error.message);
+    }
+  };
+
+
   const isStep1Valid = firstName.trim() && lastName.trim();
   const isStep2Valid = phoneNumber.trim();
+  const isStep3Valid = email.trim() && password.trim();
+  const isStep4Valid = dateOfBirth.trim();
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 px-6 py-8">
@@ -64,19 +115,14 @@ export default function UserForm() {
 
         {/* Progress Steps */}
         <div className="flex items-center justify-center mb-6">
-          <div className="flex items-center">
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${step >= 1 ? 'bg-purple-500 text-white' : 'bg-gray-700 text-gray-400'}`}>
-              1
-            </div>
-            <div className={`w-8 h-1 ${step >= 2 ? 'bg-purple-500' : 'bg-gray-700'}`}></div>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${step >= 2 ? 'bg-purple-500 text-white' : 'bg-gray-700 text-gray-400'}`}>
-              2
-            </div>
-            <div className={`w-8 h-1 ${step >= 3 ? 'bg-purple-500' : 'bg-gray-700'}`}></div>
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${step >= 3 ? 'bg-purple-500 text-white' : 'bg-gray-700 text-gray-400'}`}>
-              3
-            </div>
-          </div>
+          {[1, 2, 3, 4].map(s => (
+            <React.Fragment key={s}>
+               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${step >= s ? 'bg-purple-500 text-white' : 'bg-gray-700 text-gray-400'}`}>
+                {s}
+              </div>
+              {s < 4 && <div className={`w-8 h-1 ${step > s ? 'bg-purple-500' : 'bg-gray-700'}`}></div>}
+            </React.Fragment>
+          ))}
         </div>
 
         <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 mb-6 border border-gray-700/50">
@@ -195,7 +241,62 @@ export default function UserForm() {
           )}
 
           {step === 3 && (
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-6">
+                <div className="text-center mb-4">
+                    <h3 className="text-lg font-semibold text-white mb-2">Create Your Account</h3>
+                    <p className="text-sm text-gray-400">Secure your profile with an email and password</p>
+                </div>
+                 <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Email *
+                    </label>
+                    <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
+                    placeholder="you@example.com"
+                    required
+                    />
+                </div>
+                 <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-2">
+                    Password *
+                    </label>
+                    <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
+                    placeholder="••••••••"
+                    required
+                    />
+                </div>
+
+                 <div className="flex space-x-3">
+                    <button
+                        onClick={() => setStep(2)}
+                        className="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-300 py-3 px-6 rounded-xl font-medium transition-all"
+                    >
+                        Back
+                    </button>
+                    <button
+                        onClick={handleNextStep}
+                        disabled={!isStep3Valid}
+                         className={`flex-2 py-3 px-6 rounded-xl font-semibold transition-all transform ${
+                            isStep3Valid
+                            ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:from-purple-700 hover:to-blue-700 hover:scale-105 shadow-lg'
+                            : 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                        }`}
+                    >
+                        Continue
+                    </button>
+                </div>
+            </div>
+          )}
+
+          {step === 4 && (
+            <form onSubmit={handleSignUp} className="space-y-6">
               <div className="text-center mb-4">
                 <h3 className="text-lg font-semibold text-white mb-2">Final Step</h3>
                 <p className="text-sm text-gray-400">Your birth date reveals your life path number</p>
@@ -221,14 +322,15 @@ export default function UserForm() {
               <div className="flex space-x-3">
                 <button
                   type="button"
-                  onClick={() => setStep(2)}
+                  onClick={() => setStep(3)}
                   className="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-300 py-2 px-6 rounded-xl font-medium transition-all"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
-                  className="flex-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white py-2 px-6 rounded-xl font-semibold hover:from-purple-700 hover:to-blue-700 transition-all transform hover:scale-105 shadow-lg"
+                  disabled={!isStep4Valid}
+                  className={`flex-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white py-2 px-6 rounded-xl font-semibold hover:from-purple-700 hover:to-blue-700 transition-all transform hover:scale-105 shadow-lg ${!isStep4Valid && 'cursor-not-allowed bg-gray-600'}`}
                 >
                   <i className="ri-magic-line mr-2"></i>
                   Get My Prediction
@@ -237,50 +339,44 @@ export default function UserForm() {
             </form>
           )}
 
-          {step === 3 && (
-            <div className="mt-6 pt-6 border-t border-gray-700">
-              {!showPhoneLogin ? (
-                <button
-                  onClick={() => setShowPhoneLogin(true)}
-                  className="w-full flex items-center justify-center bg-gray-700/50 hover:bg-gray-700 text-gray-300 py-2 px-6 rounded-xl font-medium transition-all"
-                >
-                  <i className="ri-phone-line text-lg mr-2"></i>
-                  Already have an account? Login
-                </button>
-              ) : (
-                <form onSubmit={handlePhoneLogin} className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
-                      Phone Number
-                    </label>
+          <div className="mt-6 pt-6 border-t border-gray-700 text-center">
+             <p className="text-sm text-gray-400 mb-3">Already have an account?</p>
+             <div className="space-y-3">
+                 <form onSubmit={handleLogin} className="space-y-3">
+                     <input
+                        type="email"
+                        value={loginEmail}
+                        onChange={(e) => setLoginEmail(e.target.value)}
+                        className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
+                        placeholder="Email"
+                        required
+                        />
                     <input
-                      type="tel"
-                      value={loginPhoneNumber}
-                      onChange={(e) => setLoginPhoneNumber(e.target.value)}
-                      className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
-                      placeholder="+1 (555) 123-4567"
-                      required
-                    />
-                  </div>
-                  <div className="flex space-x-3">
+                        type="password"
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                        className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
+                        placeholder="Password"
+                        required
+                        />
                     <button
-                      type="submit"
-                      className="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-xl font-medium transition-all"
+                        type="submit"
+                        className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-xl font-semibold transition-all"
                     >
-                      Send Code
+                        Login
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setShowPhoneLogin(false)}
-                      className="flex-1 bg-gray-600 hover:bg-gray-500 text-gray-300 py-2 px-4 rounded-xl font-medium transition-all"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-          )}
+                 </form>
+                 <button
+                    onClick={handleGoogleSignIn}
+                    className="w-full flex items-center justify-center bg-red-600 hover:bg-red-700 text-white py-3 px-6 rounded-xl font-semibold transition-all"
+                >
+                    <i className="ri-google-fill mr-2"></i>
+                    Sign in with Google
+                </button>
+                <div id="recaptcha-container"></div>
+             </div>
+          </div>
+           {error && <p className="text-red-500 text-sm mt-4 text-center">{error}</p>}
         </div>
 
         <div className="text-center text-xs text-gray-500">
