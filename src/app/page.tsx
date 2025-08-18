@@ -2,11 +2,11 @@
 'use client';
 
 import * as React from 'react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, PhoneAuthProvider, signInWithPhoneNumber, RecaptchaVerifier } from 'firebase/auth';
-import { auth, db } from '@/lib/firebase';
-import { saveUserData } from '@/services/user';
+import { RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { saveUserData, getUserData } from '@/services/user';
 
 declare global {
   interface Window {
@@ -21,40 +21,102 @@ export default function UserForm() {
   const [countryCode, setCountryCode] = useState('+1');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-
-  const [showPhoneLogin, setShowPhoneLogin] = useState(false);
+  const [otp, setOtp] = useState('');
+  
   const [step, setStep] = useState(1);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        setLoading(true);
+        const profile = await getUserData(user.uid);
+        // If user exists and has a profile, they are logged in.
+        // New users will not have a profile yet, so the form will continue.
+        if (profile) {
+            router.push('/PredictionResult');
+        }
+        setLoading(false);
+      }
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, [router]);
+
+  useEffect(() => {
+    // This effect sets up the reCAPTCHA verifier
+    if (!window.recaptchaVerifier) {
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        'size': 'invisible',
+        'callback': (response: any) => {
+          // reCAPTCHA solved, allow signInWithPhoneNumber.
+          console.log("reCAPTCHA solved");
+        },
+        'expired-callback': () => {
+          // Response expired. Ask user to solve reCAPTCHA again.
+          setError('reCAPTCHA expired. Please try again.');
+        }
+      });
+    }
+  }, []);
+
   const handleNextStep = () => {
-    if (step === 1 && firstName.trim() && lastName.trim()) {
+    if (step === 1 && isStep1Valid) {
       setStep(2);
-    } else if (step === 2 && phoneNumber.trim()) {
-      setStep(3)
-    } else if (step === 3 && email.trim() && password.trim()) {
-      setStep(4)
+    } else if (step === 2 && isStep2Valid) {
+      setStep(3);
     }
   };
 
-  const handleSignUp = async (e: React.FormEvent) => {
+  const handlePhoneSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!isStep4Valid) return;
+    setLoading(true);
+
+    if (!isStep3Valid) {
+      setError("Please enter your date of birth.");
+      setLoading(false);
+      return;
+    }
 
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
+      const verifier = window.recaptchaVerifier!;
+      const fullPhoneNumber = `${countryCode}${phoneNumber}`;
+      const confirmation = await signInWithPhoneNumber(auth, fullPhoneNumber, verifier);
+      window.confirmationResult = confirmation;
+      setStep(4); // Move to OTP step
+    } catch (error: any) {
+      setError(`Failed to send OTP: ${error.message}`);
+      console.error("Phone sign-in error:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    if (otp.length !== 6) {
+      setError("Please enter a valid 6-digit OTP.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const result = await window.confirmationResult.confirm(otp);
+      const user = result.user;
+
+      // Save user data to Firestore
       await saveUserData({
         uid: user.uid,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        phoneNumber: `${countryCode}${phoneNumber.trim()}`,
+        phoneNumber: user.phoneNumber || `${countryCode}${phoneNumber.trim()}`,
         dateOfBirth,
         email: user.email || '',
       });
@@ -62,53 +124,35 @@ export default function UserForm() {
       router.push(`/PredictionResult`);
 
     } catch (error: any) {
-      setError(error.message);
-      console.error("Error signing up:", error);
-    }
-  };
-  
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    try {
-      await signInWithEmailAndPassword(auth, loginEmail, loginPassword);
-      router.push('/PredictionResult');
-    } catch (error: any) {
-      setError(error.message);
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    setError(null);
-    const provider = new GoogleAuthProvider();
-    try {
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-       await saveUserData({
-        uid: user.uid,
-        firstName: user.displayName?.split(' ')[0] || '',
-        lastName: user.displayName?.split(' ')[1] || '',
-        phoneNumber: user.phoneNumber || '',
-        dateOfBirth: '', // Google Auth doesn't provide DOB
-        email: user.email || '',
-      });
-      router.push('/PredictionResult');
-    } catch (error: any) {
-       setError(error.message);
+      setError(`Failed to verify OTP: ${error.message}`);
+      console.error("OTP verification error:", error);
+    } finally {
+      setLoading(false);
     }
   };
 
 
   const isStep1Valid = firstName.trim() && lastName.trim();
-  const isStep2Valid = phoneNumber.trim();
-  const isStep3Valid = email.trim() && password.trim();
-  const isStep4Valid = dateOfBirth.trim();
+  const isStep2Valid = phoneNumber.trim().length > 5;
+  const isStep3Valid = dateOfBirth.trim();
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <div className="text-center">
+            <div className="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-purple-500 mx-auto"></div>
+            <p className="text-white mt-4">Loading...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 px-6 py-8">
+       <div id="recaptcha-container"></div>
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="text-3xl font-[ 'Pacifico' ] text-purple-400 mb-2">Numerology</div>
+          <div className="text-3xl font-['Pacifico'] text-purple-400 mb-2">Numerology</div>
           <h1 className="text-2xl font-bold text-white mb-2">Welcome to Your Journey</h1>
           <p className="text-gray-400">Let's create your personalized numerology profile</p>
         </div>
@@ -228,7 +272,7 @@ export default function UserForm() {
                 <button
                   onClick={handleNextStep}
                   disabled={!isStep2Valid}
-                  className={`flex-2 py-3 px-6 rounded-xl font-semibold transition-all transform ${
+                  className={`flex-1 py-3 px-6 rounded-xl font-semibold transition-all transform ${
                     isStep2Valid
                       ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:from-purple-700 hover:to-blue-700 hover:scale-105 shadow-lg'
                       : 'bg-gray-600 text-gray-400 cursor-not-allowed'
@@ -241,76 +285,64 @@ export default function UserForm() {
           )}
 
           {step === 3 && (
-            <div className="space-y-6">
+            <form onSubmit={handlePhoneSignIn} className="space-y-6">
                 <div className="text-center mb-4">
-                    <h3 className="text-lg font-semibold text-white mb-2">Create Your Account</h3>
-                    <p className="text-sm text-gray-400">Secure your profile with an email and password</p>
+                    <h3 className="text-lg font-semibold text-white mb-2">Final Step Before OTP</h3>
+                    <p className="text-sm text-gray-400">Your birth date reveals your life path number</p>
                 </div>
                  <div>
                     <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Email *
+                    Date of Birth *
                     </label>
                     <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
-                    placeholder="you@example.com"
-                    required
+                      type="date"
+                      value={dateOfBirth}
+                      onChange={(e) => setDateOfBirth(e.target.value)}
+                      className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
+                      required
                     />
                 </div>
-                 <div>
-                    <label className="block text-sm font-medium text-gray-300 mb-2">
-                    Password *
-                    </label>
-                    <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
-                    placeholder="••••••••"
-                    required
-                    />
-                </div>
-
                  <div className="flex space-x-3">
                     <button
+                        type="button"
                         onClick={() => setStep(2)}
                         className="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-300 py-3 px-6 rounded-xl font-medium transition-all"
                     >
                         Back
                     </button>
                     <button
-                        onClick={handleNextStep}
-                        disabled={!isStep3Valid}
-                         className={`flex-2 py-3 px-6 rounded-xl font-semibold transition-all transform ${
-                            isStep3Valid
+                        type="submit"
+                        disabled={!isStep3Valid || loading}
+                         className={`flex-1 py-3 px-6 rounded-xl font-semibold transition-all transform ${
+                            (isStep3Valid && !loading)
                             ? 'bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:from-purple-700 hover:to-blue-700 hover:scale-105 shadow-lg'
                             : 'bg-gray-600 text-gray-400 cursor-not-allowed'
                         }`}
                     >
-                        Continue
+                        Send OTP
                     </button>
                 </div>
-            </div>
+            </form>
           )}
 
           {step === 4 && (
-            <form onSubmit={handleSignUp} className="space-y-6">
+            <form onSubmit={handleVerifyOtp} className="space-y-6">
               <div className="text-center mb-4">
-                <h3 className="text-lg font-semibold text-white mb-2">Final Step</h3>
-                <p className="text-sm text-gray-400">Your birth date reveals your life path number</p>
+                <h3 className="text-lg font-semibold text-white mb-2">Verify Your Phone</h3>
+                <p className="text-sm text-gray-400">Enter the 6-digit code we sent to your number.</p>
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">
-                  Date of Birth *
+                  Verification Code *
                 </label>
                 <input
-                  type="date"
-                  value={dateOfBirth}
-                  onChange={(e) => setDateOfBirth(e.target.value)}
-                  className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
+                  type="text"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white text-center tracking-[0.5em] focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
+                  placeholder="------"
+                  maxLength={6}
                   required
                 />
                 <p className="text-xs text-gray-500 mt-2">
@@ -323,58 +355,22 @@ export default function UserForm() {
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-300 py-2 px-6 rounded-xl font-medium transition-all"
+                  className="flex-1 bg-gray-700 hover:bg-gray-600 text-gray-300 py-3 px-6 rounded-xl font-medium transition-all"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
-                  disabled={!isStep4Valid}
-                  className={`flex-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white py-2 px-6 rounded-xl font-semibold hover:from-purple-700 hover:to-blue-700 transition-all transform hover:scale-105 shadow-lg ${!isStep4Valid && 'cursor-not-allowed bg-gray-600'}`}
+                  disabled={otp.length !== 6 || loading}
+                  className={`flex-1 bg-gradient-to-r from-green-500 to-teal-500 text-white py-3 px-6 rounded-xl font-semibold hover:from-green-600 hover:to-teal-600 transition-all transform hover:scale-105 shadow-lg ${ (otp.length !== 6 || loading) && 'cursor-not-allowed bg-gray-600'}`}
                 >
                   <i className="ri-magic-line mr-2"></i>
-                  Get My Prediction
+                  Verify & Continue
                 </button>
               </div>
             </form>
           )}
 
-          <div className="mt-6 pt-6 border-t border-gray-700 text-center">
-             <div className="space-y-3">
-                 <form onSubmit={handleLogin} className="space-y-3">
-                     <input
-                        type="email"
-                        value={loginEmail}
-                        onChange={(e) => setLoginEmail(e.target.value)}
-                        className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
-                        placeholder="Email"
-                        required
-                        />
-                    <input
-                        type="password"
-                        value={loginPassword}
-                        onChange={(e) => setLoginPassword(e.target.value)}
-                        className="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-xl text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none transition-all"
-                        placeholder="Password"
-                        required
-                        />
-                    <button
-                        type="submit"
-                        className="w-full bg-green-600 hover:bg-green-700 text-white py-3 px-6 rounded-xl font-semibold transition-all"
-                    >
-                        Login
-                    </button>
-                 </form>
-                 <button
-                    onClick={handleGoogleSignIn}
-                    className="w-full flex items-center justify-center bg-red-600 hover:bg-red-700 text-white py-3 px-6 rounded-xl font-semibold transition-all"
-                >
-                    <i className="ri-google-fill mr-2"></i>
-                    Sign in with Google
-                </button>
-                <div id="recaptcha-container"></div>
-             </div>
-          </div>
            {error && <p className="text-red-500 text-sm mt-4 text-center">{error}</p>}
         </div>
 
@@ -386,3 +382,5 @@ export default function UserForm() {
     </div>
   );
 }
+
+    
