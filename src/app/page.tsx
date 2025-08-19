@@ -28,28 +28,28 @@ export default function UserForm() {
   const [step, setStep] = useState(1);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [authLoading, setAuthLoading] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
-        setLoading(true);
         try {
           const profile = await getUserData(user.uid);
           if (profile) {
             router.push('/PredictionResult');
           } else {
             setStep(1);
+            setAuthLoading(false);
           }
         } catch (error: any) {
           console.error('Error fetching user data:', error);
           setError(error.message);
-        } finally {
-            setLoading(false);
+          setAuthLoading(false);
         }
       } else {
         setStep(1);
-        setLoading(false);
+        setAuthLoading(false);
       }
     });
 
@@ -156,6 +156,14 @@ export default function UserForm() {
         setStep(step - 1);
       }
   };
+
+  if (authLoading) {
+    return (
+        <div className="flex justify-center items-center min-h-screen bg-gray-100">
+            <p>Loading...</p>
+        </div>
+    );
+  }
 
   return (
     <div className="flex justify-center items-center min-h-screen bg-gray-100">
