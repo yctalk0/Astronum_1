@@ -5,6 +5,7 @@ export interface UserProfile {
     uid: string;
     firstName: string;
     lastName: string;
+    countryCode: string;
     phoneNumber: string;
     dateOfBirth: string;
     email?: string;

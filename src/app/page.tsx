@@ -133,7 +133,8 @@ export default function UserForm() {
         console.log("User signed in:", user);
 
         // Save user data
-        await saveUserData(user.uid, {
+        await saveUserData({
+          uid: user.uid,
           firstName,
           lastName,
           countryCode,
