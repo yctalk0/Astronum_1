@@ -39,7 +39,8 @@ export default function UserForm() {
           if (profile) {
             router.push('/PredictionResult');
           } else {
-            setStep(1);
+            // This case can happen if user verified phone but didn't complete profile
+            setStep(1); 
             setAuthLoading(false);
           }
         } catch (error: any) {
@@ -56,37 +57,11 @@ export default function UserForm() {
     return () => unsubscribe();
   }, [router]);
 
-  useEffect(() => {
-      console.log("Setting up invisible reCAPTCHA...");
-      
-      if (!window.recaptchaVerifier) {
-        // The container ID is the second argument, options object is the third.
-        const verifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-          size: 'invisible',
-          callback: (response: any) => {
-            console.log('reCAPTCHA solved, indicating user is legitimate.');
-          },
-          'expired-callback': () => {
-            setError('reCAPTCHA expired. Please try sending the OTP again.');
-          },
-        });
-        window.recaptchaVerifier = verifier;
-      }
-  
-      return () => {
-        // Cleanup when the component unmounts
-        if (window.recaptchaVerifier) {
-          window.recaptchaVerifier.clear();
-          window.recaptchaVerifier = undefined;
-        }
-      };
-    }, [auth]);
-
-    const handleNextStep = () => {
-      if (step === 1 && isStep1Valid) {
-        handlePhoneSignIn();
-      }
-    };
+  const handleNextStep = () => {
+    if (step === 1 && isStep1Valid) {
+      handlePhoneSignIn();
+    }
+  };
 
   const isStep1Valid = firstName.trim() !== '' && lastName.trim() !== '' && countryCode.trim() !== '' && phoneNumber.trim() !== '' && dateOfBirth.trim() !== '';
   const isStep2Valid = otp.trim() !== '';
@@ -95,6 +70,23 @@ export default function UserForm() {
     setError(null);
     setLoading(true);
     try {
+      if (!window.recaptchaVerifier) {
+        // The container ID is the second argument, options object is the third.
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+          size: 'invisible',
+          callback: (response: any) => {
+            console.log('reCAPTCHA solved, indicating user is legitimate.');
+          },
+          'expired-callback': () => {
+            setError('reCAPTCHA expired. Please try sending the OTP again.');
+            if (window.recaptchaVerifier) {
+              window.recaptchaVerifier.clear();
+              window.recaptchaVerifier = undefined;
+            }
+          },
+        });
+      }
+      
       const phoneNumberWithCode = `${countryCode}${phoneNumber}`;
       console.log("Sending OTP to:", phoneNumberWithCode);
       
