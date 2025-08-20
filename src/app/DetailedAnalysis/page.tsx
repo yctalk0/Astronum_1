@@ -150,14 +150,14 @@ function DetailedAnalysisContent() {
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-muted rounded-xl p-3 text-center">
               <div className="text-xs text-muted-foreground mb-1">Life Path Number</div>
-              <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-2">
+              <div className="w-12 h-12 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-2">
                 <span className="text-primary-foreground font-bold text-lg">{analysis.lifePathNumber}</span>
               </div>
               <div className="text-xs text-foreground font-medium">{lifePathMeaning.title}</div>
             </div>
             <div className="bg-muted rounded-xl p-3 text-center">
               <div className="text-xs text-muted-foreground mb-1">Destiny Number</div>
-              <div className="w-12 h-12 bg-gradient-to-r from-accent to-secondary rounded-full flex items-center justify-center mx-auto mb-2">
+              <div className="w-12 h-12 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-2">
                 <span className="text-primary-foreground font-bold text-lg">{analysis.nameNumber}</span>
               </div>
               <div className="text-xs text-foreground font-medium">Your Expression</div>
@@ -168,20 +168,20 @@ function DetailedAnalysisContent() {
         {/* Life Path Analysis */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3">
-              <i className="ri-road-map-line text-primary-foreground text-sm"></i>
+            <div className="w-8 h-8 bg-purple-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-road-map-line text-purple-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Life Path Analysis</h3>
           </div>
           <div className="mb-3">
-            <h4 className="text-primary font-medium text-sm mb-2">{lifePathMeaning.title}</h4>
+            <h4 className="text-purple-400 font-medium text-sm mb-2">{lifePathMeaning.title}</h4>
             <p className="text-muted-foreground text-sm leading-relaxed mb-3">{lifePathMeaning.description}</p>
           </div>
           <div>
             <h5 className="text-foreground text-sm font-medium mb-2">Core Traits:</h5>
             <div className="flex flex-wrap gap-2">
               {lifePathMeaning.traits.map((trait, index) => (
-                <span key={index} className="bg-primary/20 text-primary px-2 py-1 rounded-lg text-xs">
+                <span key={index} className="bg-purple-500/20 text-purple-400 px-2 py-1 rounded-lg text-xs">
                   {trait}
                 </span>
               ))}
@@ -192,13 +192,13 @@ function DetailedAnalysisContent() {
         {/* Destiny Number Analysis */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center mr-3">
-              <i className="ri-star-line text-accent-foreground text-sm"></i>
+            <div className="w-8 h-8 bg-teal-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-star-line text-teal-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Destiny Number Analysis</h3>
           </div>
           <div className="mb-3">
-            <h4 className="text-accent-foreground font-medium text-sm mb-2">{nameMeaning.focus}</h4>
+            <h4 className="text-teal-400 font-medium text-sm mb-2">{nameMeaning.focus}</h4>
             <p className="text-muted-foreground text-sm leading-relaxed mb-3">
               Your name vibrates with the energy of number {analysis.nameNumber}, which influences how you express yourself and interact with the world.
             </p>
@@ -208,7 +208,7 @@ function DetailedAnalysisContent() {
             <div className="space-y-1">
               {nameMeaning.strengths.map((strength, index) => (
                 <div key={index} className="flex items-center text-sm text-muted-foreground">
-                  <i className="ri-checkbox-circle-line text-accent text-xs mr-2"></i>
+                  <i className="ri-checkbox-circle-line text-teal-400 text-base mr-2"></i>
                   {strength}
                 </div>
               ))}
@@ -219,8 +219,8 @@ function DetailedAnalysisContent() {
         {/* Lucky Elements Expanded */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-gift-line text-white text-sm"></i>
+            <div className="w-8 h-8 bg-yellow-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-gift-line text-yellow-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Your Lucky Elements</h3>
           </div>
@@ -230,8 +230,8 @@ function DetailedAnalysisContent() {
               <h4 className="text-yellow-400 text-sm font-medium mb-2">Lucky Numbers</h4>
               <div className="flex gap-2">
                 {analysis.luckyNumbers.map((number, index) => (
-                  <div key={index} className="w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center">
-                    <span className="text-gray-900 font-bold text-sm">{number}</span>
+                  <div key={index} className="w-8 h-8 bg-yellow-400/30 text-yellow-300 rounded-full flex items-center justify-center border border-yellow-500/50">
+                    <span className="font-bold text-sm">{number}</span>
                   </div>
                 ))}
               </div>
@@ -259,8 +259,8 @@ function DetailedAnalysisContent() {
         {/* Compatibility Insights */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-heart-line text-white text-sm"></i>
+            <div className="w-8 h-8 bg-pink-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-heart-line text-pink-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Relationship Compatibility</h3>
           </div>
@@ -291,8 +291,8 @@ function DetailedAnalysisContent() {
         {/* Career Guidance */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-briefcase-line text-white text-sm"></i>
+             <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-briefcase-line text-blue-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Career & Life Purpose</h3>
           </div>
@@ -362,8 +362,8 @@ function DetailedAnalysisContent() {
         {/* Monthly Forecast */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-6 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-indigo-500 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-calendar-line text-white text-sm"></i>
+            <div className="w-8 h-8 bg-indigo-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-calendar-line text-indigo-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">This Month's Focus</h3>
           </div>
@@ -393,7 +393,7 @@ function DetailedAnalysisContent() {
 
         <button 
           onClick={onBack}
-          className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:from-primary/90 hover:to-accent/90 transition-all shadow-lg"
+          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:from-primary/90 hover:to-accent/90 transition-all shadow-lg"
         >
           Back to Daily Prediction
         </button>

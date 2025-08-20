@@ -136,12 +136,12 @@ export default function PredictionResult() {
       {/* Top Banner Image */}
       <div className="relative h-48">
         <img 
-          src="https://placehold.co/600x200.png"
+          src="https://placehold.co/600x400.png"
           alt="Numerology Banner"
           data-ai-hint="mystical abstract"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-background"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-background"></div>
         
         {/* Header overlay on banner */}
         <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-[10000]">
@@ -215,7 +215,7 @@ export default function PredictionResult() {
 
       <div className="px-4 pb-6 bg-background pt-2">
         {/* User info section - positioned under banner */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-2 mb-4 border border-border -mt-6 relative z-10">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-2 mb-4 border border-border -mt-16 relative z-10">
           <div className="flex items-center justify-between p-2">
             {/* Left side - Name and Date */}
             <div className="text-left">
@@ -224,17 +224,17 @@ export default function PredictionResult() {
             </div>
             
             {/* Right side - Life Path and Destiny Numbers */}
-            <div className="flex space-x-6">
+            <div className="flex space-x-4">
               <div className="text-center">
-                <div className="text-xs text-muted-foreground mb-0.5">Life Path</div>
-                <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center mx-auto">
-                  <span className="font-bold text-sm">{numerologyNumbers.lifePathNumber}</span>
+                <div className="text-xs text-muted-foreground mb-1">Life Path</div>
+                <div className="w-10 h-10 bg-teal-500/30 text-teal-300 rounded-full flex items-center justify-center mx-auto border border-teal-500/50">
+                  <span className="font-bold text-base">{numerologyNumbers.lifePathNumber}</span>
                 </div>
               </div>
               <div className="text-center">
-                <div className="text-xs text-muted-foreground mb-0.5">Destiny</div>
-                <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center mx-auto">
-                  <span className="font-bold text-sm">{numerologyNumbers.nameNumber}</span>
+                <div className="text-xs text-muted-foreground mb-1">Destiny</div>
+                <div className="w-10 h-10 bg-teal-500/30 text-teal-300 rounded-full flex items-center justify-center mx-auto border border-teal-500/50">
+                  <span className="font-bold text-base">{numerologyNumbers.nameNumber}</span>
                 </div>
               </div>
             </div>
@@ -244,7 +244,7 @@ export default function PredictionResult() {
         {/* Prediction Chart */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-6 mb-4 border border-border">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-foreground">Today's Mood Prediction</h3>
+            <h3 className="text-base font-semibold text-foreground">Today's mood prediction as per Numerology</h3>
             <button className="text-muted-foreground hover:text-foreground">
               <i className="ri-close-line text-lg"></i>
             </button>
@@ -255,8 +255,8 @@ export default function PredictionResult() {
         {/* Lucky Numbers */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center mr-3">
-              <i className="ri-hashtag text-accent-foreground text-sm"></i>
+            <div className="w-8 h-8 bg-green-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-hashtag text-green-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Lucky Numbers</h3>
           </div>
@@ -268,8 +268,8 @@ export default function PredictionResult() {
         {/* Lucky Colors */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center mr-3">
-              <i className="ri-palette-line text-accent-foreground text-sm"></i>
+             <div className="w-8 h-8 bg-purple-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-palette-line text-purple-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Lucky Colors</h3>
           </div>
@@ -281,8 +281,8 @@ export default function PredictionResult() {
         {/* Favorable Activities */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center mr-3">
-              <i className="ri-calendar-check-line text-accent-foreground text-sm"></i>
+            <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-calendar-check-line text-blue-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Favorable Activities</h3>
           </div>
@@ -294,8 +294,8 @@ export default function PredictionResult() {
         {/* Auspicious Timing */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-6 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center mr-3">
-              <i className="ri-time-line text-accent-foreground text-sm"></i>
+            <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-time-line text-orange-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Auspicious Timing</h3>
           </div>
@@ -307,7 +307,7 @@ export default function PredictionResult() {
         {/* Get Detailed Analysis Button */}
         <button 
           onClick={handleDetailedAnalysisClick}
-          className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:from-primary/90 hover:to-accent/90 transition-all shadow-lg"
+          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg"
         >
           Get Detailed Analysis
         </button>
@@ -315,5 +315,3 @@ export default function PredictionResult() {
     </div>
   );
 }
-
-    
