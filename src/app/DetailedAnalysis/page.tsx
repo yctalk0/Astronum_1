@@ -115,8 +115,8 @@ function DetailedAnalysisContent() {
 
   if (loading || !analysis || !userData) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <p className="text-white">Loading...</p>
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <p className="text-foreground">Loading...</p>
       </div>
     );
   }
@@ -125,63 +125,63 @@ function DetailedAnalysisContent() {
   const nameMeaning = getNameNumberMeaning(analysis.nameNumber);
 
   return (
-    <div className="min-h-screen bg-gray-900">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-gray-900/95 backdrop-blur-sm border-b border-gray-700/50">
+      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
         <div className="flex items-center justify-between px-4 py-4">
           <button
             onClick={onBack}
-            className="w-10 h-10 flex items-center justify-center bg-gray-800 rounded-full"
+            className="w-10 h-10 flex items-center justify-center bg-card rounded-full"
           >
-            <i className="ri-arrow-left-line text-white text-lg"></i>
+            <i className="ri-arrow-left-line text-foreground text-lg"></i>
           </button>
-          <h1 className="text-lg font-bold text-white">Detailed Analysis</h1>
+          <h1 className="text-lg font-bold text-foreground">Detailed Analysis</h1>
           <div className="w-10"></div>
         </div>
       </div>
 
       <div className="px-4 pb-6">
         {/* Personal Numbers Overview */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
-          <h2 className="text-lg font-bold text-white mb-4 text-center">Your Numerology Profile</h2>
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
+          <h2 className="text-lg font-bold text-foreground mb-4 text-center">Your Numerology Profile</h2>
           <div className="text-center mb-4">
-            <h3 className="text-xl font-bold text-white capitalize">{userData.firstName} {userData.lastName}</h3>
+            <h3 className="text-xl font-bold text-foreground capitalize">{userData.firstName} {userData.lastName}</h3>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="bg-gray-700/50 rounded-xl p-3 text-center">
-              <div className="text-xs text-gray-300 mb-1">Life Path Number</div>
-              <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                <span className="text-white font-bold text-lg">{analysis.lifePathNumber}</span>
+            <div className="bg-muted rounded-xl p-3 text-center">
+              <div className="text-xs text-muted-foreground mb-1">Life Path Number</div>
+              <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-2">
+                <span className="text-primary-foreground font-bold text-lg">{analysis.lifePathNumber}</span>
               </div>
-              <div className="text-xs text-white font-medium">{lifePathMeaning.title}</div>
+              <div className="text-xs text-foreground font-medium">{lifePathMeaning.title}</div>
             </div>
-            <div className="bg-gray-700/50 rounded-xl p-3 text-center">
-              <div className="text-xs text-gray-300 mb-1">Destiny Number</div>
-              <div className="w-12 h-12 bg-gradient-to-r from-teal-500 to-green-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                <span className="text-white font-bold text-lg">{analysis.nameNumber}</span>
+            <div className="bg-muted rounded-xl p-3 text-center">
+              <div className="text-xs text-muted-foreground mb-1">Destiny Number</div>
+              <div className="w-12 h-12 bg-gradient-to-r from-accent to-secondary rounded-full flex items-center justify-center mx-auto mb-2">
+                <span className="text-primary-foreground font-bold text-lg">{analysis.nameNumber}</span>
               </div>
-              <div className="text-xs text-white font-medium">Your Expression</div>
+              <div className="text-xs text-foreground font-medium">Your Expression</div>
             </div>
           </div>
         </div>
 
         {/* Life Path Analysis */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-road-map-line text-white text-sm"></i>
+            <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center mr-3">
+              <i className="ri-road-map-line text-primary-foreground text-sm"></i>
             </div>
-            <h3 className="text-base font-semibold text-white">Life Path Analysis</h3>
+            <h3 className="text-base font-semibold text-foreground">Life Path Analysis</h3>
           </div>
           <div className="mb-3">
-            <h4 className="text-purple-300 font-medium text-sm mb-2">{lifePathMeaning.title}</h4>
-            <p className="text-gray-300 text-sm leading-relaxed mb-3">{lifePathMeaning.description}</p>
+            <h4 className="text-primary font-medium text-sm mb-2">{lifePathMeaning.title}</h4>
+            <p className="text-muted-foreground text-sm leading-relaxed mb-3">{lifePathMeaning.description}</p>
           </div>
           <div>
-            <h5 className="text-white text-sm font-medium mb-2">Core Traits:</h5>
+            <h5 className="text-foreground text-sm font-medium mb-2">Core Traits:</h5>
             <div className="flex flex-wrap gap-2">
               {lifePathMeaning.traits.map((trait, index) => (
-                <span key={index} className="bg-purple-500/20 text-purple-300 px-2 py-1 rounded-lg text-xs">
+                <span key={index} className="bg-primary/20 text-primary px-2 py-1 rounded-lg text-xs">
                   {trait}
                 </span>
               ))}
@@ -190,25 +190,25 @@ function DetailedAnalysisContent() {
         </div>
 
         {/* Destiny Number Analysis */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-teal-500 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-star-line text-white text-sm"></i>
+            <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center mr-3">
+              <i className="ri-star-line text-accent-foreground text-sm"></i>
             </div>
-            <h3 className="text-base font-semibold text-white">Destiny Number Analysis</h3>
+            <h3 className="text-base font-semibold text-foreground">Destiny Number Analysis</h3>
           </div>
           <div className="mb-3">
-            <h4 className="text-teal-300 font-medium text-sm mb-2">{nameMeaning.focus}</h4>
-            <p className="text-gray-300 text-sm leading-relaxed mb-3">
+            <h4 className="text-accent-foreground font-medium text-sm mb-2">{nameMeaning.focus}</h4>
+            <p className="text-muted-foreground text-sm leading-relaxed mb-3">
               Your name vibrates with the energy of number {analysis.nameNumber}, which influences how you express yourself and interact with the world.
             </p>
           </div>
           <div>
-            <h5 className="text-white text-sm font-medium mb-2">Key Strengths:</h5>
+            <h5 className="text-foreground text-sm font-medium mb-2">Key Strengths:</h5>
             <div className="space-y-1">
               {nameMeaning.strengths.map((strength, index) => (
-                <div key={index} className="flex items-center text-sm text-gray-300">
-                  <i className="ri-checkbox-circle-line text-teal-400 text-xs mr-2"></i>
+                <div key={index} className="flex items-center text-sm text-muted-foreground">
+                  <i className="ri-checkbox-circle-line text-accent text-xs mr-2"></i>
                   {strength}
                 </div>
               ))}
@@ -217,69 +217,69 @@ function DetailedAnalysisContent() {
         </div>
 
         {/* Lucky Elements Expanded */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
             <div className="w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center mr-3">
               <i className="ri-gift-line text-white text-sm"></i>
             </div>
-            <h3 className="text-base font-semibold text-white">Your Lucky Elements</h3>
+            <h3 className="text-base font-semibold text-foreground">Your Lucky Elements</h3>
           </div>
           
           <div className="space-y-4">
             <div>
-              <h4 className="text-yellow-300 text-sm font-medium mb-2">Lucky Numbers</h4>
+              <h4 className="text-yellow-400 text-sm font-medium mb-2">Lucky Numbers</h4>
               <div className="flex gap-2">
                 {analysis.luckyNumbers.map((number, index) => (
-                  <div key={index} className="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
+                  <div key={index} className="w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center">
                     <span className="text-gray-900 font-bold text-sm">{number}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-gray-400 text-xs mt-2">Use these for important decisions, lottery tickets, or dates</p>
+              <p className="text-muted-foreground text-xs mt-2">Use these for important decisions, lottery tickets, or dates</p>
             </div>
 
             <div>
-              <h4 className="text-yellow-300 text-sm font-medium mb-2">Lucky Colors</h4>
+              <h4 className="text-yellow-400 text-sm font-medium mb-2">Lucky Colors</h4>
               <div className="flex gap-2 mb-2">
                 {analysis.luckyColors.map((color, index) => (
                   <div key={index} className="flex items-center">
                     <div 
-                      className="w-6 h-6 rounded-full mr-2 border border-gray-600"
+                      className="w-6 h-6 rounded-full mr-2 border border-border"
                       style={{ backgroundColor: color.hex }}
                     ></div>
-                    <span className="text-gray-300 text-sm">{color.name}</span>
+                    <span className="text-muted-foreground text-sm">{color.name}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-gray-400 text-xs">Wear or surround yourself with these colors for enhanced energy</p>
+              <p className="text-muted-foreground text-xs">Wear or surround yourself with these colors for enhanced energy</p>
             </div>
           </div>
         </div>
 
         {/* Compatibility Insights */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
             <div className="w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center mr-3">
               <i className="ri-heart-line text-white text-sm"></i>
             </div>
-            <h3 className="text-base font-semibold text-white">Relationship Compatibility</h3>
+            <h3 className="text-base font-semibold text-foreground">Relationship Compatibility</h3>
           </div>
           <div className="space-y-3">
             <div>
-              <h4 className="text-pink-300 text-sm font-medium mb-2">Most Compatible Numbers</h4>
+              <h4 className="text-pink-400 text-sm font-medium mb-2">Most Compatible Numbers</h4>
               <div className="flex gap-2 mb-2">
                 {[1, 5, 7].filter(n => n !== analysis.lifePathNumber).slice(0, 2).map((num, index) => (
-                  <div key={index} className="bg-pink-500/20 text-pink-300 px-2 py-1 rounded-lg text-sm">
+                  <div key={index} className="bg-pink-500/20 text-pink-400 px-2 py-1 rounded-lg text-sm">
                     {num}
                   </div>
                 ))}
               </div>
             </div>
             <div>
-              <h4 className="text-pink-300 text-sm font-medium mb-2">Challenging Numbers</h4>
+              <h4 className="text-pink-400 text-sm font-medium mb-2">Challenging Numbers</h4>
               <div className="flex gap-2">
                 {[4, 8].filter(n => n !== analysis.lifePathNumber).slice(0, 2).map((num, index) => (
-                  <div key={index} className="bg-red-500/20 text-red-300 px-2 py-1 rounded-lg text-sm">
+                  <div key={index} className="bg-red-500/20 text-red-400 px-2 py-1 rounded-lg text-sm">
                     {num}
                   </div>
                 ))}
@@ -289,17 +289,17 @@ function DetailedAnalysisContent() {
         </div>
 
         {/* Career Guidance */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
             <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center mr-3">
               <i className="ri-briefcase-line text-white text-sm"></i>
             </div>
-            <h3 className="text-base font-semibold text-white">Career & Life Purpose</h3>
+            <h3 className="text-base font-semibold text-foreground">Career & Life Purpose</h3>
           </div>
           <div className="space-y-3">
             <div>
-              <h4 className="text-blue-300 text-sm font-medium mb-2">Ideal Career Paths</h4>
-              <div className="text-gray-300 text-sm space-y-1">
+              <h4 className="text-blue-400 text-sm font-medium mb-2">Ideal Career Paths</h4>
+              <div className="text-muted-foreground text-sm space-y-1">
                 {analysis.lifePathNumber === 1 && (
                   <>
                     <div>• Leadership roles, Entrepreneurship</div>
@@ -360,17 +360,17 @@ function DetailedAnalysisContent() {
         </div>
 
         {/* Monthly Forecast */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-6 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-6 border border-border">
           <div className="flex items-center mb-3">
             <div className="w-6 h-6 bg-indigo-500 rounded-full flex items-center justify-center mr-3">
               <i className="ri-calendar-line text-white text-sm"></i>
             </div>
-            <h3 className="text-base font-semibold text-white">This Month's Focus</h3>
+            <h3 className="text-base font-semibold text-foreground">This Month's Focus</h3>
           </div>
           <div className="space-y-3">
             <div className="bg-indigo-500/10 rounded-lg p-3">
-              <h4 className="text-indigo-300 text-sm font-medium mb-2">Key Themes</h4>
-              <p className="text-gray-300 text-sm leading-relaxed">
+              <h4 className="text-indigo-400 text-sm font-medium mb-2">Key Themes</h4>
+              <p className="text-muted-foreground text-sm leading-relaxed">
                 {analysis.lifePathNumber <= 3 ? 
                   "Focus on personal growth and new beginnings. Your creative energies are heightened, making it an excellent time for starting projects." :
                   analysis.lifePathNumber <= 6 ?
@@ -380,8 +380,8 @@ function DetailedAnalysisContent() {
               </p>
             </div>
             <div>
-              <h4 className="text-indigo-300 text-sm font-medium mb-2">Action Steps</h4>
-              <div className="text-gray-300 text-sm space-y-1">
+              <h4 className="text-indigo-400 text-sm font-medium mb-2">Action Steps</h4>
+              <div className="text-muted-foreground text-sm space-y-1">
                 <div>• Set clear intentions aligned with your life path</div>
                 <div>• Use your lucky numbers in important decisions</div>
                 <div>• Wear your lucky colors during key meetings</div>
@@ -393,7 +393,7 @@ function DetailedAnalysisContent() {
 
         <button 
           onClick={onBack}
-          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4 px-6 rounded-xl font-bold text-base hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg"
+          className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:from-primary/90 hover:to-accent/90 transition-all shadow-lg"
         >
           Back to Daily Prediction
         </button>
@@ -405,8 +405,10 @@ function DetailedAnalysisContent() {
 
 export default function DetailedAnalysis() {
     return (
-        <Suspense fallback={<div className="min-h-screen bg-gray-900 flex items-center justify-center"><p className="text-white">Loading...</p></div>}>
+        <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><p className="text-foreground">Loading...</p></div>}>
             <DetailedAnalysisContent />
         </Suspense>
     )
 }
+
+    

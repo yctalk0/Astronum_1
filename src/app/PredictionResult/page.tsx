@@ -9,6 +9,7 @@ import { getDailyPrediction, DailyPredictionOutput } from '@/ai/flows/get-daily-
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getUserData, UserProfile } from '@/services/user';
+import { Loader2 } from 'lucide-react';
 
 export default function PredictionResult() {
   const [user, setUser] = useState<User | null>(null);
@@ -26,11 +27,9 @@ export default function PredictionResult() {
         if (profile) {
             setUserData(profile);
         } else {
-            // Handle case where user is authenticated but no profile data is found
             router.push('/');
         }
       } else {
-        // User is signed out
         router.push('/');
       }
     });
@@ -63,7 +62,6 @@ export default function PredictionResult() {
           }
         } catch (error) {
           console.error("Failed to fetch daily prediction:", error);
-          // Optionally, handle the error in the UI
         } finally {
           setLoading(false);
         }
@@ -124,25 +122,26 @@ export default function PredictionResult() {
 
   if (loading || !userData || !prediction || !numerologyNumbers) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-            <div className="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-purple-500 mx-auto"></div>
-            <p className="text-white mt-4">Calculating your daily prediction...</p>
+            <Loader2 className="h-16 w-16 animate-spin text-primary mx-auto" />
+            <p className="text-muted-foreground mt-4">Calculating your daily prediction...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-900">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Top Banner Image */}
       <div className="relative h-48">
         <img 
-          src="/assets/images/image.jpg"
+          src="https://placehold.co/600x200.png"
           alt="Numerology Banner"
+          data-ai-hint="mystical abstract"
           className="w-full h-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60"></div>
+        <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-background"></div>
         
         {/* Header overlay on banner */}
         <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-[10000]">
@@ -163,32 +162,32 @@ export default function PredictionResult() {
             
             {/* Profile Menu Dropdown */}
             {showProfileMenu && (
-              <div className="absolute right-0 top-12 w-48 bg-gray-800/95 backdrop-blur-sm rounded-xl border border-gray-700/50 shadow-lg z-[9999]">
-                <div className="p-3 border-b border-gray-700/50">
-                  <div className="text-white font-medium text-sm capitalize">{userData.firstName} {userData.lastName}</div>
-                  <div className="text-gray-400 text-xs">{formatDate(userData.dateOfBirth)}</div>
+              <div className="absolute right-0 top-12 w-48 bg-card/95 backdrop-blur-sm rounded-xl border border-border shadow-lg z-[9999]">
+                <div className="p-3 border-b border-border">
+                  <div className="text-foreground font-medium text-sm capitalize">{userData.firstName} {userData.lastName}</div>
+                  <div className="text-muted-foreground text-xs">{formatDate(userData.dateOfBirth)}</div>
                 </div>
                 <div className="p-2">
-                  <button onClick={handleProfileClick} className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
+                  <button onClick={handleProfileClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg text-sm transition-colors">
                     <i className="ri-user-settings-line mr-3 text-base"></i>
                     Profile Settings
                   </button>
-                  <button onClick={handleNotificationsClick} className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
+                  <button onClick={handleNotificationsClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg text-sm transition-colors">
                     <i className="ri-notification-line mr-3 text-base"></i>
                     Notifications
                   </button>
-                  <button onClick={handleHistoryClick} className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
+                  <button onClick={handleHistoryClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg text-sm transition-colors">
                     <i className="ri-history-line mr-3 text-base"></i>
                     Reading History
                   </button>
-                  <button className="w-full flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700/50 rounded-lg text-sm transition-colors">
+                  <button className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg text-sm transition-colors">
                     <i className="ri-help-line mr-3 text-base"></i>
                     Help & Support
                   </button>
-                  <div className="border-t border-gray-700/50 mt-2 pt-2">
+                  <div className="border-t border-border mt-2 pt-2">
                     <button 
                       onClick={handleLogout}
-                      className="w-full flex items-center px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg text-sm transition-colors"
+                      className="w-full flex items-center px-3 py-2 text-destructive hover:text-destructive-foreground hover:bg-destructive/90 rounded-lg text-sm transition-colors"
                     >
                       <i className="ri-logout-box-r-line mr-3 text-base"></i>
                       Logout
@@ -214,28 +213,28 @@ export default function PredictionResult() {
         ></div>
       )}
 
-      <div className="px-4 pb-6 bg-gray-900 pt-2">
+      <div className="px-4 pb-6 bg-background pt-2">
         {/* User info section - positioned under banner */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-2 mb-4 border border-gray-700/50 -mt-6 relative z-10">
-          <div className="flex items-center justify-between">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-2 mb-4 border border-border -mt-6 relative z-10">
+          <div className="flex items-center justify-between p-2">
             {/* Left side - Name and Date */}
             <div className="text-left">
-              <h2 className="text-xl font-bold text-white capitalize mb-0.5">{userData.firstName} {userData.lastName}</h2>
-              <p className="text-white/80 text-xs mb-0">{formatDate(new Date())}</p>
+              <h2 className="text-xl font-bold text-foreground capitalize mb-0.5">{userData.firstName} {userData.lastName}</h2>
+              <p className="text-muted-foreground text-xs mb-0">{formatDate(new Date())}</p>
             </div>
             
             {/* Right side - Life Path and Destiny Numbers */}
             <div className="flex space-x-6">
               <div className="text-center">
-                <div className="text-xs text-white/70 mb-0.5">Life Path</div>
-                <div className="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center mx-auto">
-                  <span className="text-white font-bold text-sm">{numerologyNumbers.lifePathNumber}</span>
+                <div className="text-xs text-muted-foreground mb-0.5">Life Path</div>
+                <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center mx-auto">
+                  <span className="font-bold text-sm">{numerologyNumbers.lifePathNumber}</span>
                 </div>
               </div>
               <div className="text-center">
-                <div className="text-xs text-white/70 mb-0.5">Destiny</div>
-                <div className="w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center mx-auto">
-                  <span className="text-white font-bold text-sm">{numerologyNumbers.nameNumber}</span>
+                <div className="text-xs text-muted-foreground mb-0.5">Destiny</div>
+                <div className="w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center mx-auto">
+                  <span className="font-bold text-sm">{numerologyNumbers.nameNumber}</span>
                 </div>
               </div>
             </div>
@@ -243,10 +242,10 @@ export default function PredictionResult() {
         </div>
 
         {/* Prediction Chart */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-6 mb-4 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-6 mb-4 border border-border">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-white">Today's mood prediction as per Numerology</h3>
-            <button className="text-gray-400 hover:text-white">
+            <h3 className="text-lg font-semibold text-foreground">Today's Mood Prediction</h3>
+            <button className="text-muted-foreground hover:text-foreground">
               <i className="ri-close-line text-lg"></i>
             </button>
           </div>
@@ -254,53 +253,53 @@ export default function PredictionResult() {
         </div>
 
         {/* Lucky Numbers */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-hashtag text-white text-sm"></i>
+            <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center mr-3">
+              <i className="ri-hashtag text-accent-foreground text-sm"></i>
             </div>
-            <h3 className="text-base font-semibold text-white">Lucky Numbers</h3>
+            <h3 className="text-base font-semibold text-foreground">Lucky Numbers</h3>
           </div>
-          <p className="text-gray-300 text-sm leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed">
             Today's lucky numbers are {prediction.luckyNumbers.join(', ')}. Use these numbers for important decisions or activities.
           </p>
         </div>
 
         {/* Lucky Colors */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-palette-line text-white text-sm"></i>
+            <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center mr-3">
+              <i className="ri-palette-line text-accent-foreground text-sm"></i>
             </div>
-            <h3 className="text-base font-semibold text-white">Lucky Colors</h3>
+            <h3 className="text-base font-semibold text-foreground">Lucky Colors</h3>
           </div>
-          <p className="text-gray-300 text-sm leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed">
             Wear or surround yourself with {prediction.luckyColors.map(c => c.name).join(' and ')} today for enhanced positive energy and success.
           </p>
         </div>
 
         {/* Favorable Activities */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-calendar-check-line text-white text-sm"></i>
+            <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center mr-3">
+              <i className="ri-calendar-check-line text-accent-foreground text-sm"></i>
             </div>
-            <h3 className="text-base font-semibold text-white">Favorable Activities</h3>
+            <h3 className="text-base font-semibold text-foreground">Favorable Activities</h3>
           </div>
-          <p className="text-gray-300 text-sm leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed">
             {prediction.predictionText}
           </p>
         </div>
 
         {/* Auspicious Timing */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-6 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-6 border border-border">
           <div className="flex items-center mb-3">
-            <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-time-line text-white text-sm"></i>
+            <div className="w-6 h-6 bg-accent rounded-full flex items-center justify-center mr-3">
+              <i className="ri-time-line text-accent-foreground text-sm"></i>
             </div>
-            <h3 className="text-base font-semibold text-white">Auspicious Timing</h3>
+            <h3 className="text-base font-semibold text-foreground">Auspicious Timing</h3>
           </div>
-          <p className="text-gray-300 text-sm leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed">
             Most favorable hours: 10 AM - 12 PM and 3 PM - 5 PM. Plan important tasks during these times.
           </p>
         </div>
@@ -308,7 +307,7 @@ export default function PredictionResult() {
         {/* Get Detailed Analysis Button */}
         <button 
           onClick={handleDetailedAnalysisClick}
-          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4 px-6 rounded-xl font-bold text-base hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg"
+          className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:from-primary/90 hover:to-accent/90 transition-all shadow-lg"
         >
           Get Detailed Analysis
         </button>
@@ -316,3 +315,5 @@ export default function PredictionResult() {
     </div>
   );
 }
+
+    
