@@ -21,20 +21,20 @@ export default function PredictionChart({ predictions }: PredictionChartProps) {
   ];
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {categories.map((category) => {
         const percentage = predictions[category.key] || 0;
         return (
           <div key={category.key} className="flex items-center">
             <div className="w-20 text-sm text-muted-foreground capitalize font-medium text-left">{category.label}</div>
             <div className="flex-1 mx-2">
-              <div className="w-full bg-muted rounded-full h-3.5">
+              <div className="w-full bg-muted rounded-full h-2">
                 <div
-                  className="h-3.5 rounded-full transition-all duration-700 ease-out"
+                  className="h-2 rounded-full transition-all duration-700 ease-out"
                   style={{ 
                     width: `${percentage}%`,
                     backgroundColor: category.color,
-                    boxShadow: `0 0 10px ${category.color}80`
+                    boxShadow: `0 0 8px ${category.color}80`
                   }}
                 ></div>
               </div>
@@ -46,5 +46,3 @@ export default function PredictionChart({ predictions }: PredictionChartProps) {
     </div>
   );
 }
-
-    
