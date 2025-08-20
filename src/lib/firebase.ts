@@ -16,6 +16,8 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
 
+console.log("Firebase config:", firebaseConfig);
+
 // Initialize Firebase
 let app: FirebaseApp;
 if (!getApps().length) {
@@ -25,11 +27,14 @@ if (!getApps().length) {
     getAnalytics(app);
   }
 } else {
+  console.log("Using existing Firebase app instance.");
   app = getApps()[0];
 }
+console.log("Firebase app initialized.");
 
 
 const auth = getAuth(app);
 const db = getFirestore(app);
+console.log("Firebase Auth and Firestore initialized.");
 
 export { app, auth, db };

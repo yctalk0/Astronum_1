@@ -33,7 +33,10 @@ export default function UserForm() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      console.log('onAuthStateChanged fired, user:', user); // Log user before check
       if (user) {
+        console.log('User object exists:', user); // Log user inside if block
+ setAuthLoading(true); // Set authLoading to true while fetching profile
         try {
           const profile = await getUserData(user.uid);
           if (profile) {
@@ -46,6 +49,7 @@ export default function UserForm() {
         } catch (error: any) {
           console.error('Error fetching user data:', error);
           setError(error.message);
+        } finally {
           setAuthLoading(false);
         }
       } else {
@@ -111,6 +115,39 @@ export default function UserForm() {
     }
   };
 
+  const handleResendCode = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      if (!window.recaptchaVerifier) {
+        // The container ID is the second argument, options object is the third.
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+          size: 'invisible',
+          callback: (response: any) => {
+            console.log('reCAPTCHA solved, indicating user is legitimate.');
+          },
+          'expired-callback': () => {
+            setError('reCAPTCHA expired. Please try sending the OTP again.');
+            if (window.recaptchaVerifier) {
+              window.recaptchaVerifier.clear();
+              window.recaptchaVerifier = undefined;
+            }
+          },
+        });
+      }
+      const phoneNumberWithCode = `${countryCode}${phoneNumber}`;
+      console.log("Resending OTP to:", phoneNumberWithCode);
+      const appVerifier = window.recaptchaVerifier;
+      window.confirmationResult = await signInWithPhoneNumber(auth, phoneNumberWithCode, appVerifier);
+      console.log("New OTP sent successfully.");
+    } catch (error: any) {
+      console.error("Error resending OTP:", error);
+      setError(error.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleOtpSubmit = async () => {
       setError(null);
       setLoading(true);
@@ -137,7 +174,11 @@ export default function UserForm() {
         router.push('/PredictionResult');
       } catch (error: any) {
         console.error("OTP verification error:", error);
-        setError(error.message);
+        if (error.code === 'auth/code-expired') {
+          setError('The verification code has expired. Please request a new one.');
+        } else {
+          setError(error.message);
+        }
       } finally {
         setLoading(false);
       }
@@ -152,7 +193,7 @@ export default function UserForm() {
   if (authLoading) {
     return (
         <div className="flex justify-center items-center min-h-screen bg-gray-100">
-            <p>Loading...</p>
+            <p>Loading authentication state...</p>
         </div>
     );
   }
@@ -266,17 +307,26 @@ export default function UserForm() {
                 <button
                     onClick={handleBackStep}
                     disabled={loading}
+ className={`w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-indigo-600 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                >
+                    Back
+                </button>
+
+                <button
+                    onClick={handleResendCode}
+                    disabled={loading}
                     className={
-                        `w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-indigo-600 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500
+ `w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-indigo-600 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500
                         ${loading ? 'opacity-50 cursor-not-allowed' : ''}`
                     }
                 >
-                    Back
+                    Resend Code
                 </button>
             </div>
         )}
 
       </div>
+
     </div>
   );
 }

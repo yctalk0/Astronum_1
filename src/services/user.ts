@@ -21,10 +21,13 @@ export async function saveUserData(userData: Omit<UserProfile, 'createdAt'>): Pr
 }
 
 export async function getUserData(uid: string): Promise<UserProfile | null> {
+    console.log('Attempting to fetch user data for UID:', uid);
     const userRef = doc(db, "users", uid);
+    console.log('User document reference created:', userRef.path);
     const docSnap = await getDoc(userRef);
 
     if (docSnap.exists()) {
+        console.log('User document found.');
         return docSnap.data() as UserProfile;
     } else {
         console.log("No such document!");
