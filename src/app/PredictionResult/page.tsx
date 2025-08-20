@@ -3,9 +3,9 @@
 
 import { useMemo, useState, useEffect } from 'react';
 import PredictionChart from '../PredictionChart/page';
-import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
-import { useRouter } from 'next/navigation';
+import { generateFullNumerologyReport } from '@/lib/numerology';
 import { getDailyPrediction, DailyPredictionOutput } from '@/ai/flows/get-daily-prediction';
+import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getUserData, UserProfile } from '@/services/user';
@@ -15,6 +15,7 @@ import Image from 'next/image';
 export default function PredictionResult() {
   const [user, setUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<UserProfile | null>(null);
+  const [numerologyReport, setNumerologyReport] = useState<any | null>(null);
   const [prediction, setPrediction] = useState<DailyPredictionOutput | null>(null);
   const [loading, setLoading] = useState(true);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -45,15 +46,20 @@ export default function PredictionResult() {
       const today = new Date().toDateString();
       const lastPredictionDate = localStorage.getItem(`lastPredictionDate_${user.uid}`);
       const storedPrediction = localStorage.getItem(`dailyPrediction_${user.uid}`);
+      const storedNumerologyReport = localStorage.getItem(`numerologyReport_${user.uid}`);
 
-      if (lastPredictionDate === today && storedPrediction) {
+      if (lastPredictionDate === today && storedPrediction && storedNumerologyReport) {
         setPrediction(JSON.parse(storedPrediction));
+        setNumerologyReport(JSON.parse(storedNumerologyReport));
         setLoading(false);
       } else {
         try {
           setLoading(true);
+          const report = generateFullNumerologyReport(userData.dateOfBirth, new Date());
+          setNumerologyReport(report);
+          localStorage.setItem(`numerologyReport_${user.uid}`, JSON.stringify(report));
+
           const result = await getDailyPrediction({
-            firstName: userData.firstName,
             dateOfBirth: userData.dateOfBirth,
           });
           setPrediction(result);
@@ -71,14 +77,6 @@ export default function PredictionResult() {
       fetchPrediction();
     }
   }, [userData, user]);
-  
-  const numerologyNumbers = useMemo(() => {
-    if (!userData) return null;
-    const { firstName, dateOfBirth } = userData;
-    const lifePathNumber = calculateLifePathNumber(new Date(dateOfBirth));
-    const nameNumber = calculateExpressionNumber(firstName);
-    return { lifePathNumber, nameNumber };
-  }, [userData]);
 
   const formatDate = (dateString?: string | Date) => {
     if (!dateString) return '';
@@ -119,7 +117,7 @@ export default function PredictionResult() {
     router.push('/history');
   };
 
-  if (loading || !userData || !prediction || !numerologyNumbers) {
+  if (loading || !userData || !numerologyReport || !prediction) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
@@ -137,10 +135,9 @@ export default function PredictionResult() {
         <Image 
           src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2Fbg.jpg?alt=media"
           alt="Numerology Banner"
-          layout="fill"
-          objectFit="cover"
+          fill
+          className="object-cover w-full h-full"
           data-ai-hint="mystical abstract"
-          className="w-full h-full"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
         
@@ -227,15 +224,15 @@ export default function PredictionResult() {
             {/* Right side - Life Path and Destiny Numbers */}
             <div className="flex space-x-4">
               <div className="text-center">
-                <div className="text-xs text-muted-foreground mb-1">Life Path</div>
+                <div className="text-xs text-muted-foreground mb-1">Psychic</div>
                 <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto border border-primary/50">
-                  <span className="font-bold text-base">{numerologyNumbers.lifePathNumber}</span>
+                  <span className="font-bold text-base">{numerologyReport.psychicNumber}</span>
                 </div>
               </div>
               <div className="text-center">
-                <div className="text-xs text-muted-foreground mb-1">Destiny</div>
+                <div className="text-xs text-muted-foreground mb-1">Life Path</div>
                 <div className="w-10 h-10 bg-accent/10 text-accent rounded-full flex items-center justify-center mx-auto border border-accent/50">
-                  <span className="font-bold text-base">{numerologyNumbers.nameNumber}</span>
+                  <span className="font-bold text-base">{numerologyReport.lifePathNumber}</span>
                 </div>
               </div>
             </div>
@@ -316,5 +313,3 @@ export default function PredictionResult() {
     </div>
   );
 }
-
-    

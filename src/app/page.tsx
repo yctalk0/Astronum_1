@@ -196,8 +196,11 @@ export default function UserForm() {
   }
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-background p-4">
-      <Card className="w-full max-w-md">
+    <div
+      className="flex justify-center items-center min-h-screen bg-cover bg-center p-4"
+      style={{ backgroundImage: "url('https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2Fbg.jpg?alt=media')" }}
+    >
+      <Card className="w-full max-w-md bg-white bg-opacity-80">
         <CardHeader className="text-center">
             <CardTitle className="text-2xl font-headline">NumberSight</CardTitle>
             <CardDescription className="font-body">please provide the correct details for Numerology results</CardDescription>
