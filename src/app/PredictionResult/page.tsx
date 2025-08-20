@@ -135,7 +135,7 @@ export default function PredictionResult() {
       {/* Top Banner Image */}
       <div className="relative h-48 w-full">
         <Image 
-          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2Fbg.jpg?alt=media&token=1b888848-6923-4338-85c5-4b95b8f36c84"
+          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2Fbg.jpg?alt=media"
           alt="Numerology Banner"
           layout="fill"
           objectFit="cover"
@@ -316,3 +316,5 @@ export default function PredictionResult() {
     </div>
   );
 }
+
+    
