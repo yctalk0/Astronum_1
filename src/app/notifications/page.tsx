@@ -91,22 +91,22 @@ export default function NotificationsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
-      <div className="sticky top-0 z-50 bg-gray-900/95 backdrop-blur-sm border-b border-gray-700/50">
+      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
         <div className="flex items-center justify-between px-4 py-4">
-          <Link href="/" className="w-10 h-10 flex items-center justify-center bg-gray-800 rounded-full">
-            <i className="ri-arrow-left-line text-white text-lg"></i>
+          <Link href="/PredictionResult" className="w-10 h-10 flex items-center justify-center bg-card rounded-full">
+            <i className="ri-arrow-left-line text-foreground text-lg"></i>
           </Link>
           <div className="text-center">
-            <h1 className="text-lg font-bold text-white">Notifications</h1>
+            <h1 className="text-lg font-bold text-foreground">Notifications</h1>
             {unreadCount > 0 && (
-              <div className="text-xs text-gray-400">{unreadCount} unread</div>
+              <div className="text-xs text-muted-foreground">{unreadCount} unread</div>
             )}
           </div>
           <button 
             onClick={markAllAsRead}
-            className="text-blue-400 hover:text-blue-300 text-sm font-medium"
+            className="text-primary hover:text-primary/80 text-sm font-medium"
           >
             Mark all read
           </button>
@@ -115,7 +115,7 @@ export default function NotificationsPage() {
 
       <div className="px-4 pb-6">
         {/* Filter Tabs */}
-        <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-2 mb-4 border border-gray-700/50">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-2 mb-4 border border-border">
           <div className="grid grid-cols-4 gap-1">
             {[
               { key: 'all', label: 'All', count: notifications.length },
@@ -128,8 +128,8 @@ export default function NotificationsPage() {
                 onClick={() => setSelectedFilter(filter.key)}
                 className={`px-2 py-2 rounded-xl text-xs font-medium transition-all ${
                   selectedFilter === filter.key
-                    ? 'bg-blue-500 text-white'
-                    : 'text-gray-400 hover:text-white hover:bg-gray-700/50'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-muted'
                 }`}
               >
                 <div>{filter.label}</div>
@@ -145,8 +145,8 @@ export default function NotificationsPage() {
             filteredNotifications.map((notification) => (
               <div 
                 key={notification.id}
-                className={`bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 border border-gray-700/50 transition-all hover:bg-gray-700/50 ${
-                  !notification.read ? 'border-l-4 border-l-blue-500' : ''
+                className={`bg-card backdrop-blur-sm rounded-2xl p-4 border border-border transition-all hover:bg-muted/50 ${
+                  !notification.read ? 'border-l-4 border-l-primary' : ''
                 }`}
               >
                 <div className="flex items-start space-x-3">
@@ -156,20 +156,20 @@ export default function NotificationsPage() {
                   
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between mb-1">
-                      <h3 className={`text-sm font-semibold ${notification.read ? 'text-gray-300' : 'text-white'}`}>
+                      <h3 className={`text-sm font-semibold ${notification.read ? 'text-muted-foreground' : 'text-foreground'}`}>
                         {notification.title}
                       </h3>
                       {!notification.read && (
-                        <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 ml-2 mt-1"></div>
+                        <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0 ml-2 mt-1"></div>
                       )}
                     </div>
                     
-                    <p className={`text-sm ${notification.read ? 'text-gray-400' : 'text-gray-300'} leading-relaxed mb-2`}>
+                    <p className={`text-sm ${notification.read ? 'text-muted-foreground' : 'text-foreground/80'} leading-relaxed mb-2`}>
                       {notification.message}
                     </p>
                     
                     <div className="flex items-center justify-between">
-                      <div className="text-xs text-gray-500">
+                      <div className="text-xs text-muted-foreground/80">
                         {notification.date} • {notification.time}
                       </div>
                       
@@ -197,28 +197,28 @@ export default function NotificationsPage() {
             ))
           ) : (
             <div className="text-center py-12">
-              <div className="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4">
-                <i className="ri-notification-off-line text-gray-500 text-2xl"></i>
+              <div className="w-16 h-16 bg-card rounded-full flex items-center justify-center mx-auto mb-4">
+                <i className="ri-notification-off-line text-muted-foreground text-2xl"></i>
               </div>
-              <h3 className="text-white font-medium mb-2">No notifications</h3>
-              <p className="text-gray-400 text-sm">You're all caught up! Check back later for updates.</p>
+              <h3 className="text-foreground font-medium mb-2">No notifications</h3>
+              <p className="text-muted-foreground text-sm">You're all caught up! Check back later for updates.</p>
             </div>
           )}
         </div>
 
         {/* Quick Actions */}
         {filteredNotifications.length > 0 && (
-          <div className="mt-6 bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 border border-gray-700/50">
-            <h3 className="text-white font-semibold mb-3 text-sm">Quick Actions</h3>
+          <div className="mt-6 bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
+            <h3 className="text-foreground font-semibold mb-3 text-sm">Quick Actions</h3>
             <div className="grid grid-cols-2 gap-3">
               <Link 
                 href="/profile"
-                className="flex items-center justify-center bg-gray-700/50 hover:bg-gray-700 rounded-lg p-3 text-sm text-white transition-colors"
+                className="flex items-center justify-center bg-muted hover:bg-muted/80 rounded-lg p-3 text-sm text-foreground transition-colors"
               >
                 <i className="ri-settings-line mr-2"></i>
                 Settings
               </Link>
-              <button className="flex items-center justify-center bg-gray-700/50 hover:bg-gray-700 rounded-lg p-3 text-sm text-white transition-colors">
+              <button className="flex items-center justify-center bg-muted hover:bg-muted/80 rounded-lg p-3 text-sm text-foreground transition-colors">
                 <i className="ri-delete-bin-line mr-2"></i>
                 Clear All
               </button>

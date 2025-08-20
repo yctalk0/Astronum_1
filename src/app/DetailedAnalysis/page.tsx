@@ -2,7 +2,7 @@
 'use client';
 
 import { useMemo, useEffect, useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -32,16 +32,22 @@ function DetailedAnalysisContent() {
     return () => unsubscribe();
   }, [router]);
 
+  const [luckyNumbers, setLuckyNumbers] = useState<number[]>([]);
+  const [luckyColors, setLuckyColors] = useState<{name: string, hex: string}[]>([]);
+
+  useEffect(() => {
+    setLuckyNumbers(Array.from({length: 3}, () => Math.floor(Math.random() * 30) + 1));
+    setLuckyColors([{name: 'Blue', hex: '#3B82F6'},{name: 'Green', hex: '#10B981'}]);
+  }, []);
+
 
   const analysis = useMemo(() => {
     if (!userData) return null;
     const { firstName, dateOfBirth } = userData;
     const lifePathNumber = calculateLifePathNumber(new Date(dateOfBirth));
     const nameNumber = calculateExpressionNumber(firstName);
-    const luckyNumbers = Array.from({length: 3}, () => Math.floor(Math.random() * 30) + 1)
-    const luckyColors = [{name: 'Blue', hex: '#3B82F6'},{name: 'Green', hex: '#10B981'}];
     return { lifePathNumber, nameNumber, luckyNumbers, luckyColors };
-  }, [userData]);
+  }, [userData, luckyNumbers, luckyColors]);
 
   const getLifePathMeaning = (number: number) => {
     const meanings: { [key: number]: { title: string; description: string; traits: string[] } } = {
@@ -410,7 +416,3 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
-
-    
-
-    

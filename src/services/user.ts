@@ -13,7 +13,7 @@ export interface UserProfile {
 }
 
 export async function saveUserData(userData: Omit<UserProfile, 'createdAt'>): Promise<void> {
-    const userRef = doc(db, "users", userData.uid);
+    const userRef = doc(db, "NumerologyUsers", userData.uid);
     await setDoc(userRef, {
         ...userData,
         createdAt: serverTimestamp()
@@ -22,7 +22,7 @@ export async function saveUserData(userData: Omit<UserProfile, 'createdAt'>): Pr
 
 export async function getUserData(uid: string): Promise<UserProfile | null> {
     console.log('Attempting to fetch user data for UID:', uid);
-    const userRef = doc(db, "users", uid);
+    const userRef = doc(db, "NumerologyUsers", uid);
     console.log('User document reference created:', userRef.path);
     const docSnap = await getDoc(userRef);
 

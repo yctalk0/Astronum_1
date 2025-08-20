@@ -40,11 +40,11 @@ export default function PredictionResult() {
 
   useEffect(() => {
     const fetchPrediction = async () => {
-      if (!userData) return;
+      if (!userData || !user) return;
 
       const today = new Date().toDateString();
-      const lastPredictionDate = localStorage.getItem(`lastPredictionDate_${user?.uid}`);
-      const storedPrediction = localStorage.getItem(`dailyPrediction_${user?.uid}`);
+      const lastPredictionDate = localStorage.getItem(`lastPredictionDate_${user.uid}`);
+      const storedPrediction = localStorage.getItem(`dailyPrediction_${user.uid}`);
 
       if (lastPredictionDate === today && storedPrediction) {
         setPrediction(JSON.parse(storedPrediction));
@@ -57,10 +57,8 @@ export default function PredictionResult() {
             dateOfBirth: userData.dateOfBirth,
           });
           setPrediction(result);
-          if (user) {
-            localStorage.setItem(`dailyPrediction_${user.uid}`, JSON.stringify(result));
-            localStorage.setItem(`lastPredictionDate_${user.uid}`, today);
-          }
+          localStorage.setItem(`dailyPrediction_${user.uid}`, JSON.stringify(result));
+          localStorage.setItem(`lastPredictionDate_${user.uid}`, today);
         } catch (error) {
           console.error("Failed to fetch daily prediction:", error);
         } finally {
@@ -95,8 +93,9 @@ export default function PredictionResult() {
 
   const handleLogout = () => {
     setShowProfileMenu(false);
-    auth.signOut();
-    router.push('/');
+    auth.signOut().then(() => {
+        router.push('/');
+    });
   };
 
   const onBack = () => {
@@ -105,8 +104,7 @@ export default function PredictionResult() {
 
   const handleDetailedAnalysisClick = () => {
      if (!userData) return;
-    const { firstName, lastName, dateOfBirth } = userData;
-    router.push(`/DetailedAnalysis?firstName=${firstName}&lastName=${lastName}&dateOfBirth=${dateOfBirth}`);
+    router.push(`/DetailedAnalysis`);
   };
 
   const handleProfileClick = () => {
@@ -137,7 +135,7 @@ export default function PredictionResult() {
       {/* Top Banner Image */}
       <div className="relative h-48 w-full">
         <Image 
-          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2Fbg.jpg?alt=media"
+          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2Fbg.jpg?alt=media&token=1b888848-6923-4338-85c5-4b95b8f36c84"
           alt="Numerology Banner"
           layout="fill"
           objectFit="cover"
@@ -147,7 +145,7 @@ export default function PredictionResult() {
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
         
         {/* Header overlay on banner */}
-        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-[100]">
+        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-20">
           <button
             onClick={onBack}
             className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
@@ -171,19 +169,19 @@ export default function PredictionResult() {
                   <div className="text-muted-foreground text-xs">{formatDate(userData.dateOfBirth)}</div>
                 </div>
                 <div className="p-2">
-                  <button onClick={handleProfileClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg text-sm transition-colors">
+                  <button onClick={handleProfileClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors">
                     <i className="ri-user-settings-line mr-3 text-base"></i>
                     Profile Settings
                   </button>
-                  <button onClick={handleNotificationsClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg text-sm transition-colors">
+                  <button onClick={handleNotificationsClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors">
                     <i className="ri-notification-line mr-3 text-base"></i>
                     Notifications
                   </button>
-                  <button onClick={handleHistoryClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg text-sm transition-colors">
+                  <button onClick={handleHistoryClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors">
                     <i className="ri-history-line mr-3 text-base"></i>
                     Reading History
                   </button>
-                  <button className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg text-sm transition-colors">
+                  <button className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors">
                     <i className="ri-help-line mr-3 text-base"></i>
                     Help & Support
                   </button>
@@ -211,7 +209,7 @@ export default function PredictionResult() {
       {/* Click outside to close menu */}
       {showProfileMenu && (
         <div 
-          className="fixed inset-0 z-[90]" 
+          className="fixed inset-0 z-40" 
           onClick={() => setShowProfileMenu(false)}
         ></div>
       )}
@@ -230,13 +228,13 @@ export default function PredictionResult() {
             <div className="flex space-x-4">
               <div className="text-center">
                 <div className="text-xs text-muted-foreground mb-1">Life Path</div>
-                <div className="w-10 h-10 bg-accent/20 text-accent rounded-full flex items-center justify-center mx-auto border border-accent/50">
+                <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto border border-primary/50">
                   <span className="font-bold text-base">{numerologyNumbers.lifePathNumber}</span>
                 </div>
               </div>
               <div className="text-center">
                 <div className="text-xs text-muted-foreground mb-1">Destiny</div>
-                <div className="w-10 h-10 bg-accent/20 text-accent rounded-full flex items-center justify-center mx-auto border border-accent/50">
+                <div className="w-10 h-10 bg-accent/10 text-accent rounded-full flex items-center justify-center mx-auto border border-accent/50">
                   <span className="font-bold text-base">{numerologyNumbers.nameNumber}</span>
                 </div>
               </div>
