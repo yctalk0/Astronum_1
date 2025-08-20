@@ -135,19 +135,19 @@ export default function PredictionResult() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Top Banner Image */}
-      <div className="relative h-48">
+      <div className="relative h-48 w-full">
         <Image 
           src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2Fbg.jpg?alt=media"
           alt="Numerology Banner"
-          width={600}
-          height={400}
+          layout="fill"
+          objectFit="cover"
           data-ai-hint="mystical abstract"
-          className="w-full h-full object-cover"
+          className="w-full h-full"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-background"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
         
         {/* Header overlay on banner */}
-        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-[10000]">
+        <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-[100]">
           <button
             onClick={onBack}
             className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
@@ -211,7 +211,7 @@ export default function PredictionResult() {
       {/* Click outside to close menu */}
       {showProfileMenu && (
         <div 
-          className="fixed inset-0 z-[9998]" 
+          className="fixed inset-0 z-[90]" 
           onClick={() => setShowProfileMenu(false)}
         ></div>
       )}
@@ -230,13 +230,13 @@ export default function PredictionResult() {
             <div className="flex space-x-4">
               <div className="text-center">
                 <div className="text-xs text-muted-foreground mb-1">Life Path</div>
-                <div className="w-10 h-10 bg-teal-500/30 text-teal-300 rounded-full flex items-center justify-center mx-auto border border-teal-500/50">
+                <div className="w-10 h-10 bg-accent/20 text-accent rounded-full flex items-center justify-center mx-auto border border-accent/50">
                   <span className="font-bold text-base">{numerologyNumbers.lifePathNumber}</span>
                 </div>
               </div>
               <div className="text-center">
                 <div className="text-xs text-muted-foreground mb-1">Destiny</div>
-                <div className="w-10 h-10 bg-teal-500/30 text-teal-300 rounded-full flex items-center justify-center mx-auto border border-teal-500/50">
+                <div className="w-10 h-10 bg-accent/20 text-accent rounded-full flex items-center justify-center mx-auto border border-accent/50">
                   <span className="font-bold text-base">{numerologyNumbers.nameNumber}</span>
                 </div>
               </div>
@@ -318,5 +318,3 @@ export default function PredictionResult() {
     </div>
   );
 }
-
-    
