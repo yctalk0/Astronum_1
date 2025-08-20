@@ -7,6 +7,11 @@ import { useRouter } from 'next/navigation';
 import { RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, ConfirmationResult } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { saveUserData, getUserData } from '@/services/user';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Loader2 } from 'lucide-react';
 
 // Extend the Window interface
 declare global {
@@ -33,23 +38,19 @@ export default function UserForm() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      console.log('onAuthStateChanged fired, user:', user); // Log user before check
       if (user) {
-        console.log('User object exists:', user); // Log user inside if block
- setAuthLoading(true); // Set authLoading to true while fetching profile
+        setAuthLoading(true);
         try {
           const profile = await getUserData(user.uid);
           if (profile) {
             router.push('/PredictionResult');
           } else {
-            // This case can happen if user verified phone but didn't complete profile
             setStep(1); 
             setAuthLoading(false);
           }
         } catch (error: any) {
           console.error('Error fetching user data:', error);
           setError(error.message);
-        } finally {
           setAuthLoading(false);
         }
       } else {
@@ -75,7 +76,6 @@ export default function UserForm() {
     setLoading(true);
     try {
       if (!window.recaptchaVerifier) {
-        // The container ID is the second argument, options object is the third.
         window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
           size: 'invisible',
           callback: (response: any) => {
@@ -119,25 +119,15 @@ export default function UserForm() {
     setError(null);
     setLoading(true);
     try {
-      if (!window.recaptchaVerifier) {
-        // The container ID is the second argument, options object is the third.
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-          size: 'invisible',
-          callback: (response: any) => {
-            console.log('reCAPTCHA solved, indicating user is legitimate.');
-          },
-          'expired-callback': () => {
-            setError('reCAPTCHA expired. Please try sending the OTP again.');
-            if (window.recaptchaVerifier) {
-              window.recaptchaVerifier.clear();
-              window.recaptchaVerifier = undefined;
-            }
-          },
-        });
-      }
       const phoneNumberWithCode = `${countryCode}${phoneNumber}`;
       console.log("Resending OTP to:", phoneNumberWithCode);
+
+      // We need to ensure the verifier is ready, but not create a new one if it exists
       const appVerifier = window.recaptchaVerifier;
+      if (!appVerifier) {
+        throw new Error("reCAPTCHA verifier not initialized. Please try again from the beginning.");
+      }
+
       window.confirmationResult = await signInWithPhoneNumber(auth, phoneNumberWithCode, appVerifier);
       console.log("New OTP sent successfully.");
     } catch (error: any) {
@@ -161,7 +151,6 @@ export default function UserForm() {
         const user = userCredential.user;
         console.log("User signed in:", user);
 
-        // Save user data
         await saveUserData({
           uid: user.uid,
           firstName,
@@ -189,144 +178,160 @@ export default function UserForm() {
         setStep(step - 1);
       }
   };
+  
+  const handleSkipVerification = () => {
+    router.push('/');
+  };
+
 
   if (authLoading) {
     return (
-        <div className="flex justify-center items-center min-h-screen bg-gray-100">
-            <p>Loading authentication state...</p>
+        <div className="flex justify-center items-center min-h-screen bg-background">
+          <div className="text-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <p className="text-muted-foreground mt-4">Loading...</p>
+          </div>
         </div>
     );
   }
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      <div className="w-full max-w-md p-8 space-y-6 bg-white rounded shadow-md">
-        <h2 className="text-2xl font-bold text-center">User Information</h2>
-        
-        <div id="recaptcha-container"></div>
+    <div className="flex justify-center items-center min-h-screen bg-background p-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+            <CardTitle className="text-2xl font-headline">NumberSight</CardTitle>
+            <CardDescription className="font-body">Please provide the correct details for Numerology results</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <div id="recaptcha-container"></div>
 
-        {error && (
-            <div className="p-4 text-sm text-red-700 bg-red-100 rounded" role="alert">
-                {error}
-            </div>
-        )}
-
-        {step === 1 && (
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">First Name</label>
-              <input
-                type="text"
-                id="firstName"
-                className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">Last Name</label>
-              <input
-                type="text"
-                id="lastName"
-                className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="countryCode" className="block text-sm font-medium text-gray-700">Country Code</label>
-              <input
-                type="text"
-                id="countryCode"
-                className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={countryCode}
-                onChange={(e) => setCountryCode(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">Phone Number</label>
-              <input
-                type="text"
-                id="phoneNumber"
-                className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label htmlFor="dateOfBirth" className="block text-sm font-medium text-gray-700">Date of Birth</label>
-              <input
-                type="date"
-                id="dateOfBirth"
-                className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                value={dateOfBirth}
-                onChange={(e) => setDateOfBirth(e.target.value)}
-                required
-              />
-            </div>
-            <button
-              onClick={handleNextStep}
-              disabled={!isStep1Valid || loading}
-              className={
-                `w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500
-                ${(!isStep1Valid || loading) ? 'opacity-50 cursor-not-allowed' : ''}`
-              }
-            >
-              {loading ? 'Sending OTP...' : 'Next'}
-            </button>
-          </div>
-        )}
-
-        {step === 2 && (
-            <div className="space-y-4">
-                <div>
-                    <label htmlFor="otp" className="block text-sm font-medium text-gray-700">OTP</label>
-                    <input
-                        type="text"
-                        id="otp"
-                        className="block w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                        value={otp}
-                        onChange={(e) => setOtp(e.target.value)}
-                        required
-                    />
+            {error && (
+                <div className="p-3 mb-4 text-sm text-destructive-foreground bg-destructive/90 rounded-md" role="alert">
+                    {error}
                 </div>
-                <button
-                    onClick={handleOtpSubmit}
-                    disabled={!isStep2Valid || loading}
-                    className={
-                        `w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500
-                        ${(!isStep2Valid || loading) ? 'opacity-50 cursor-not-allowed' : ''}`
-                    }
-                >
-                    {loading ? 'Verifying...' : 'Verify OTP'}
-                </button>
-                <button
-                    onClick={handleBackStep}
-                    disabled={loading}
- className={`w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-indigo-600 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
-                >
-                    Back
-                </button>
+            )}
 
-                <button
-                    onClick={handleResendCode}
-                    disabled={loading}
-                    className={
- `w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-indigo-600 bg-white hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500
-                        ${loading ? 'opacity-50 cursor-not-allowed' : ''}`
-                    }
+            {step === 1 && (
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="firstName" className="font-headline">First Name</Label>
+                  <Input
+                    type="text"
+                    id="firstName"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lastName" className="font-headline">Last Name</Label>
+                  <Input
+                    type="text"
+                    id="lastName"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    required
+                  />
+                </div>
+                 <div className="grid grid-cols-3 gap-2">
+                    <div className="col-span-1">
+                        <Label htmlFor="countryCode" className="font-headline">Code</Label>
+                        <Input
+                            type="text"
+                            id="countryCode"
+                            value={countryCode}
+                            onChange={(e) => setCountryCode(e.target.value)}
+                            required
+                        />
+                    </div>
+                    <div className="col-span-2">
+                        <Label htmlFor="phoneNumber" className="font-headline">Phone Number</Label>
+                        <Input
+                            type="text"
+                            id="phoneNumber"
+                            value={phoneNumber}
+                            onChange={(e) => setPhoneNumber(e.target.value)}
+                            required
+                        />
+                    </div>
+                </div>
+                <div>
+                  <Label htmlFor="dateOfBirth" className="font-headline">Date of Birth</Label>
+                  <Input
+                    type="date"
+                    id="dateOfBirth"
+                    value={dateOfBirth}
+                    onChange={(e) => setDateOfBirth(e.target.value)}
+                    required
+                    className="appearance-none"
+                  />
+                </div>
+                <Button
+                  onClick={handleNextStep}
+                  disabled={!isStep1Valid || loading}
+                  className="w-full"
                 >
-                    Resend Code
-                </button>
-            </div>
-        )}
+                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {loading ? 'Sending OTP...' : 'Get OTP'}
+                </Button>
+              </div>
+            )}
 
-      </div>
-
+            {step === 2 && (
+                <div className="space-y-4">
+                    <p className="text-center text-sm text-muted-foreground">
+                        Enter the OTP sent to {countryCode}{phoneNumber}
+                    </p>
+                    <div>
+                        <Label htmlFor="otp" className="font-headline">Verification Code</Label>
+                        <Input
+                            type="text"
+                            id="otp"
+                            value={otp}
+                            onChange={(e) => setOtp(e.target.value)}
+                            required
+                            placeholder="Enter 6-digit code"
+                        />
+                    </div>
+                    <Button
+                        onClick={handleOtpSubmit}
+                        disabled={!isStep2Valid || loading}
+                        className="w-full"
+                    >
+                        {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {loading ? 'Verifying...' : 'Verify & Continue'}
+                    </Button>
+                    <div className="flex justify-between items-center text-sm">
+                        <Button
+                            variant="link"
+                            onClick={handleBackStep}
+                            disabled={loading}
+                            className="p-0"
+                        >
+                            Back
+                        </Button>
+                        <Button
+                            variant="link"
+                            onClick={handleResendCode}
+                            disabled={loading}
+                            className="p-0"
+                        >
+                            Resend Code
+                        </Button>
+                    </div>
+                     <div className="text-center">
+                        <Button
+                            variant="link"
+                            onClick={handleSkipVerification}
+                            className="text-muted-foreground"
+                        >
+                            Skip for now
+                        </Button>
+                    </div>
+                </div>
+            )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
