@@ -133,9 +133,10 @@ export default function PredictionResult() {
       {/* Top Banner Image */}
       <div className="relative h-48 w-full">
         <Image 
-          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2F1.jpg?alt=media"
+          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/1.jpg?alt=media&token=e9d9a4a6-41b9-495f-8611-9735a4d33408"
           alt="Numerology Banner"
           fill
+          style={{objectFit: 'cover'}}
           className="object-cover w-full h-full"
           data-ai-hint="mystical abstract"
         />
@@ -213,8 +214,8 @@ export default function PredictionResult() {
 
       <div className="px-4 pb-6 bg-background pt-2">
         {/* User info section - positioned under banner */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-2 mb-4 border border-border -mt-16 relative z-10">
-          <div className="flex items-center justify-between p-2">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-4 border border-border -mt-16 relative z-10">
+          <div className="flex items-center justify-between">
             {/* Left side - Name and Date */}
             <div className="text-left">
               <h2 className="text-xl font-bold text-foreground capitalize mb-0.5">{userData.firstName} {userData.lastName}</h2>
@@ -222,16 +223,16 @@ export default function PredictionResult() {
             </div>
             
             {/* Right side - Life Path and Destiny Numbers */}
-            <div className="flex space-x-4">
+            <div className="flex space-x-3">
               <div className="text-center">
                 <div className="text-xs text-muted-foreground mb-1">Psychic</div>
-                <div className="w-10 h-10 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto border border-primary/50">
+                <div className="w-8 h-8 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto border border-primary/50">
                   <span className="font-bold text-base">{numerologyReport.psychicNumber}</span>
                 </div>
               </div>
               <div className="text-center">
                 <div className="text-xs text-muted-foreground mb-1">Life Path</div>
-                <div className="w-10 h-10 bg-accent/10 text-accent rounded-full flex items-center justify-center mx-auto border border-accent/50">
+                <div className="w-8 h-8 bg-accent/10 text-accent rounded-full flex items-center justify-center mx-auto border border-accent/50">
                   <span className="font-bold text-base">{numerologyReport.lifePathNumber}</span>
                 </div>
               </div>
