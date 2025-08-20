@@ -10,6 +10,7 @@ import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getUserData, UserProfile } from '@/services/user';
 import { Loader2 } from 'lucide-react';
+import Image from 'next/image';
 
 export default function PredictionResult() {
   const [user, setUser] = useState<User | null>(null);
@@ -135,9 +136,11 @@ export default function PredictionResult() {
     <div className="min-h-screen bg-background text-foreground">
       {/* Top Banner Image */}
       <div className="relative h-48">
-        <img 
-          src="https://placehold.co/600x400.png"
+        <Image 
+          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2Fbg.jpg?alt=media"
           alt="Numerology Banner"
+          width={600}
+          height={400}
           data-ai-hint="mystical abstract"
           className="w-full h-full object-cover"
         />
