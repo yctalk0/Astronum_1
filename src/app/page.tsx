@@ -200,7 +200,7 @@ export default function UserForm() {
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
             <CardTitle className="text-2xl font-headline">NumberSight</CardTitle>
-            <CardDescription className="font-body">Please provide the correct details for Numerology results</CardDescription>
+            <CardDescription className="font-body">please provide the correct details for Numerology results</CardDescription>
         </CardHeader>
         <CardContent>
             <div id="recaptcha-container"></div>

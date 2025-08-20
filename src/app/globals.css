@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: 'Roboto', Arial, Helvetica, sans-serif;
 }
 
 /* Hide the reCAPTCHA badge */
@@ -13,19 +13,19 @@ body {
 
 @layer base {
   :root {
-    --background: 0 0% 95%;
+    --background: 0 0% 95%; /* very light grey - #F2F2F2 */
     --foreground: 276 5% 25%;
     --card: 0 0% 100%;
     --card-foreground: 276 5% 25%;
     --popover: 0 0% 100%;
     --popover-foreground: 276 5% 25%;
-    --primary: 276 21% 61%;
+    --primary: 276 21% 61%; /* muted purple - #A386B3 */
     --primary-foreground: 0 0% 100%;
     --secondary: 270 50% 90%;
     --secondary-foreground: 276 10% 30%;
     --muted: 270 50% 90%;
     --muted-foreground: 276 5% 45%;
-    --accent: 270 83% 84%;
+    --accent: 270 83% 84%; /* soft lavender - #D8B4F8 */
     --accent-foreground: 276 20% 40%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
