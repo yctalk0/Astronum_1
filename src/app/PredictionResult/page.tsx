@@ -214,7 +214,7 @@ export default function PredictionResult() {
 
       <div className="px-4 pb-6 bg-background pt-2">
         {/* User info section - positioned under banner */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-4 border border-border -mt-16 relative z-10">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border -mt-16 relative z-10">
           <div className="flex items-center justify-between">
             {/* Left side - Name and Date */}
             <div className="text-left">
