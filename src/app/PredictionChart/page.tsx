@@ -10,14 +10,14 @@ interface PredictionChartProps {
 export default function PredictionChart({ predictions }: PredictionChartProps) {
   const categories = [
     { key: 'health', label: 'Health', color: '#10B981' }, // Green
-    { key: 'energy', label: 'Energy', color: '#3B82F6' }, // Blue
-    { key: 'money', label: 'Money', color: '#EF4444' }, // Red
-    { key: 'love', label: 'Love', color: '#F59E0B' }, // Amber
-    { key: 'emotions', label: 'Emotions', color: '#EC4899' }, // Pink
+    { key: 'energy', label: 'Energy', color: '#EF4444' }, // Red
+    { key: 'money', label: 'Money', color: '#F59E0B' }, // Amber
+    { key: 'love', label: 'Love', color: '#EC4899' }, // Pink
+    { key: 'emotions', label: 'Emotions', color: '#3B82F6' }, // Blue
     { key: 'intuition', label: 'Intuition', color: '#6366F1' }, // Indigo
     { key: 'mind', label: 'Mind', color: '#8B5CF6' }, // Violet
-    { key: 'job', label: 'Job', color: '#6B7280' }, // Gray
-    { key: 'creativity', label: 'Creativity', color: '#F97316' } // Orange
+    { key: 'job', label: 'Job', color: '#F97316' }, // Orange
+    { key: 'creativity', label: 'Creativity', color: '#6B7280' } // Gray
   ];
 
   return (
@@ -46,3 +46,5 @@ export default function PredictionChart({ predictions }: PredictionChartProps) {
     </div>
   );
 }
+
+    

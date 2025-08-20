@@ -150,7 +150,7 @@ function DetailedAnalysisContent() {
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-muted rounded-xl p-3 text-center">
               <div className="text-xs text-muted-foreground mb-1">Life Path Number</div>
-              <div className="w-12 h-12 bg-gradient-to-r from-purple-600 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-2">
+              <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-2">
                 <span className="text-primary-foreground font-bold text-lg">{analysis.lifePathNumber}</span>
               </div>
               <div className="text-xs text-foreground font-medium">{lifePathMeaning.title}</div>
@@ -393,7 +393,7 @@ function DetailedAnalysisContent() {
 
         <button 
           onClick={onBack}
-          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:from-primary/90 hover:to-accent/90 transition-all shadow-lg"
+          className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg"
         >
           Back to Daily Prediction
         </button>
@@ -410,5 +410,7 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
+
+    
 
     

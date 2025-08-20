@@ -307,7 +307,7 @@ export default function PredictionResult() {
         {/* Get Detailed Analysis Button */}
         <button 
           onClick={handleDetailedAnalysisClick}
-          className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg"
+          className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg"
         >
           Get Detailed Analysis
         </button>
@@ -315,3 +315,5 @@ export default function PredictionResult() {
     </div>
   );
 }
+
+    
