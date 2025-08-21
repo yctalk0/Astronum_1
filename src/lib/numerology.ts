@@ -18,21 +18,24 @@ function reduceNumber(num: number): number {
 
 /**
  * Parses a date string (YYYY-MM-DD) into its components.
- * @param dateString The date string.
+ * @param date The date object or string.
  * @returns An object with day, month, and year.
  */
-function parseDate(dateString: string): { day: number; month: number; year: number } {
-  const [year, month, day] = dateString.split('-').map(Number);
-  return { day, month, year };
+function parseDate(date: Date | string): { day: number; month: number; year: number } {
+    const d = typeof date === 'string' ? new Date(date) : date;
+    const year = d.getFullYear();
+    const month = d.getMonth() + 1;
+    const day = d.getDate();
+    return { day, month, year };
 }
 
 /**
  * Calculates the Psychic Number (Day Number) from a date of birth.
- * @param dobString The date of birth string (YYYY-MM-DD).
+ * @param dob The date of birth object or string (YYYY-MM-DD).
  * @returns The Psychic Number.
  */
-export function calculatePsychicNumber(dobString: string): number {
-  const { day } = parseDate(dobString);
+export function calculatePsychicNumber(dob: Date | string): number {
+  const { day } = parseDate(dob);
   return reduceNumber(day);
 }
 
@@ -46,12 +49,13 @@ export function calculateExpressionNumber(name: string): number {
   return 0;
 }
 /**
+
  * Calculates the Life Path Number (Destiny Number) from a date of birth.
- * @param dobString The date of birth string (YYYY-MM-DD).
+ * @param dob The date of birth object or string (YYYY-MM-DD).
  * @returns The Life Path Number.
  */
-export function calculateLifePathNumber(dobString: string): number {
-  const { day, month, year } = parseDate(dobString);
+export function calculateLifePathNumber(dob: Date | string): number {
+  const { day, month, year } = parseDate(dob);
   const reducedYear = reduceNumber(year);
   const total = day + month + reducedYear;
   return reduceNumber(total);
@@ -78,13 +82,22 @@ export function getTodaysVibration(date: Date): { day: number; month: number; ye
 }
 
 /**
+ * Calculates the Personality Number from a name.
+ * @param name The full name string.
+ * @returns The Personality Number.
+ */
+export function calculatePersonalityNumber(name: string): number {
+  // Logic for calculating Personality Number
+  return 0;
+}
+/**
  * Calculates the Personal Year for a user for a given year.
- * @param dobString The date of birth string (YYYY-MM-DD).
+ * @param dob The date of birth object or string (YYYY-MM-DD).
  * @param currentYear The year to calculate for.
  * @returns The Personal Year number.
  */
-export function calculatePersonalYear(dobString: string, currentYear: number): number {
-  const { day, month } = parseDate(dobString);
+export function calculatePersonalYear(dob: Date | string, currentYear: number): number {
+  const { day, month } = parseDate(dob);
   const total = day + month + currentYear;
   return reduceNumber(total);
 }
@@ -114,25 +127,31 @@ export function calculatePersonalDay(personalMonth: number, currentDay: number):
 /**
  * Generates the Luo Shu Grid data from a date of birth.
  * Counts the occurrences of each digit (1-9).
- * @param dobString The date of birth string (YYYY-MM-DD).
+ * @param dob The date of birth object or string (YYYY-MM-DD).
  * @returns A map of digit occurrences.
  */
-export function generateLuoShuGrid(dobString: string): Map<number, number> {
-  const grid = new Map<number, number>();
-  const dobDigits = dobString.replace(/-/g, '');
+export function generateLuoShuGrid(dob: Date | string): Map<number, number> {
+    const grid = new Map<number, number>();
+    const dateObj = typeof dob === 'string' ? new Date(dob) : dob;
+    const dobString = [
+        dateObj.getFullYear(),
+        String(dateObj.getMonth() + 1).padStart(2, '0'),
+        String(dateObj.getDate()).padStart(2, '0')
+    ].join('');
 
-  for (let i = 1; i <= 9; i++) {
-    grid.set(i, 0);
-  }
-
-  for (const digitChar of dobDigits) {
-    const digit = parseInt(digitChar, 10);
-    if (digit > 0) {
-      grid.set(digit, (grid.get(digit) || 0) + 1);
+    for (let i = 1; i <= 9; i++) {
+        grid.set(i, 0);
     }
-  }
-  return grid;
+
+    for (const digitChar of dobString) {
+        const digit = parseInt(digitChar, 10);
+        if (digit > 0) {
+            grid.set(digit, (grid.get(digit) || 0) + 1);
+        }
+    }
+    return grid;
 }
+
 
 /**
  * Generates a full, daily numerology prediction for a user.
@@ -141,16 +160,17 @@ export function generateLuoShuGrid(dobString: string): Map<number, number> {
  * @returns A comprehensive numerology report.
  */
 export function generateFullNumerologyReport(dobString: string, today: Date) {
-  const psychicNumber = calculatePsychicNumber(dobString);
-  const lifePathNumber = calculateLifePathNumber(dobString);
+  const dob = new Date(dobString);
+  const psychicNumber = calculatePsychicNumber(dob);
+  const lifePathNumber = calculateLifePathNumber(dob);
   
   const todaysVibration = getTodaysVibration(today);
   
-  const personalYear = calculatePersonalYear(dobString, today.getFullYear());
+  const personalYear = calculatePersonalYear(dob, today.getFullYear());
   const personalMonth = calculatePersonalMonth(personalYear, today.getMonth() + 1);
   const personalDay = calculatePersonalDay(personalMonth, today.getDate());
   
-  const luoShuGrid = generateLuoShuGrid(dobString);
+  const luoShuGrid = generateLuoShuGrid(dob);
 
   return {
     psychicNumber,

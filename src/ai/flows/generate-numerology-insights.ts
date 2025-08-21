@@ -1,5 +1,4 @@
-// This is a server-side file.
-'use server';
+
 
 /**
  * @fileOverview Generates personalized numerology insights based on calculated core numbers.
@@ -12,7 +11,7 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const GenerateNumerologyInsightsInputSchema = z.object({
+export const GenerateNumerologyInsightsInputSchema = z.object({
   lifePathNumber: z.number().describe('The Life Path Number.'),
   expressionNumber: z.number().describe('The Expression Number.'),
   personalityNumber: z.number().describe('The Personality Number.'),
@@ -46,7 +45,7 @@ Provide a detailed insight for each number.
 `,
 });
 
-const generateNumerologyInsightsFlow = ai.defineFlow(
+export const generateNumerologyInsightsFlow = ai.defineFlow(
   {
     name: 'generateNumerologyInsightsFlow',
     inputSchema: GenerateNumerologyInsightsInputSchema,

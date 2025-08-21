@@ -1,5 +1,4 @@
-'use server';
-
+import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { generateNumerologyInsights } from '@/ai/flows/generate-numerology-insights';
 import {
@@ -16,43 +15,22 @@ const FormSchema = z.object({
   }),
 });
 
-export type FormState = {
-  message: string | null;
-  data: {
-    lifePathNumber: number;
-    expressionNumber: number;
-    personalityNumber: number;
-    lifePathInsight: string;
-    expressionInsight: string;
-    personalityInsight: string;
-  } | null;
-  errors?: {
-    name?: string[];
-    birthDate?: string[];
-  };
-};
-
-export async function getNumerologyReport(
-  prevState: FormState,
-  formData: FormData
-): Promise<FormState> {
-  const validatedFields = FormSchema.safeParse({
-    name: formData.get('name'),
-    birthDate: formData.get('birthDate'),
-  });
+export async function POST(request: Request) {
+  const body = await request.json();
+  const validatedFields = FormSchema.safeParse(body);
 
   if (!validatedFields.success) {
-    return {
+    return NextResponse.json({
       message: 'Please check your inputs.',
-      data: null,
       errors: validatedFields.error.flatten().fieldErrors,
-    };
+    }, { status: 400 });
   }
 
   const { name, birthDate } = validatedFields.data;
 
   try {
-    const lifePathNumber = calculateLifePathNumber(birthDate);
+    const dobString = birthDate.toISOString().split('T')[0];
+    const lifePathNumber = calculateLifePathNumber(dobString);
     const expressionNumber = calculateExpressionNumber(name);
     const personalityNumber = calculatePersonalityNumber(name);
 
@@ -62,20 +40,18 @@ export async function getNumerologyReport(
       personalityNumber,
     });
 
-    return {
-      message: 'success',
-      data: {
-        lifePathNumber,
-        expressionNumber,
-        personalityNumber,
-        ...insights,
-      },
+    const data = {
+      lifePathNumber,
+      expressionNumber,
+      personalityNumber,
+      ...insights,
     };
+
+    return NextResponse.json({ message: 'success', data });
   } catch (error) {
     console.error(error);
-    return {
+    return NextResponse.json({
       message: 'An unexpected error occurred while generating your report. Please try again later.',
-      data: null,
-    };
+    }, { status: 500 });
   }
 }

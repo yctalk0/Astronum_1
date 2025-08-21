@@ -7,7 +7,7 @@ interface PredictionChartProps {
   };
 }
 
-export default function PredictionChart({ predictions }: PredictionChartProps) {
+export default function PredictionChart({ predictions = {} }: PredictionChartProps) {
   const categories = [
     { key: 'health', label: 'Health', color: '#10B981' }, // Green
     { key: 'energy', label: 'Energy', color: '#EF4444' }, // Red

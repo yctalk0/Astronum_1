@@ -36,15 +36,18 @@ function DetailedAnalysisContent() {
   const [luckyColors, setLuckyColors] = useState<{name: string, hex: string}[]>([]);
 
   useEffect(() => {
-    setLuckyNumbers(Array.from({length: 3}, () => Math.floor(Math.random() * 30) + 1));
-    setLuckyColors([{name: 'Blue', hex: '#3B82F6'},{name: 'Green', hex: '#10B981'}]);
+    // These should only run on the client, after initial hydration
+    if (typeof window !== 'undefined') {
+      setLuckyNumbers(Array.from({length: 3}, () => Math.floor(Math.random() * 30) + 1));
+      setLuckyColors([{name: 'Blue', hex: '#3B82F6'},{name: 'Green', hex: '#10B981'}]);
+    }
   }, []);
 
 
   const analysis = useMemo(() => {
     if (!userData) return null;
     const { firstName, dateOfBirth } = userData;
-    const lifePathNumber = calculateLifePathNumber(new Date(dateOfBirth));
+    const lifePathNumber = calculateLifePathNumber(dateOfBirth);
     const nameNumber = calculateExpressionNumber(firstName);
     return { lifePathNumber, nameNumber, luckyNumbers, luckyColors };
   }, [userData, luckyNumbers, luckyColors]);

@@ -1,10 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { format } from 'date-fns';
 import { Calendar as CalendarIcon, Gem, Loader2, Sparkles, Star, Sun } from 'lucide-react';
-import { getNumerologyReport, type FormState } from '@/app/actions';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -50,26 +49,69 @@ function ResultCard({ icon, title, number, description }: { icon: React.ReactNod
   )
 }
 
+type FormState = {
+  message: string | null;
+  data: {
+    lifePathNumber: number;
+    expressionNumber: number;
+    personalityNumber: number;
+    lifePathInsight: string;
+    expressionInsight: string;
+    personalityInsight: string;
+  } | null;
+  errors?: {
+    name?: string[];
+    birthDate?: string[];
+  };
+};
+
 const initialState: FormState = { message: null, data: null, errors: {} };
 
 export default function NumerologyCalculator() {
-  const [state, formAction] = useFormState(getNumerologyReport, initialState);
+  const [state, setState] = React.useState<FormState>(initialState);
   const [birthDate, setBirthDate] = React.useState<Date | undefined>();
   const { toast } = useToast();
   const formRef = React.useRef<HTMLFormElement>(null);
+  const [pending, setPending] = React.useState(false);
 
-  React.useEffect(() => {
-    if (state.message === 'success') {
-      // Form was successful, no toast needed.
-    } else if (state.message) {
-        const errorMessages = state.errors ? Object.values(state.errors).flat().join(' ') : state.message;
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setPending(true);
+    const formData = new FormData(event.currentTarget);
+    const name = formData.get('name');
+    const birthDate = formData.get('birthDate');
+
+    try {
+      const response = await fetch('/api/numerology', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, birthDate }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
         toast({
-            variant: 'destructive',
-            title: 'Oops! Something went wrong.',
-            description: errorMessages || 'Please check your inputs and try again.',
+          variant: 'destructive',
+          title: 'Oops! Something went wrong.',
+          description: result.message || 'Please check your inputs and try again.',
         });
+        setState({ ...initialState, errors: result.errors });
+      } else {
+        setState(result);
+      }
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Oops! Something went wrong.',
+        description: 'An unexpected error occurred. Please try again later.',
+      });
+    } finally {
+      setPending(false);
     }
-  }, [state, toast]);
+  };
 
   const handleDateSelect = (date: Date | undefined) => {
     setBirthDate(date);
@@ -78,7 +120,7 @@ export default function NumerologyCalculator() {
   return (
     <div>
       <Card className="max-w-2xl mx-auto p-6 md:p-8">
-        <form ref={formRef} action={formAction} className="space-y-6">
+        <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-2">
             <Label htmlFor="name" className="text-lg font-headline">Your Full Name</Label>
             <Input id="name" name="name" placeholder="e.g., Jane Marie Doe" required />
