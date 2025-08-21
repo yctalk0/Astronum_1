@@ -9,30 +9,11 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
 import { generateFullNumerologyReport } from '@/lib/numerology';
+import { DailyPredictionInputSchema, DailyPredictionOutputSchema } from './schemas';
+import { z } from 'genkit';
 
-const DailyPredictionInputSchema = z.object({
-  dateOfBirth: z.string().describe('The date of birth of the user in YYYY-MM-DD format.'),
-});
 export type DailyPredictionInput = z.infer<typeof DailyPredictionInputSchema>;
-
-const DailyPredictionOutputSchema = z.object({
-  predictions: z.object({
-    health: z.number(),
-    energy: z.number(),
-    money: z.number(),
-    love: z.number(),
-    emotions: z.number(),
-    intuition: z.number(),
-    mind: z.number(),
-    job: z.number(),
-    creativity: z.number(),
-  }),
-  luckyNumbers: z.array(z.number()),
-  luckyColors: z.array(z.object({name: z.string(), hex: z.string()})),
-  predictionText: z.string(),
-});
 export type DailyPredictionOutput = z.infer<typeof DailyPredictionOutputSchema>;
 
 export async function getDailyPrediction(

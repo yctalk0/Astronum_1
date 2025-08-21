@@ -1,24 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDailyPredictionFlow, GetDailyPredictionInputSchema } from '@/ai/flows/get-daily-prediction';
-import { run } from 'genkit/flow';
-import { configureGenkit } from '@/ai/genkit';
-
-// Initialize Genkit
-configureGenkit();
+import { getDailyPrediction } from '@/ai/flows/get-daily-prediction';
+import { DailyPredictionInputSchema } from '@/ai/flows/schemas';
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
 
   // Validate the input using the Zod schema from the flow
-  const validatedInput = GetDailyPredictionInputSchema.safeParse(body);
+  const validatedInput = DailyPredictionInputSchema.safeParse(body);
 
   if (!validatedInput.success) {
     return NextResponse.json({ error: 'Invalid input', details: validatedInput.error.format() }, { status: 400 });
   }
 
   try {
-    // Run the Genkit flow with the validated input
-    const prediction = await run(getDailyPredictionFlow, validatedInput.data);
+    // Run the prediction function with the validated input
+    const prediction = await getDailyPrediction(validatedInput.data);
     
     // Return the generated prediction
     return NextResponse.json(prediction);
