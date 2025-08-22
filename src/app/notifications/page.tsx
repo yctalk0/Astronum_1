@@ -114,7 +114,7 @@ export default function NotificationsPage() {
 
       <div className="px-4 pb-6">
         {/* Filter Tabs */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-2 mb-4 border border-border">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-2 my-4 border border-border">
           <div className="grid grid-cols-4 gap-1">
             {[
               { key: 'all', label: 'All', count: notifications.length },
@@ -138,23 +138,30 @@ export default function NotificationsPage() {
           </div>
         </div>
 
+        {/* Ad Banner Placeholder */}
+        <div className="mb-4">
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
+        </div>
+
         {/* Notifications List */}
         <div className="space-y-3">
           {filteredNotifications.length > 0 ? (
             filteredNotifications.map((notification) => (
               <div 
                 key={notification.id}
-                className={`bg-card backdrop-blur-sm rounded-2xl p-4 border border-border transition-all hover:bg-muted/50 ${
+                className={`bg-card backdrop-blur-sm rounded-2xl p-3 border border-border transition-all hover:bg-muted/50 ${
                   !notification.read ? 'border-l-4 border-l-primary' : ''
                 }`}
               >
                 <div className="flex items-start space-x-3">
-                  <div className={`w-10 h-10 ${notification.color} rounded-full flex items-center justify-center flex-shrink-0`}>
-                    <i className={`${notification.icon} text-white text-lg`}></i>
+                  <div className={`w-8 h-8 ${notification.color} rounded-full flex items-center justify-center flex-shrink-0`}>
+                    <i className={`${notification.icon} text-white text-base`}></i>
                   </div>
                   
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between mb-1">
+                    <div className="flex items-start justify-between">
                       <h3 className={`text-sm font-semibold ${notification.read ? 'text-muted-foreground' : 'text-foreground'}`}>
                         {notification.title}
                       </h3>
@@ -163,7 +170,7 @@ export default function NotificationsPage() {
                       )}
                     </div>
                     
-                    <p className={`text-sm ${notification.read ? 'text-muted-foreground' : 'text-foreground/80'} leading-relaxed mb-2`}>
+                    <p className={`text-sm ${notification.read ? 'text-muted-foreground/80' : 'text-foreground/80'} leading-snug mb-2`}>
                       {notification.message}
                     </p>
                     
@@ -205,28 +212,8 @@ export default function NotificationsPage() {
           )}
         </div>
 
-        {/* Quick Actions */}
-        {filteredNotifications.length > 0 && (
-          <div className="mt-6 bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
-            <h3 className="text-foreground font-semibold mb-3 text-sm">Quick Actions</h3>
-            <div className="grid grid-cols-2 gap-3">
-              <Link 
-                href="/profile"
-                className="flex items-center justify-center bg-muted hover:bg-muted/80 rounded-lg p-3 text-sm text-foreground transition-colors"
-              >
-                <i className="ri-settings-line mr-2"></i>
-                Settings
-              </Link>
-              <button className="flex items-center justify-center bg-muted hover:bg-muted/80 rounded-lg p-3 text-sm text-foreground transition-colors">
-                <i className="ri-delete-bin-line mr-2"></i>
-                Clear All
-              </button>
-            </div>
-          </div>
-        )}
-
         {/* Notification Settings Tip */}
-        <div className="mt-4 bg-blue-500/10 backdrop-blur-sm rounded-2xl p-4 border border-blue-500/30">
+        <div className="mt-6 bg-blue-500/10 backdrop-blur-sm rounded-2xl p-4 border border-blue-500/30">
           <div className="flex items-start space-x-3">
             <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
               <i className="ri-information-line text-white text-sm"></i>
