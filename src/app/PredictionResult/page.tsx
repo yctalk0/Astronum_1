@@ -12,6 +12,7 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { getUserData, UserProfile } from '@/services/user';
 import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 export default function PredictionResult() {
   const [user, setUser] = useState<User | null>(null);
@@ -107,18 +108,22 @@ export default function PredictionResult() {
   };
 
   const handleProfileClick = () => {
+    setShowProfileMenu(false);
     router.push('/profile');
   };
 
   const handleNotificationsClick = () => {
+    setShowProfileMenu(false);
     router.push('/notifications');
   };
 
   const handleHistoryClick = () => {
+    setShowProfileMenu(false);
     router.push('/history');
   };
 
   const handleHelpClick = () => {
+    setShowProfileMenu(false);
     router.push('/help');
   };
 
@@ -164,49 +169,6 @@ export default function PredictionResult() {
             >
               <i className="ri-user-line text-white text-lg"></i>
             </button>
-            
-            {/* Profile Menu Dropdown */}
-            {showProfileMenu && (
-              <div className="absolute right-0 top-12 w-56 bg-card/95 backdrop-blur-sm rounded-xl border border-border shadow-lg z-50">
-                <div className="p-3 border-b border-border">
-                  <div className="text-foreground font-medium text-sm capitalize">{userData.firstName} {userData.lastName}</div>
-                  <div className="text-muted-foreground text-xs">{formatDate(userData.dateOfBirth)}</div>
-                </div>
-                <div className="p-2">
-                  <button onClick={handleProfileClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors">
-                    <i className="ri-user-settings-line mr-3 text-base"></i>
-                    Profile Settings
-                  </button>
-                  <button onClick={handleNotificationsClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors">
-                    <i className="ri-notification-line mr-3 text-base"></i>
-                    Notifications
-                  </button>
-                  <button
-                    onClick={handleHistoryClick}
-                    className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors"
-                  >
-                    <i className="ri-history-line mr-3 text-base"></i>
-                    Reading History
-                  </button>
-                  <button
-                    onClick={handleHelpClick}
-                    className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors"
-                  >
-                    <i className="ri-help-line mr-3 text-base"></i>
-                    Help & Support
-                  </button>
-                  <div className="border-t border-border mt-2 pt-2">
-                    <button 
-                      onClick={handleLogout}
-                      className="w-full flex items-center px-3 py-2 text-destructive hover:text-destructive-foreground hover:bg-destructive/90 rounded-lg text-sm transition-colors"
-                    >
-                      <i className="ri-logout-box-r-line mr-3 text-base"></i>
-                      Logout
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </div>
         
@@ -216,10 +178,47 @@ export default function PredictionResult() {
         </div>
       </div>
 
+      {/* Profile Menu Dropdown */}
+      {showProfileMenu && (
+        <div className="fixed top-16 right-4 w-56 bg-card/95 backdrop-blur-sm rounded-xl border border-border shadow-lg z-[9999]">
+          <div className="p-3 border-b border-border">
+            <div className="text-foreground font-medium text-sm capitalize">{userData.firstName} {userData.lastName}</div>
+            <div className="text-muted-foreground text-xs">{formatDate(userData.dateOfBirth)}</div>
+          </div>
+          <div className="p-2">
+            <button onClick={handleProfileClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg text-sm transition-colors">
+              <i className="ri-user-settings-line mr-3 text-base"></i>
+              Profile Settings
+            </button>
+            <button onClick={handleNotificationsClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg text-sm transition-colors">
+              <i className="ri-notification-line mr-3 text-base"></i>
+              Notifications
+            </button>
+            <button onClick={handleHistoryClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg text-sm transition-colors">
+              <i className="ri-history-line mr-3 text-base"></i>
+              Reading History
+            </button>
+            <button onClick={handleHelpClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg text-sm transition-colors">
+              <i className="ri-help-line mr-3 text-base"></i>
+              Help & Support
+            </button>
+            <div className="border-t border-border mt-2 pt-2">
+              <button 
+                onClick={handleLogout}
+                className="w-full flex items-center px-3 py-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg text-sm transition-colors"
+              >
+                <i className="ri-logout-box-r-line mr-3 text-base"></i>
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Click outside to close menu */}
       {showProfileMenu && (
         <div 
-          className="fixed inset-0 z-40" 
+          className="fixed inset-0 z-[9998]" 
           onClick={() => setShowProfileMenu(false)}
         ></div>
       )}
@@ -333,5 +332,3 @@ export default function PredictionResult() {
     </div>
   );
 }
-
-  
