@@ -134,7 +134,7 @@ export default function PredictionResult() {
       {/* Top Banner Image */}
       <div className="relative h-48 w-full">
         <Image 
-          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2Fbg.jpg?alt=media"
+          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/1.jpg?alt=media"
           alt="Numerology Banner"
           fill
           style={{objectFit: 'cover'}}
@@ -254,53 +254,53 @@ export default function PredictionResult() {
         </div>
 
         {/* Lucky Numbers */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
-          <div className="flex items-center mb-3">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-3 border border-border">
+          <div className="flex items-center mb-2">
             <div className="w-8 h-8 bg-green-500/20 rounded-full flex items-center justify-center mr-3">
               <i className="ri-hashtag text-green-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Lucky Numbers</h3>
           </div>
-          <p className="text-muted-foreground text-sm leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
             Today's lucky numbers are {prediction.luckyNumbers.join(', ')}. Use these numbers for important decisions or activities.
           </p>
         </div>
 
         {/* Lucky Colors */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
-          <div className="flex items-center mb-3">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-3 border border-border">
+          <div className="flex items-center mb-2">
              <div className="w-8 h-8 bg-purple-500/20 rounded-full flex items-center justify-center mr-3">
               <i className="ri-palette-line text-purple-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Lucky Colors</h3>
           </div>
-          <p className="text-muted-foreground text-sm leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
             Wear or surround yourself with {prediction.luckyColors.map(c => c.name).join(' and ')} today for enhanced positive energy and success.
           </p>
         </div>
 
         {/* Favorable Activities */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
-          <div className="flex items-center mb-3">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-3 border border-border">
+          <div className="flex items-center mb-2">
             <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center mr-3">
               <i className="ri-calendar-check-line text-blue-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Favorable Activities</h3>
           </div>
-          <p className="text-muted-foreground text-sm leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
             {prediction.predictionText}
           </p>
         </div>
 
         {/* Auspicious Timing */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-6 border border-border">
-          <div className="flex items-center mb-3">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-4 border border-border">
+          <div className="flex items-center mb-2">
             <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center mr-3">
               <i className="ri-time-line text-orange-400 text-lg"></i>
             </div>
             <h3 className="text-base font-semibold text-foreground">Auspicious Timing</h3>
           </div>
-          <p className="text-muted-foreground text-sm leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
             Most favorable hours: {prediction.auspiciousTiming}. Plan important tasks during these times.
           </p>
         </div>
@@ -323,3 +323,5 @@ export default function PredictionResult() {
     </div>
   );
 }
+
+    
