@@ -8,62 +8,72 @@
  * - DailyPredictionOutput - The return type for the getDailyPrediction function.
  */
 
-import {ai} from '@/ai/genkit';
-import { generateFullNumerologyReport } from '@/lib/numerology';
+import { ai } from '@/ai/genkit';
 import { DailyPredictionInputSchema, DailyPredictionOutputSchema } from './schemas';
-import { z } from 'genkit';
+import { calculatePsychicNumber, calculateLifePathNumber, calculatePersonalDay, getTodaysVibration, calculatePersonalMonth, calculatePersonalYear } from '@/lib/numerology';
+import { z } from 'zod';
 
-export type DailyPredictionInput = z.infer<typeof DailyPredictionInputSchema>;
-export type DailyPredictionOutput = z.infer<typeof DailyPredictionOutputSchema>;
+// This is the Genkit flow definition that the API route will run
+export const getDailyPredictionFlow = ai.defineFlow(
+  {
+    name: 'getDailyPredictionFlow',
+    inputSchema: DailyPredictionInputSchema,
+    outputSchema: DailyPredictionOutputSchema,
+  },
+  async (input: z.infer<typeof DailyPredictionInputSchema>) => {
+    const { dateOfBirth } = input;
 
-export async function getDailyPrediction(
-  input: DailyPredictionInput
-): Promise<DailyPredictionOutput> {
-  const numerologyReport = generateFullNumerologyReport(input.dateOfBirth, new Date());
-  
-  const { output } = await ai.generate({
-    prompt: `You are an expert in Indian (Chaldean/Pythagorean) Numerology. Your task is to generate a daily numerology prediction based on the provided numerology report.
+    // Assume numerology report is generated elsewhere or passed as input
+    // For this example, we'll use placeholder values or simplified calculations
+    const numerologyReport = {
+      psychicNumber: calculatePsychicNumber(dateOfBirth), // You'll need to implement this
+      lifePathNumber: calculateLifePathNumber(dateOfBirth),
+      personalYear: calculatePersonalYear(dateOfBirth, new Date().getFullYear()), // Pass current year
+      personalMonth: calculatePersonalMonth(calculatePersonalYear(dateOfBirth, new Date().getFullYear()), new Date().getMonth() + 1), // Pass current month (0-indexed)
+      personalDay: calculatePersonalDay(calculatePersonalMonth(calculatePersonalYear(dateOfBirth, new Date().getFullYear()), new Date().getMonth() + 1), new Date().getDate()), // You'll need to implement this
+      todaysVibration: { total: getTodaysVibration(new Date()).total }, // Pass current date
+    };
 
-Today's Date: ${new Date().toISOString().slice(0, 10)}
+    // Step 1: Analyze compatibility (conceptual)
+    // This would involve comparing numerologyReport numbers
 
-Numerology Report:
-- Psychic Number: ${numerologyReport.psychicNumber}
-- Life Path Number: ${numerologyReport.lifePathNumber}
-- Personal Year: ${numerologyReport.personalYear}
-- Personal Month: ${numerologyReport.personalMonth}
-- Personal Day: ${numerologyReport.personalDay}
-- Today's Universal Vibration: ${numerologyReport.todaysVibration.total}
-- Luo Shu Grid: ${JSON.stringify(numerologyReport.luoShuGrid)}
+    // Step 2: Map life categories to planets/numbers and assign percentages (conceptual)
+    const lifeCategoryScores = {
+      health: 75, // Placeholder
+      energy: 80, // Placeholder
+      money: 60, // Placeholder
+      love: 70, // Placeholder
+      emotions: 85, // Placeholder
+      intuition: 90, // Placeholder
+      mind: 78, // Placeholder
+      job: 72, // Placeholder
+      creativity: 88, // Placeholder
+    };
 
-Follow these steps precisely:
+    // Step 3: Generate Lucky Numbers and Colors (conceptual)
+    const luckyNumbers = [3, 6, 9]; // Placeholder
+    const luckyColors = [
+      { name: 'Green', hex: '#00FF00' },
+      { name: 'Gold', hex: '#FFD700' },
+    ]; // Placeholder
 
-Step 1: Analyze the compatibility between the user's core numbers (Psychic, Life Path) and the daily numbers (Personal Day, Universal Vibration).
-- Psychic Number (${numerologyReport.psychicNumber}) represents the user's personality.
-- Life Path Number (${numerologyReport.lifePathNumber}) is the user's destiny.
-- Personal Day (${numerologyReport.personalDay}) is the most influential personal energy for the day.
-- Universal Vibration (${numerologyReport.todaysVibration.total}) is the energy affecting everyone.
+    // Step 4: Provide a short, actionable prediction summary text (conceptual)
+    const predictionSummary = 'A day of balanced energy. Focus on health and intuition.'; // Placeholder
 
-Step 2: Map life categories to planets/numbers and assign a percentage (0-100) based on the compatibility analysis.
-- Health (Jupiter, Sun): Strong if friendly with 3 or 1.
-- Energy (Mars, Saturn): Boosted by 9, lowered by 8.
-- Money (Venus, Jupiter): Strong on 3, 6 days.
-- Love (Venus, Moon): Strong if 6, 2, 7 are prominent.
-- Emotions (Moon, Neptune): Influenced by 2 and 7.
-- Intuition (Neptune, Ketu): High when 7 is active.
-- Mind (Mercury): Strong with 5.
-- Job (Saturn, Jupiter): Good if 8+3 balance.
-- Creativity (Venus, Jupiter): Good with 3, 6, 9.
+    // Step 5: Determine Auspicious Timing (conceptual)
+    // TODO: Implement the actual logic for determining auspicious hours based on numerology
+    const auspiciousTiming = "Most favorable hours: 10 AM - 12 PM and 3 PM - 5 PM"; // Placeholder - Replace with dynamic calculation
 
-Step 3: Generate Lucky Numbers and Colors.
-- Lucky Numbers: Provide 3 numbers based on the user's core numbers and favorable daily numbers.
-- Lucky Colors: Provide 2 colors with their hex codes based on the dominant planetary energies.
+    // Step 6: Determine Favorable Activities (conceptual)
+    // TODO: Implement logic to generate favorable activities based on daily numerology
+    const favorableActivities = "A day brimming with creative energy! Focus on expressing yourself and pursuing your passions. Be mindful of overexertion and strive for balance. Romance might need extra attention. Use your natural charisma to smooth things over. Opportunities for financial gains through creative projects may arise."; // Placeholder - Replace with dynamic generation
 
-Step 4: Provide a short, actionable prediction summary text for the day based on the analysis.
-
-Based on this, provide the JSON output with the calculated percentages, lucky numbers, lucky colors, and prediction text.
-`,
-    output: { schema: DailyPredictionOutputSchema },
-  });
-
-  return output!;
-}
+    return {
+      predictions: lifeCategoryScores,
+      luckyNumbers,
+      luckyColors,
+      predictionText: predictionSummary,
+      auspiciousTiming,
+    };
+  }
+);

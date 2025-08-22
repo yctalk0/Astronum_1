@@ -19,4 +19,7 @@ export const DailyPredictionOutputSchema = z.object({
   luckyNumbers: z.array(z.number()),
   luckyColors: z.array(z.object({name: z.string(), hex: z.string()})),
   predictionText: z.string(),
+  auspiciousTiming: z.string(),
 });
+
+export type DailyPredictionOutput = z.infer<typeof DailyPredictionOutputSchema>;

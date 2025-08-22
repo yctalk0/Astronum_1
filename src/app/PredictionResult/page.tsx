@@ -4,7 +4,8 @@
 import { useMemo, useState, useEffect } from 'react';
 import PredictionChart from '../PredictionChart/page';
 import { generateFullNumerologyReport } from '@/lib/numerology';
-import { getDailyPrediction, DailyPredictionOutput } from '@/ai/flows/get-daily-prediction';
+import { getDailyPredictionFlow } from '@/ai/flows/get-daily-prediction';
+import { DailyPredictionOutput } from '@/ai/flows/schemas';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -59,7 +60,7 @@ export default function PredictionResult() {
           setNumerologyReport(report);
           localStorage.setItem(`numerologyReport_${user.uid}`, JSON.stringify(report));
 
-          const result = await getDailyPrediction({
+          const result = await getDailyPredictionFlow({
             dateOfBirth: userData.dateOfBirth,
           });
           setPrediction(result);
@@ -133,7 +134,7 @@ export default function PredictionResult() {
       {/* Top Banner Image */}
       <div className="relative h-48 w-full">
         <Image 
-          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/1.jpg?alt=media&token=e9d9a4a6-41b9-495f-8611-9735a4d33408"
+          src="/assets/images/image.jpg"
           alt="Numerology Banner"
           fill
           style={{objectFit: 'cover'}}
@@ -299,7 +300,7 @@ export default function PredictionResult() {
             <h3 className="text-base font-semibold text-foreground">Auspicious Timing</h3>
           </div>
           <p className="text-muted-foreground text-sm leading-relaxed">
-            Most favorable hours: 10 AM - 12 PM and 3 PM - 5 PM. Plan important tasks during these times.
+            Most favorable hours: {prediction.auspiciousTiming}. Plan important tasks during these times.
           </p>
         </div>
 
@@ -314,5 +315,3 @@ export default function PredictionResult() {
     </div>
   );
 }
-
-    
