@@ -8,10 +8,13 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { getUserData, UserProfile } from '@/services/user';
 import AuspiciousTimings from '@/components/auspicious-timings';
+import { getDailyPredictionFlow } from '@/ai/flows/get-daily-prediction';
+import { DailyPredictionOutput } from '@/ai/flows/schemas';
 
 function DetailedAnalysisContent() {
   const [user, setUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<UserProfile | null>(null);
+  const [prediction, setPrediction] = useState<DailyPredictionOutput | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
@@ -28,21 +31,42 @@ function DetailedAnalysisContent() {
       } else {
         router.push('/');
       }
-      setLoading(false);
     });
     return () => unsubscribe();
   }, [router]);
 
-  const [luckyNumbers, setLuckyNumbers] = useState<number[]>([]);
-  const [luckyColors, setLuckyColors] = useState<{name: string, hex: string}[]>([]);
-
   useEffect(() => {
-    // These should only run on the client, after initial hydration
-    if (typeof window !== 'undefined') {
-      setLuckyNumbers(Array.from({length: 3}, () => Math.floor(Math.random() * 30) + 1));
-      setLuckyColors([{name: 'Blue', hex: '#3B82F6'},{name: 'Green', hex: '#10B981'}]);
+    const fetchPrediction = async () => {
+      if (!userData || !user) return;
+
+      const today = new Date().toDateString();
+      const lastPredictionDate = localStorage.getItem(`lastDetailedPredictionDate_${user.uid}`);
+      const storedPrediction = localStorage.getItem(`detailedPrediction_${user.uid}`);
+
+      if (lastPredictionDate === today && storedPrediction) {
+        setPrediction(JSON.parse(storedPrediction));
+        setLoading(false);
+      } else {
+        try {
+          setLoading(true);
+          const result = await getDailyPredictionFlow({
+            dateOfBirth: userData.dateOfBirth,
+          });
+          setPrediction(result);
+          localStorage.setItem(`detailedPrediction_${user.uid}`, JSON.stringify(result));
+          localStorage.setItem(`lastDetailedPredictionDate_${user.uid}`, today);
+        } catch (error) {
+          console.error("Failed to fetch daily prediction for detailed analysis:", error);
+        } finally {
+          setLoading(false);
+        }
+      }
+    };
+
+    if (userData && user) {
+      fetchPrediction();
     }
-  }, []);
+  }, [userData, user]);
 
 
   const analysis = useMemo(() => {
@@ -50,8 +74,8 @@ function DetailedAnalysisContent() {
     const { firstName, dateOfBirth } = userData;
     const lifePathNumber = calculateLifePathNumber(dateOfBirth);
     const nameNumber = calculateExpressionNumber(firstName);
-    return { lifePathNumber, nameNumber, luckyNumbers, luckyColors };
-  }, [userData, luckyNumbers, luckyColors]);
+    return { lifePathNumber, nameNumber };
+  }, [userData]);
 
   const getLifePathMeaning = (number: number) => {
     const meanings: { [key: number]: { title: string; description: string; traits: string[] } } = {
@@ -123,10 +147,10 @@ function DetailedAnalysisContent() {
     router.back();
   }
 
-  if (loading || !analysis || !userData) {
+  if (loading || !analysis || !userData || !prediction) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
-        <p className="text-foreground">Loading...</p>
+        <p className="text-foreground">Loading your detailed analysis...</p>
       </div>
     );
   }
@@ -245,14 +269,14 @@ function DetailedAnalysisContent() {
             <div className="w-8 h-8 bg-yellow-500/20 rounded-full flex items-center justify-center mr-3">
               <i className="ri-gift-line text-yellow-400 text-lg"></i>
             </div>
-            <h3 className="text-base font-semibold text-foreground">Your Lucky Elements</h3>
+            <h3 className="text-base font-semibold text-foreground">Your Daily Lucky Elements</h3>
           </div>
           
           <div className="space-y-4">
             <div>
-              <h4 className="text-yellow-400 text-sm font-medium mb-2">Lucky Numbers</h4>
+              <h4 className="text-yellow-400 text-sm font-medium mb-2">Lucky Numbers Today</h4>
               <div className="flex gap-2">
-                {analysis.luckyNumbers.map((number, index) => (
+                {prediction.luckyNumbers.map((number, index) => (
                   <div key={index} className="w-8 h-8 bg-yellow-400/30 text-yellow-300 rounded-full flex items-center justify-center border border-yellow-500/50">
                     <span className="font-bold text-sm">{number}</span>
                   </div>
@@ -262,9 +286,9 @@ function DetailedAnalysisContent() {
             </div>
 
             <div>
-              <h4 className="text-yellow-400 text-sm font-medium mb-2">Lucky Colors</h4>
+              <h4 className="text-yellow-400 text-sm font-medium mb-2">Lucky Colors Today</h4>
               <div className="flex gap-2 mb-2">
-                {analysis.luckyColors.map((color, index) => (
+                {prediction.luckyColors.map((color, index) => (
                   <div key={index} className="flex items-center">
                     <div 
                       className="w-6 h-6 rounded-full mr-2 border border-border"
@@ -317,7 +341,7 @@ function DetailedAnalysisContent() {
              <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center mr-3">
               <i className="ri-briefcase-line text-blue-400 text-lg"></i>
             </div>
-            <h3 className="text-base font-semibold text-foreground">Career & Life Purpose</h3>
+            <h3 className="text-base font-semibold text-foreground">Career &amp; Life Purpose</h3>
           </div>
           <div className="space-y-3">
             <div>
@@ -382,24 +406,19 @@ function DetailedAnalysisContent() {
           </div>
         </div>
 
-        {/* Monthly Forecast */}
+        {/* Daily Prediction Text */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-6 border border-border">
           <div className="flex items-center mb-3">
             <div className="w-8 h-8 bg-indigo-500/20 rounded-full flex items-center justify-center mr-3">
               <i className="ri-calendar-line text-indigo-400 text-lg"></i>
             </div>
-            <h3 className="text-base font-semibold text-foreground">This Month's Focus</h3>
+            <h3 className="text-base font-semibold text-foreground">Today's Focus</h3>
           </div>
           <div className="space-y-3">
             <div className="bg-indigo-500/10 rounded-lg p-3">
-              <h4 className="text-indigo-400 text-sm font-medium mb-2">Key Themes</h4>
+              <h4 className="text-indigo-400 text-sm font-medium mb-2">Key Themes for Today</h4>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                {analysis.lifePathNumber <= 3 ? 
-                  "Focus on personal growth and new beginnings. Your creative energies are heightened, making it an excellent time for starting projects." :
-                  analysis.lifePathNumber <= 6 ?
-                  "Stability and relationships take center stage. Strengthen your foundations and nurture important connections." :
-                  "Spiritual growth and inner wisdom guide your path. Trust your intuition and seek deeper understanding."
-                }
+                {prediction.predictionText}
               </p>
             </div>
             <div>
@@ -440,3 +459,5 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
+
+    
