@@ -27,13 +27,16 @@ export default function PredictionChart({ predictions = {} }: PredictionChartPro
     { key: 'intuition', label: 'Intuition', color: '#6366F1' }, // Indigo
     { key: 'mind', label: 'Mind', color: '#8B5CF6' }, // Violet
     { key: 'job', label: 'Job', color: '#F97316' }, // Orange
-    { key: 'creativity', label: 'Creativity', color: '#6B7280' } // Gray
+    { key: 'creativity', label: 'Creativity', color: 'linear-gradient(to right, #8B5CF6, #EC4899, #F59E0B)' } // Multicolor
   ];
 
   return (
     <div className="space-y-4">
       {categories.map((category) => {
         const percentage = predictions[category.key] || 0;
+        const isCreativity = category.key === 'creativity';
+        const barColor = isCreativity ? category.color : category.color;
+
         return (
           <div key={category.key} className="flex items-center">
             <div className="w-20 text-sm text-muted-foreground capitalize font-medium text-left">{category.label}</div>
@@ -43,8 +46,8 @@ export default function PredictionChart({ predictions = {} }: PredictionChartPro
                   className="h-2 rounded-full transition-all ease-out"
                   style={{ 
                     width: rendered ? `${percentage}%` : '0%',
-                    backgroundColor: category.color,
-                    boxShadow: `0 0 8px ${category.color}80`,
+                    background: barColor,
+                    boxShadow: isCreativity ? '0 0 8px #EC489980' : `0 0 8px ${category.color}80`,
                     transitionDuration: '1700ms'
                   }}
                 ></div>
