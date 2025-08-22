@@ -118,6 +118,10 @@ export default function PredictionResult() {
     router.push('/history');
   };
 
+  const handleHelpClick = () => {
+    router.push('/help');
+  };
+
   if (loading || !userData || !numerologyReport || !prediction) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
@@ -177,11 +181,17 @@ export default function PredictionResult() {
                     <i className="ri-notification-line mr-3 text-base"></i>
                     Notifications
                   </button>
-                  <button onClick={handleHistoryClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors">
+                  <button
+                    onClick={handleHistoryClick}
+                    className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors"
+                  >
                     <i className="ri-history-line mr-3 text-base"></i>
                     Reading History
                   </button>
-                  <button className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors">
+                  <button
+                    onClick={handleHelpClick}
+                    className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-accent/10 rounded-lg text-sm transition-colors"
+                  >
                     <i className="ri-help-line mr-3 text-base"></i>
                     Help & Support
                   </button>
@@ -216,7 +226,7 @@ export default function PredictionResult() {
 
       <div className="px-4 pb-6 bg-background pt-2">
         {/* User info section - positioned under banner */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-4 border border-border -mt-16 relative z-10">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-2 mb-4 border border-border -mt-16 relative z-10">
           <div className="flex items-center justify-between">
             {/* Left side - Name and Date */}
             <div className="text-left">
@@ -323,3 +333,5 @@ export default function PredictionResult() {
     </div>
   );
 }
+
+  
