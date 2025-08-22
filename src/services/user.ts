@@ -1,4 +1,4 @@
-import { doc, setDoc, getDoc, serverTimestamp } from "firebase/firestore"; 
+import { doc, setDoc, getDoc, serverTimestamp, updateDoc } from "firebase/firestore"; 
 import { db } from "@/lib/firebase";
 
 export interface UserProfile {
@@ -9,6 +9,7 @@ export interface UserProfile {
     phoneNumber: string;
     dateOfBirth: string;
     email?: string;
+    profilePictureUrl?: string;
     createdAt: any;
 }
 
@@ -33,4 +34,9 @@ export async function getUserData(uid: string): Promise<UserProfile | null> {
         console.log("No such document!");
         return null;
     }
+}
+
+export async function updateUserProfile(uid: string, data: Partial<UserProfile>): Promise<void> {
+    const userRef = doc(db, "NumerologyUsers", uid);
+    await updateDoc(userRef, data);
 }

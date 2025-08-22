@@ -1,28 +1,123 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import withAuth from '@/components/withAuth';
 import Image from 'next/image';
+import { useAuth } from '@/components/auth-provider';
+import { getUserData, UserProfile, updateUserProfile } from '@/services/user';
+import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { useToast } from '@/hooks/use-toast';
+import { Loader2 } from 'lucide-react';
+import { storage } from '@/lib/firebase';
 
 function ProfilePage() {
-  const [firstName, setFirstName] = useState('John');
-  const [lastName, setLastName] = useState('Doe');
-  const [email, setEmail] = useState('john.doe@example.com');
-  const [phone, setPhone] = useState('+1 (555) 123-4567');
-  const [dateOfBirth, setDateOfBirth] = useState('1990-05-15');
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [userData, setUserData] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+  const [dateOfBirth, setDateOfBirth] = useState('');
+  const [profilePictureUrl, setProfilePictureUrl] = useState('');
+
   const [notifications, setNotifications] = useState(true);
   const [emailUpdates, setEmailUpdates] = useState(false);
   const [theme, setTheme] = useState('dark');
   const [showSaveMessage, setShowSaveMessage] = useState(false);
-  const profilePictureUrl = "https://firebasestorage.googleapis.com/v0/b/numero-95f5a.appspot.com/o/users%2Fiwt12jA1YCMfYwyjJGvq%2Fprofile.jpg?alt=media";
 
-  const handleSave = (e: React.FormEvent) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (user) {
+      getUserData(user.uid).then(profile => {
+        if (profile) {
+          setUserData(profile);
+          setFirstName(profile.firstName);
+          setLastName(profile.lastName);
+          setEmail(profile.email || '');
+          setPhone(profile.phoneNumber || '');
+          setDateOfBirth(profile.dateOfBirth);
+          setProfilePictureUrl(profile.profilePictureUrl || '');
+        }
+        setLoading(false);
+      });
+    }
+  }, [user]);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setShowSaveMessage(true);
-    setTimeout(() => setShowSaveMessage(false), 3000);
+    if (!user) return;
+
+    try {
+      await updateUserProfile(user.uid, {
+        firstName,
+        lastName,
+        email,
+        phoneNumber: phone,
+        dateOfBirth,
+      });
+      setShowSaveMessage(true);
+      setTimeout(() => setShowSaveMessage(false), 3000);
+      toast({
+        title: "Profile Updated",
+        description: "Your changes have been saved successfully.",
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Update Failed",
+        description: "Could not save your profile changes.",
+      });
+    }
   };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!event.target.files || event.target.files.length === 0 || !user) return;
+    
+    const file = event.target.files[0];
+    setUploading(true);
+
+    try {
+      const storageRef = ref(storage, `users/${user.uid}/profile.jpg`);
+      await uploadBytes(storageRef, file);
+      const downloadURL = await getDownloadURL(storageRef);
+      
+      await updateUserProfile(user.uid, { profilePictureUrl: downloadURL });
+      setProfilePictureUrl(downloadURL);
+
+      toast({
+        title: "Photo Uploaded",
+        description: "Your profile picture has been updated.",
+      });
+    } catch (error) {
+      console.error("Error uploading file:", error);
+      toast({
+        variant: "destructive",
+        title: "Upload Failed",
+        description: "Could not upload your new profile picture.",
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleChangePhotoClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -54,9 +149,29 @@ function ProfilePage() {
                     <i className="ri-user-line text-primary-foreground text-2xl"></i>
                 )}
             </div>
-            <button className="bg-muted hover:bg-muted/80 text-foreground py-2 px-4 rounded-xl text-sm font-medium transition-all">
-              <i className="ri-camera-line mr-2"></i>
-              Change Photo
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              className="hidden"
+              accept="image/*"
+            />
+            <button 
+              onClick={handleChangePhotoClick}
+              disabled={uploading}
+              className="bg-muted hover:bg-muted/80 text-foreground py-2 px-4 rounded-xl text-sm font-medium transition-all disabled:opacity-50"
+            >
+              {uploading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Uploading...
+                </>
+              ) : (
+                <>
+                  <i className="ri-camera-line mr-2"></i>
+                  Change Photo
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -314,5 +429,3 @@ function ProfilePage() {
 }
 
 export default withAuth(ProfilePage);
-
-    

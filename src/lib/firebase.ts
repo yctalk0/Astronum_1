@@ -2,6 +2,7 @@
 import { initializeApp, getApps, FirebaseApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
+import { getStorage } from "firebase/storage";
 import { getAnalytics } from "firebase/analytics";
 
 // Your web app's Firebase configuration
@@ -35,6 +36,7 @@ console.log("Firebase app initialized.");
 
 const auth = getAuth(app);
 const db = getFirestore(app);
-console.log("Firebase Auth and Firestore initialized.");
+const storage = getStorage(app);
+console.log("Firebase Auth, Firestore and Storage initialized.");
 
-export { app, auth, db };
+export { app, auth, db, storage };
