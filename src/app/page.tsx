@@ -63,6 +63,28 @@ export default function UserForm() {
     return () => unsubscribe();
   }, [router]);
 
+  const setupRecaptcha = () => {
+    if (window.recaptchaVerifier) {
+      window.recaptchaVerifier.clear();
+      window.recaptchaVerifier = undefined;
+    }
+
+    const recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+      size: 'invisible',
+      callback: (response: any) => {
+        console.log('reCAPTCHA solved, indicating user is legitimate.');
+      },
+      'expired-callback': () => {
+        setError('reCAPTCHA expired. Please try sending the OTP again.');
+        if (window.recaptchaVerifier) {
+            window.recaptchaVerifier.clear();
+            window.recaptchaVerifier = undefined;
+        }
+      },
+    });
+    return recaptchaVerifier;
+  };
+
   const handleNextStep = () => {
     if (step === 1 && isStep1Valid) {
       handlePhoneSignIn();
@@ -76,30 +98,11 @@ export default function UserForm() {
     setError(null);
     setLoading(true);
     try {
-      if (!window.recaptchaVerifier) {
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-          size: 'invisible',
-          callback: (response: any) => {
-            console.log('reCAPTCHA solved, indicating user is legitimate.');
-          },
-          'expired-callback': () => {
-            setError('reCAPTCHA expired. Please try sending the OTP again.');
-            if (window.recaptchaVerifier) {
-              window.recaptchaVerifier.clear();
-              window.recaptchaVerifier = undefined;
-            }
-          },
-        });
-      }
+      const appVerifier = setupRecaptcha();
       
       const phoneNumberWithCode = `${countryCode}${phoneNumber}`;
       console.log("Sending OTP to:", phoneNumberWithCode);
       
-      const appVerifier = window.recaptchaVerifier;
-      if (!appVerifier) {
-          throw new Error("reCAPTCHA verifier not initialized.");
-      }
-
       const confirmationResult = await signInWithPhoneNumber(
         auth,
         phoneNumberWithCode,
@@ -123,12 +126,8 @@ export default function UserForm() {
       const phoneNumberWithCode = `${countryCode}${phoneNumber}`;
       console.log("Resending OTP to:", phoneNumberWithCode);
 
-      // We need to ensure the verifier is ready, but not create a new one if it exists
-      const appVerifier = window.recaptchaVerifier;
-      if (!appVerifier) {
-        throw new Error("reCAPTCHA verifier not initialized. Please try again from the beginning.");
-      }
-
+      const appVerifier = setupRecaptcha();
+      
       window.confirmationResult = await signInWithPhoneNumber(auth, phoneNumberWithCode, appVerifier);
       console.log("New OTP sent successfully.");
     } catch (error: any) {
@@ -355,3 +354,5 @@ export default function UserForm() {
     </div>
   );
 }
+
+    
