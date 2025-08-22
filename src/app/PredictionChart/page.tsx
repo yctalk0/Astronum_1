@@ -1,6 +1,8 @@
 
 'use client';
 
+import { useState, useEffect } from 'react';
+
 interface PredictionChartProps {
   predictions: {
     [key: string]: number;
@@ -8,6 +10,14 @@ interface PredictionChartProps {
 }
 
 export default function PredictionChart({ predictions = {} }: PredictionChartProps) {
+  const [rendered, setRendered] = useState(false);
+
+  useEffect(() => {
+    // Ensure the animation runs on the client after the initial render
+    const timer = setTimeout(() => setRendered(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
+
   const categories = [
     { key: 'health', label: 'Health', color: '#10B981' }, // Green
     { key: 'energy', label: 'Energy', color: '#EF4444' }, // Red
@@ -30,11 +40,12 @@ export default function PredictionChart({ predictions = {} }: PredictionChartPro
             <div className="flex-1 mx-2">
               <div className="w-full bg-muted rounded-full h-2">
                 <div
-                  className="h-2 rounded-full transition-all duration-700 ease-out"
+                  className="h-2 rounded-full transition-all ease-out"
                   style={{ 
-                    width: `${percentage}%`,
+                    width: rendered ? `${percentage}%` : '0%',
                     backgroundColor: category.color,
-                    boxShadow: `0 0 8px ${category.color}80`
+                    boxShadow: `0 0 8px ${category.color}80`,
+                    transitionDuration: '1700ms'
                   }}
                 ></div>
               </div>

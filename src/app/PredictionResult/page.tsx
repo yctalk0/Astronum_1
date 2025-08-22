@@ -140,6 +140,7 @@ export default function PredictionResult() {
           style={{objectFit: 'cover'}}
           className="object-cover w-full h-full"
           data-ai-hint="mystical abstract"
+ priority
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
         
