@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import withAuth from '@/components/withAuth';
+import Image from 'next/image';
 
 function ProfilePage() {
   const [firstName, setFirstName] = useState('John');
@@ -15,6 +16,7 @@ function ProfilePage() {
   const [emailUpdates, setEmailUpdates] = useState(false);
   const [theme, setTheme] = useState('dark');
   const [showSaveMessage, setShowSaveMessage] = useState(false);
+  const profilePictureUrl = "https://firebasestorage.googleapis.com/v0/b/numero-95f5a.appspot.com/o/users%2Fiwt12jA1YCMfYwyjJGvq%2Fprofile.jpg?alt=media";
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,8 +41,18 @@ function ProfilePage() {
         {/* Profile Image Section */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="text-center">
-            <div className="w-20 h-20 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3">
-              <i className="ri-user-line text-primary-foreground text-2xl"></i>
+            <div className="w-20 h-20 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3 relative overflow-hidden">
+                {profilePictureUrl ? (
+                    <Image
+                        src={profilePictureUrl}
+                        alt="Profile Picture"
+                        fill
+                        style={{objectFit: 'cover'}}
+                        className="rounded-full"
+                    />
+                ) : (
+                    <i className="ri-user-line text-primary-foreground text-2xl"></i>
+                )}
             </div>
             <button className="bg-muted hover:bg-muted/80 text-foreground py-2 px-4 rounded-xl text-sm font-medium transition-all">
               <i className="ri-camera-line mr-2"></i>
@@ -302,3 +314,5 @@ function ProfilePage() {
 }
 
 export default withAuth(ProfilePage);
+
+    
