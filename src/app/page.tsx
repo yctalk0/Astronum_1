@@ -25,6 +25,7 @@ declare global {
 export default function UserForm() {
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
   const [countryCode, setCountryCode] = useState('+91');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
@@ -68,7 +69,7 @@ export default function UserForm() {
     }
   };
 
-  const isStep1Valid = firstName.trim() !== '' && lastName.trim() !== '' && countryCode.trim() !== '' && phoneNumber.trim() !== '' && dateOfBirth.trim() !== '';
+  const isStep1Valid = firstName.trim() !== '' && lastName.trim() !== '' && countryCode.trim() !== '' && phoneNumber.trim() !== '' && dateOfBirth.trim() !== '' && email.trim() !== '';
   const isStep2Valid = otp.trim() !== '';
 
   const handlePhoneSignIn = async () => {
@@ -155,6 +156,7 @@ export default function UserForm() {
           uid: user.uid,
           firstName,
           lastName,
+          email,
           countryCode,
           phoneNumber,
           dateOfBirth,
@@ -257,6 +259,16 @@ export default function UserForm() {
                             required
                         />
                     </div>
+                </div>
+                <div>
+                  <Label htmlFor="email" className="font-headline">Email Id</Label>
+                  <Input
+                    type="email"
+                    id="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
                 </div>
                 <div>
                   <Label htmlFor="dateOfBirth" className="font-headline">Date of Birth</Label>

@@ -1,3 +1,4 @@
+
 import { doc, setDoc, getDoc, serverTimestamp, updateDoc } from "firebase/firestore"; 
 import { db } from "@/lib/firebase";
 
@@ -5,15 +6,15 @@ export interface UserProfile {
     uid: string;
     firstName: string;
     lastName: string;
+    email: string;
     countryCode: string;
     phoneNumber: string;
     dateOfBirth: string;
-    email?: string;
     profilePictureUrl?: string;
     createdAt: any;
 }
 
-export async function saveUserData(userData: Omit<UserProfile, 'createdAt'>): Promise<void> {
+export async function saveUserData(userData: Omit<UserProfile, 'createdAt' | 'profilePictureUrl'>): Promise<void> {
     const userRef = doc(db, "NumerologyUsers", userData.uid);
     await setDoc(userRef, {
         ...userData,
