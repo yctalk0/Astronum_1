@@ -24,9 +24,9 @@ export default function PredictionChart({ predictions = {} }: PredictionChartPro
     { key: 'money', label: 'Money', color: '#F59E0B' }, // Amber
     { key: 'love', label: 'Love', color: '#EC4899' }, // Pink
     { key: 'emotions', label: 'Emotions', color: '#3B82F6' }, // Blue
-    { key: 'intuition', label: 'Intuition', color: '#6366F1' }, // Indigo
-    { key: 'mind', label: 'Mind', color: '#8B5CF6' }, // Violet
-    { key: 'job', label: 'Job', color: '#F97316' }, // Orange
+    { key: 'intuition', label: 'Intuition', color: '#8B5CF6' }, // Purple
+    { key: 'mind', label: 'Mind', color: '#FFFFFF' }, // White
+    { key: 'job', label: 'Job', color: '#808080' }, // Grey
     { key: 'creativity', label: 'Creativity', color: 'linear-gradient(to right, #8B5CF6, #EC4899, #F59E0B)' } // Multicolor
   ];
 
