@@ -151,6 +151,13 @@ function DetailedAnalysisContent() {
       </div>
 
       <div className="px-4 pb-6">
+        {/* Ad Banner Placeholder Top */}
+        <div className="my-4">
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
+        </div>
+
         {/* Personal Numbers Overview */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <h2 className="text-lg font-bold text-foreground mb-4 text-center">Your Numerology Profile</h2>
@@ -403,10 +410,17 @@ function DetailedAnalysisContent() {
 
         <button 
           onClick={onBack}
-          className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg"
+          className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg mb-4"
         >
           Back to Daily Prediction
         </button>
+
+        {/* Ad Banner Placeholder Bottom */}
+        <div className="my-4">
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
+        </div>
       </div>
     </div>
   );
@@ -420,5 +434,3 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
-
-    
