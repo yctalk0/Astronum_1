@@ -1,3 +1,4 @@
+
 // src/lib/numerology.ts
 
 /**
@@ -182,3 +183,123 @@ export function generateFullNumerologyReport(dobString: string, today: Date) {
     luoShuGrid: Object.fromEntries(luoShuGrid), // Convert Map to object for easier use
   };
 }
+
+
+// --- Auspicious Timings Logic ---
+
+type Planet = 'Sun' | 'Moon' | 'Mars' | 'Mercury' | 'Jupiter' | 'Venus' | 'Saturn';
+
+const planetToNumber: Record<Planet, number> = {
+  Sun: 1,
+  Moon: 2,
+  Jupiter: 3,
+  Mars: 9, // In Chaldean, Mars is 9
+  Mercury: 5,
+  Venus: 6,
+  Saturn: 8,
+};
+
+// Based on Hora system, starts from sunrise (approx 6 AM)
+const horaOrder: Planet[] = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
+
+const getHoraPlanet = (date: Date, hour: number): Planet => {
+  const dayOfWeek = date.getDay(); // Sunday is 0
+  const sunriseHoraLord: Planet[] = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+  const firstHoraPlanet = sunriseHoraLord[dayOfWeek];
+  const firstHoraIndex = horaOrder.indexOf(firstHoraPlanet);
+
+  const hourIndex = (firstHoraIndex + hour) % 7;
+  return horaOrder[hourIndex];
+};
+
+const getCompatibility = (planet: Planet, lifePath: number, expression: number): number => {
+    const planetNumber = planetToNumber[planet];
+    let score = 2; // Start with moderate as a base
+
+    // Friends in numerology (simplified)
+    const friends: Record<number, number[]> = {
+        1: [2, 3, 9], // Sun
+        2: [1, 5],    // Moon
+        3: [1, 2, 9], // Jupiter
+        4: [5, 6, 7, 8], // Rahu (not used here, placeholder)
+        5: [1, 6],    // Mercury
+        6: [5, 7, 8], // Venus
+        7: [4, 6, 8], // Ketu (not used here, placeholder)
+        8: [4, 5, 6], // Saturn
+        9: [1, 2, 3], // Mars
+    };
+
+    if (lifePath === planetNumber || expression === planetNumber) {
+        score = 5; // Excellent
+    } else if (friends[lifePath]?.includes(planetNumber) || friends[expression]?.includes(planetNumber)) {
+        score = 4; // Good
+    } else if (friends[planetNumber]?.includes(lifePath) || friends[planetNumber]?.includes(expression)) {
+        score = 4; // Good
+    }
+    // Enemies (simplified)
+    const enemies: Record<number, number[]> = {
+        1: [8],
+        2: [8],
+        8: [1, 2],
+    };
+     if (enemies[lifePath]?.includes(planetNumber) || enemies[expression]?.includes(planetNumber)) {
+        score = 1; // Caution
+    }
+
+    return score;
+};
+
+const getRatingDetails = (rating: number): { text: string; color: string } => {
+    switch (rating) {
+        case 5: return { text: 'Excellent', color: 'text-green-400' };
+        case 4: return { text: 'Good', color: 'text-cyan-400' };
+        case 3: return { text: 'Balanced', color: 'text-blue-400' };
+        case 2: return { text: 'Moderate', color: 'text-yellow-400' };
+        case 1: return { text: 'Caution', color: 'text-red-400' };
+        default: return { text: 'Neutral', color: 'text-muted-foreground' };
+    }
+};
+
+
+export const generateAuspiciousTimings = (lifePathNumber: number, expressionNumber: number) => {
+    const today = new Date();
+    const timings = [];
+
+    const planetNotes: Record<Planet, string> = {
+        Sun: "Leadership, visibility, important tasks.",
+        Moon: "Emotions, intuition, home related tasks.",
+        Mars: "Energy, action, avoid conflicts.",
+        Mercury: "Communication, learning, new ideas.",
+        Jupiter: "Expansion, wisdom, spiritual activities.",
+        Venus: "Relationships, creativity, financial matters.",
+        Saturn: "Discipline, responsibilities, long-term planning."
+    };
+
+    for (let i = 0; i < 12; i++) {
+        const startHour = (6 + i * 2) % 24;
+        const endHour = (startHour + 2) % 24;
+        
+        // Use the start hour to determine the Hora planet
+        const horaPlanet = getHoraPlanet(today, Math.floor(startHour / 2) * 2 - 6);
+
+        const rating = getCompatibility(horaPlanet, lifePathNumber, expressionNumber);
+        const ratingDetails = getRatingDetails(rating);
+        const note = planetNotes[horaPlanet];
+        
+        const formatHour = (h: number) => (h === 0 ? 12 : h > 12 ? h - 12 : h);
+        const getAmPm = (h: number) => (h < 12 || h === 24 ? 'AM' : 'PM');
+        
+        const timeSlot = `${formatHour(startHour)} ${getAmPm(startHour)} - ${formatHour(endHour)} ${getAmPm(endHour)}`;
+
+        timings.push({
+            timeSlot,
+            planet: horaPlanet,
+            rating,
+            ratingText: ratingDetails.text,
+            color: ratingDetails.color,
+            note
+        });
+    }
+
+    return timings;
+};

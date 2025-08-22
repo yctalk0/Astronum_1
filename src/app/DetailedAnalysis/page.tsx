@@ -2,18 +2,18 @@
 'use client';
 
 import { useMemo, useEffect, useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { getUserData, UserProfile } from '@/services/user';
+import AuspiciousTimings from '@/components/auspicious-timings';
 
 function DetailedAnalysisContent() {
   const [user, setUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
-  const searchParams = useSearchParams();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -205,6 +205,12 @@ function DetailedAnalysisContent() {
             </div>
           </div>
         </div>
+        
+        {/* Auspicious Timings */}
+        <AuspiciousTimings
+            lifePathNumber={analysis.lifePathNumber}
+            expressionNumber={analysis.nameNumber}
+        />
 
         {/* Destiny Number Analysis */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
