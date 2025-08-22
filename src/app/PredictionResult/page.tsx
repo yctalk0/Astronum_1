@@ -134,7 +134,7 @@ export default function PredictionResult() {
       {/* Top Banner Image */}
       <div className="relative h-48 w-full">
         <Image 
-          src="/assets/images/image.jpg"
+          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/bg%2Fbg.jpg?alt=media"
           alt="Numerology Banner"
           fill
           style={{objectFit: 'cover'}}
@@ -216,11 +216,11 @@ export default function PredictionResult() {
 
       <div className="px-4 pb-6 bg-background pt-2">
         {/* User info section - positioned under banner */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border -mt-16 relative z-10">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-4 border border-border -mt-16 relative z-10">
           <div className="flex items-center justify-between">
             {/* Left side - Name and Date */}
             <div className="text-left">
-              <h2 className="text-xl font-bold text-foreground capitalize mb-0.5">{userData.firstName} {userData.lastName}</h2>
+              <h2 className="text-lg font-bold text-foreground capitalize mb-0.5">{userData.firstName} {userData.lastName}</h2>
               <p className="text-muted-foreground text-xs mb-0">{formatDate(new Date())}</p>
             </div>
             
@@ -303,6 +303,13 @@ export default function PredictionResult() {
           <p className="text-muted-foreground text-sm leading-relaxed">
             Most favorable hours: {prediction.auspiciousTiming}. Plan important tasks during these times.
           </p>
+        </div>
+
+        {/* Ad Banner Placeholder */}
+        <div className="mb-6">
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
         </div>
 
         {/* Get Detailed Analysis Button */}

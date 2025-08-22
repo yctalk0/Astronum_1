@@ -333,6 +333,11 @@ export default function UserForm() {
                     </div>
                 </div>
             )}
+             <div className="mt-6">
+                <div className="w-full h-14 bg-gray-200 rounded-lg flex items-center justify-center">
+                    <p className="text-gray-500 text-sm">Ad banner placeholder</p>
+                </div>
+            </div>
         </CardContent>
       </Card>
     </div>
