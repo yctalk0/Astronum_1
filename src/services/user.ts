@@ -11,10 +11,11 @@ export interface UserProfile {
     phoneNumber: string;
     dateOfBirth: string;
     profilePictureUrl?: string;
+    fcmToken?: string;
     createdAt: any;
 }
 
-export async function saveUserData(userData: Omit<UserProfile, 'createdAt' | 'profilePictureUrl'>): Promise<void> {
+export async function saveUserData(userData: Omit<UserProfile, 'createdAt' | 'profilePictureUrl' | 'fcmToken'>): Promise<void> {
     const userRef = doc(db, "NumerologyUsers", userData.uid);
     await setDoc(userRef, {
         ...userData,

@@ -7,12 +7,13 @@ import { generateFullNumerologyReport } from '@/lib/numerology';
 import { getDailyPredictionFlow } from '@/ai/flows/get-daily-prediction';
 import { DailyPredictionOutput } from '@/ai/flows/schemas';
 import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase';
+import { auth, app } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { getUserData, UserProfile } from '@/services/user';
+import { getUserData, UserProfile, updateUserProfile } from '@/services/user';
 import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { getMessaging, getToken } from "firebase/messaging";
 
 export default function PredictionResult() {
   const [user, setUser] = useState<User | null>(null);
@@ -24,12 +25,37 @@ export default function PredictionResult() {
   const router = useRouter();
 
   useEffect(() => {
+    const requestPermission = async (user: User) => {
+      console.log('Requesting messaging permission...');
+      const messaging = getMessaging(app);
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+          console.log('Notification permission granted.');
+          const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
+          if (currentToken) {
+            console.log('FCM Token:', currentToken);
+            await updateUserProfile(user.uid, { fcmToken: currentToken });
+          } else {
+            console.log('No registration token available. Request permission to generate one.');
+          }
+        } else {
+          console.log('Unable to get permission to notify.');
+        }
+      } catch (err) {
+        console.log('An error occurred while retrieving token. ', err);
+      }
+    };
+    
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
         setUser(currentUser);
         const profile = await getUserData(currentUser.uid);
         if (profile) {
             setUserData(profile);
+            if (!profile.fcmToken) {
+              requestPermission(currentUser);
+            }
         } else {
             router.push('/');
         }
