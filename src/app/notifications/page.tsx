@@ -5,7 +5,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 
 export default function NotificationsPage() {
-  const [notifications] = useState([
+  const [notifications, setNotifications] = useState([
     {
       id: 1,
       type: 'daily',
@@ -86,8 +86,7 @@ export default function NotificationsPage() {
   const unreadCount = notifications.filter(n => !n.read).length;
 
   const markAllAsRead = () => {
-    // In a real app, this would update the backend
-    console.log('Marking all notifications as read');
+    setNotifications(notifications.map(n => ({ ...n, read: true })));
   };
 
   return (
