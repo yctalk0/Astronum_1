@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster"
 import { AuthProvider } from '@/components/auth-provider';
 
 export const metadata: Metadata = {
-  title: 'AstroNum',
+  title: 'Astronum',
   description: 'A numerology app to discover your core numbers.',
 };
 

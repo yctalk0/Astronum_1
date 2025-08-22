@@ -204,7 +204,7 @@ export default function UserForm() {
     >
       <Card className="w-full max-w-md bg-white bg-opacity-80">
         <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-headline">AstroNum</CardTitle>
+            <CardTitle className="text-2xl font-headline">Astronum</CardTitle>
             <CardDescription className="font-body">please provide the correct details for Numerology results</CardDescription>
         </CardHeader>
         <CardContent>
