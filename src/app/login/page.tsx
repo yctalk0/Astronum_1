@@ -54,7 +54,9 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const recaptchaVerifier = setupRecaptcha();
-      const confirmation = await signInWithPhoneNumber(auth, phoneNumber, recaptchaVerifier);
+      // NOTE: Phone number must be in E.164 format. Assuming a default country code if not provided.
+      const formattedPhoneNumber = phoneNumber.startsWith('+') ? phoneNumber : `+91${phoneNumber}`;
+      const confirmation = await signInWithPhoneNumber(auth, formattedPhoneNumber, recaptchaVerifier);
       window.confirmationResult = confirmation;
       setOtpSent(true);
     } catch (error: any) {
