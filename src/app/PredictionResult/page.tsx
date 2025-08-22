@@ -163,7 +163,7 @@ export default function PredictionResult() {
             
             {/* Profile Menu Dropdown */}
             {showProfileMenu && (
-              <div className="absolute right-0 top-12 w-56 bg-card/95 backdrop-blur-sm rounded-xl border border-border shadow-lg z-[9999]">
+              <div className="absolute right-0 top-12 w-56 bg-card/95 backdrop-blur-sm rounded-xl border border-border shadow-lg z-50">
                 <div className="p-3 border-b border-border">
                   <div className="text-foreground font-medium text-sm capitalize">{userData.firstName} {userData.lastName}</div>
                   <div className="text-muted-foreground text-xs">{formatDate(userData.dateOfBirth)}</div>
@@ -323,6 +323,3 @@ export default function PredictionResult() {
     </div>
   );
 }
-
-    
-
