@@ -1,17 +1,18 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Allow users to read and write their own profile data.
+    
+    // Users can only read and write to their own document in the NumerologyUsers collection.
     match /NumerologyUsers/{userId} {
-      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null;
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Allow users to read and write their own reading history.
+    // Users can create their own reading history and can only read their own history items.
     match /ReadingHistory/{docId} {
-      allow read, write: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
   }
 }
