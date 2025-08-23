@@ -387,12 +387,13 @@ export default function ReadingHistoryPage() {
           {filteredHistory.map((reading) => {
             const averageScore = getAverageScore(reading.predictions);
             const topCategory = getTopCategory(reading.predictions);
+            const topCategoryStyle = getCategoryStyle(topCategory.category);
             
             return (
               <div 
                 key={reading.id}
                 onClick={() => setSelectedReading(reading)}
-                className="bg-card backdrop-blur-sm rounded-2xl p-3 border border-border transition-all hover:bg-muted/50 cursor-pointer"
+                className="bg-card backdrop-blur-sm rounded-2xl p-2.5 border border-border transition-all hover:bg-muted/50 cursor-pointer"
               >
                 <div className="flex items-center justify-between mb-2">
                   <div>
@@ -401,7 +402,7 @@ export default function ReadingHistoryPage() {
                   </div>
                   <div className="flex items-center space-x-3">
                     <div className="text-right">
-                      <div className="text-lg font-bold text-foreground">{averageScore}%</div>
+                      <div className="text-base font-bold text-foreground">{averageScore}%</div>
                       <div className="text-xs text-muted-foreground">Overall</div>
                     </div>
                     {reading.favorite && (
@@ -410,7 +411,7 @@ export default function ReadingHistoryPage() {
                   </div>
                 </div>
 
-                <div className="bg-muted/30 rounded-lg p-2 mb-3">
+                <div className="bg-muted/30 rounded-lg p-2 mb-2">
                   <p className="text-muted-foreground text-xs line-clamp-2">{reading.summary}</p>
                 </div>
                 
@@ -433,8 +434,11 @@ export default function ReadingHistoryPage() {
                         <div className="flex items-center">
                             <div className="w-32 bg-muted/40 rounded-full h-1 mr-2">
                                 <div
-                                className="h-1 rounded-full bg-green-500"
-                                style={{ width: `${topCategory.score}%` }}
+                                className="h-1 rounded-full"
+                                style={{
+                                    width: `${topCategory.score}%`,
+                                    ...topCategoryStyle
+                                }}
                                 ></div>
                             </div>
                             <span className="text-foreground font-medium">{topCategory.score}%</span>
