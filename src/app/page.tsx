@@ -181,7 +181,7 @@ export default function UserForm() {
   };
   
   const handleSkipVerification = () => {
-    router.push('/');
+    router.push('/PredictionResult');
   };
 
 
