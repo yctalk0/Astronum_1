@@ -11,6 +11,10 @@ import { Loader2 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogTrigger } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { updatePassword } from 'firebase/auth';
 
 
 export default function ProfilePage() {
@@ -31,6 +35,13 @@ export default function ProfilePage() {
   const [showSaveMessage, setShowSaveMessage] = useState(false);
   const [saving, setSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  const [showPasswordDialog, setShowPasswordDialog] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const [passwordSuccess, setPasswordSuccess] = useState('');
+
 
   useEffect(() => {
     if (user) {
@@ -52,9 +63,15 @@ export default function ProfilePage() {
       };
       fetchUserData();
     } else {
-      setLoading(false);
+      // If no user, redirect to login page after a short delay
+      const timer = setTimeout(() => {
+        if (!user) {
+            router.push('/');
+        }
+      }, 1000);
+      return () => clearTimeout(timer);
     }
-  }, [user]);
+  }, [user, router]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -110,6 +127,34 @@ export default function ProfilePage() {
       }
     }
   };
+
+  const handleChangePassword = async () => {
+    setPasswordError('');
+    setPasswordSuccess('');
+
+    if (newPassword.length < 6) {
+        setPasswordError("Password should be at least 6 characters.");
+        return;
+    }
+    if (newPassword !== confirmPassword) {
+        setPasswordError("Passwords do not match.");
+        return;
+    }
+
+    if (user) {
+        try {
+            await updatePassword(user, newPassword);
+            setPasswordSuccess("Password updated successfully!");
+            setTimeout(() => {
+                setShowPasswordDialog(false);
+            }, 2000);
+        } catch (error: any) {
+            console.error("Password update error:", error);
+            setPasswordError(error.message);
+        }
+    }
+  };
+
 
   if (loading) {
     return (
@@ -308,13 +353,47 @@ export default function ProfilePage() {
             </div>
             
             <div className="space-y-2">
-              <button 
-                type="button"
-                className="w-full flex items-center justify-between p-3 bg-gray-700/50 hover:bg-gray-700 rounded-lg text-sm text-white transition-colors"
-              >
-                <span>Change Password</span>
-                <i className="ri-arrow-right-s-line"></i>
-              </button>
+              <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
+                <DialogTrigger asChild>
+                  <button 
+                    type="button"
+                    className="w-full flex items-center justify-between p-3 bg-gray-700/50 hover:bg-gray-700 rounded-lg text-sm text-white transition-colors"
+                  >
+                    <span>Change Password</span>
+                    <i className="ri-arrow-right-s-line"></i>
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="bg-gray-800 border-gray-700 text-white">
+                  <DialogHeader>
+                    <DialogTitle>Change Password</DialogTitle>
+                    <DialogDescription>
+                      Enter a new password below.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <Input 
+                      type="password"
+                      placeholder="New Password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="bg-gray-700 border-gray-600 text-white"
+                    />
+                     <Input 
+                      type="password"
+                      placeholder="Confirm New Password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="bg-gray-700 border-gray-600 text-white"
+                    />
+                     {passwordError && <p className="text-red-400 text-sm">{passwordError}</p>}
+                     {passwordSuccess && <p className="text-green-400 text-sm">{passwordSuccess}</p>}
+                  </div>
+                  <DialogFooter>
+                    <Button onClick={handleChangePassword} className="bg-blue-600 hover:bg-blue-700">Save Password</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+
               <button 
                 type="button"
                 className="w-full flex items-center justify-between p-3 bg-gray-700/50 hover:bg-gray-700 rounded-lg text-sm text-white transition-colors"
@@ -386,3 +465,5 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+    
