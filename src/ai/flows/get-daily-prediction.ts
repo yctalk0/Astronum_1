@@ -72,31 +72,90 @@ export const getDailyPredictionFlow = ai.defineFlow(
     const today = new Date();
 
     const report = generateFullNumerologyReport(dateOfBirth, firstName, today);
+    const universalDay = report.todaysVibration.total;
 
-    // Placeholder for life category scores - this can be a more complex calculation
+    const compatibilityScore = (num1: number, num2: number): number => {
+        const friendly: Record<number, number[]> = {
+            1: [2, 3, 9], 2: [1, 5], 3: [1, 2, 9], 4: [1, 5, 7], 5: [1, 6],
+            6: [3, 9], 7: [4, 6, 8], 8: [4, 5, 6], 9: [1, 2, 3]
+        };
+        const neutral: Record<number, number[]> = {
+            1: [4, 5, 6, 7], 2: [3, 4, 6, 7, 9], 3: [5, 6], 4: [2, 3, 6, 8, 9],
+            5: [2, 3, 4, 7, 8, 9], 6: [1, 2, 4, 5, 7, 8], 7: [1, 2, 3, 5, 9],
+            8: [1, 2, 3, 7, 9], 9: [4, 5, 6, 7, 8]
+        };
+        if (num1 === num2) return 100;
+        if (friendly[num1]?.includes(num2)) return 75;
+        if (neutral[num1]?.includes(num2)) return 50;
+        return 25;
+    };
+
+    const getScore = (baseScores: number[]): number => {
+        const total = baseScores.reduce((sum, score) => sum + score, 0);
+        return Math.min(100, Math.max(10, Math.round(total / baseScores.length)));
+    };
+    
+    // Detailed life category scores based on numerology principles
     const lifeCategoryScores = {
-      health: (report.personalDay + report.todaysVibration.total + 5) % 100,
-      energy: (report.psychicNumber + report.personalDay + 7) % 100,
-      money: (report.lifePathNumber + report.personalYear + 3) % 100,
-      love: (report.psychicNumber + report.lifePathNumber + 6) % 100,
-      emotions: (report.personalMonth + report.todaysVibration.total) % 100,
-      intuition: (report.lifePathNumber + report.todaysVibration.total + 9) % 100,
-      mind: (report.psychicNumber + report.todaysVibration.total + 1) % 100,
-      job: (report.lifePathNumber + report.personalDay + 8) % 100,
-      creativity: (report.personalDay + 5) % 100,
+      health: getScore([
+        compatibilityScore(report.psychicNumber, 6), // 6 is for health/well-being
+        compatibilityScore(report.personalDay, 6),
+        compatibilityScore(universalDay, 6)
+      ]),
+      energy: getScore([
+        compatibilityScore(report.psychicNumber, 9), // 9 for energy/Mars
+        compatibilityScore(report.personalDay, 9),
+        compatibilityScore(universalDay, 1) // 1 for Sun/vitality
+      ]),
+      money: getScore([
+        compatibilityScore(report.lifePathNumber, 8), // 8 for material wealth
+        compatibilityScore(report.expressionNumber, 6), // 6 for luxury/Venus
+        compatibilityScore(universalDay, 4),
+        compatibilityScore(report.personalYear, 8)
+      ]),
+      love: getScore([
+        compatibilityScore(report.psychicNumber, 2), // 2 for Moon/emotions
+        compatibilityScore(report.expressionNumber, 6), // 6 for Venus/love
+        compatibilityScore(universalDay, 2)
+      ]),
+      emotions: getScore([
+        compatibilityScore(report.personalDay, 2),
+        compatibilityScore(universalDay, 7), // 7 for introspection
+        compatibilityScore(report.psychicNumber, 2)
+      ]),
+      intuition: getScore([
+        compatibilityScore(report.lifePathNumber, 7), // 7 for spirituality/Ketu
+        compatibilityScore(report.psychicNumber, 2), // 2 for Moon/intuition
+        compatibilityScore(universalDay, 7)
+      ]),
+      mind: getScore([
+        compatibilityScore(report.psychicNumber, 5), // 5 for Mercury/intellect
+        compatibilityScore(report.personalDay, 5),
+        compatibilityScore(universalDay, 1)
+      ]),
+      job: getScore([
+        compatibilityScore(report.lifePathNumber, 8), // 8 for Saturn/career
+        compatibilityScore(report.personalDay, 1),
+        compatibilityScore(universalDay, 8)
+      ]),
+      creativity: getScore([
+        compatibilityScore(report.expressionNumber, 3), // 3 for Jupiter/creativity
+        compatibilityScore(report.psychicNumber, 6), // 6 for Venus/arts
+        compatibilityScore(universalDay, 3)
+      ]),
     };
     
     const colorMap: Record<number, {name: string, hex: string}[]> = {
-        1: [{ name: 'Red', hex: '#FF0000' }, { name: 'Gold', hex: '#FFD700' }],
-        2: [{ name: 'White', hex: '#FFFFFF' }, { name: 'Light Blue', hex: '#ADD8E6' }],
+        1: [{ name: 'Gold', hex: '#FFD700' }, { name: 'Orange', hex: '#FFA500' }],
+        2: [{ name: 'White', hex: '#FFFFFF' }, { name: 'Silver', hex: '#C0C0C0' }],
         3: [{ name: 'Yellow', hex: '#FFFF00' }, { name: 'Gold', hex: '#FFD700' }],
         4: [{ name: 'Blue', hex: '#0000FF' }, { name: 'Grey', hex: '#808080' }],
-        5: [{ name: 'Green', hex: '#008000' }],
-        6: [{ name: 'Pink', hex: '#FFC0CB' }, { name: 'Light Blue', hex: '#ADD8E6' }],
+        5: [{ name: 'Green', hex: '#008000' }, { name: 'Light Blue', hex: '#ADD8E6' }],
+        6: [{ name: 'Pink', hex: '#FFC0CB' }, { name: 'White', hex: '#FFFFFF' }],
         7: [{ name: 'Brown', hex: '#A52A2A' }, { name: 'Grey', hex: '#808080' }],
         8: [{ name: 'Black', hex: '#000000' }, { name: 'Dark Blue', hex: '#00008B' }],
-        9: [{ name: 'Red', hex: '#FF0000' }],
-    }
+        9: [{ name: 'Red', hex: '#FF0000' }, { name: 'Rose', hex: '#FF007F' }],
+    };
 
     const friendlyNumbersMap: Record<number, number[]> = {
         1: [2, 3, 9],
@@ -110,29 +169,19 @@ export const getDailyPredictionFlow = ai.defineFlow(
         9: [1, 2, 3],
     };
     
-    // Generate Lucky Numbers based on Chaldean numerology
-    const universalDay = report.todaysVibration.total;
     const luckyNumberSet = new Set<number>();
-
-    // Add universal day number
     luckyNumberSet.add(universalDay);
-
-    // Add friendly numbers of universal day number
     (friendlyNumbersMap[universalDay] || []).forEach(n => luckyNumberSet.add(n));
-
-    // Add friendly numbers of user's core numbers
     (friendlyNumbersMap[report.psychicNumber] || []).forEach(n => luckyNumberSet.add(n));
     (friendlyNumbersMap[report.lifePathNumber] || []).forEach(n => luckyNumberSet.add(n));
     (friendlyNumbersMap[report.expressionNumber] || []).forEach(n => luckyNumberSet.add(n));
 
     let uniqueLuckyNumbers = Array.from(luckyNumberSet);
 
-    // Prioritize universal day number if it's in the list
     if (uniqueLuckyNumbers.includes(universalDay)) {
        uniqueLuckyNumbers = [universalDay, ...uniqueLuckyNumbers.filter(n => n !== universalDay)];
     }
     
-    // Limit to 3-5 numbers
     uniqueLuckyNumbers = uniqueLuckyNumbers.slice(0, 5);
 
     const luckyColors = [...new Set([
@@ -151,9 +200,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
       luckyColors,
       predictionText: output!.predictionText,
       favorableActivities: output!.favorableActivities,
-      auspiciousTiming: auspiciousTiming || "10 AM - 12 PM",
+      auspiciousTiming: auspiciousTiming || "No specific auspicious timings today.",
     };
   }
 );
-
-    

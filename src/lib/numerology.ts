@@ -3,22 +3,15 @@
 
 /**
  * Reduces a number by summing its digits until it becomes a single digit.
- * Master numbers 11, 22, 33 are exceptions and are not reduced.
  * @param num The number to reduce.
- * @returns The single-digit result or a master number.
+ * @returns The single-digit result.
  */
 function reduceNumber(num: number): number {
-  if (num === 11 || num === 22 || num === 33) {
-    return num;
-  }
   let currentNum = num;
   while (currentNum > 9) {
     currentNum = String(currentNum)
       .split('')
       .reduce((acc, digit) => acc + parseInt(digit, 10), 0);
-    if (currentNum === 11 || currentNum === 22 || currentNum === 33) {
-      return currentNum;
-    }
   }
   return currentNum;
 }
@@ -79,13 +72,9 @@ export function calculateExpressionNumber(name: string): number {
  * @returns The Life Path Number.
  */
 export function calculateLifePathNumber(dob: Date | string): number {
-    const { day, month, year } = parseDate(dob);
-    const dobString = `${day}${month}${year}`;
-    let sum = 0;
-    for (const digit of dobString) {
-        sum += parseInt(digit, 10);
-    }
-    return reduceNumber(sum);
+  const { day, month, year } = parseDate(dob);
+  const total = reduceNumber(month) + reduceNumber(day) + reduceNumber(year);
+  return reduceNumber(total);
 }
 
 /**

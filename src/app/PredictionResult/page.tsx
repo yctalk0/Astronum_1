@@ -71,34 +71,20 @@ export default function PredictionResult() {
     const fetchPrediction = async () => {
       if (!userData || !user) return;
 
-      const today = new Date().toDateString();
-      const lastPredictionDate = localStorage.getItem(`lastPredictionDate_${user.uid}`);
-      const storedPrediction = localStorage.getItem(`dailyPrediction_${user.uid}`);
-      const storedNumerologyReport = localStorage.getItem(`numerologyReport_${user.uid}`);
+      try {
+        setLoading(true);
+        const report = generateFullNumerologyReport(userData.dateOfBirth, userData.firstName, new Date());
+        setNumerologyReport(report);
 
-      if (lastPredictionDate === today && storedPrediction && storedNumerologyReport) {
-        setPrediction(JSON.parse(storedPrediction));
-        setNumerologyReport(JSON.parse(storedNumerologyReport));
+        const result = await getDailyPredictionFlow({
+          dateOfBirth: userData.dateOfBirth,
+          firstName: userData.firstName,
+        });
+        setPrediction(result);
+      } catch (error) {
+        console.error("Failed to fetch daily prediction:", error);
+      } finally {
         setLoading(false);
-      } else {
-        try {
-          setLoading(true);
-          const report = generateFullNumerologyReport(userData.dateOfBirth, userData.firstName, new Date());
-          setNumerologyReport(report);
-          localStorage.setItem(`numerologyReport_${user.uid}`, JSON.stringify(report));
-
-          const result = await getDailyPredictionFlow({
-            dateOfBirth: userData.dateOfBirth,
-            firstName: userData.firstName,
-          });
-          setPrediction(result);
-          localStorage.setItem(`dailyPrediction_${user.uid}`, JSON.stringify(result));
-          localStorage.setItem(`lastPredictionDate_${user.uid}`, today);
-        } catch (error) {
-          console.error("Failed to fetch daily prediction:", error);
-        } finally {
-          setLoading(false);
-        }
       }
     };
 
