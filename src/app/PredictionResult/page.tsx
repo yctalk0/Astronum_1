@@ -288,6 +288,13 @@ export default function PredictionResult() {
           </div>
           <PredictionChart predictions={prediction.predictions} />
         </div>
+
+        {/* Ad Banner Placeholder */}
+        <div className="mb-4">
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
+        </div>
         
         {/* Favorable Activities */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-3 border border-border">
