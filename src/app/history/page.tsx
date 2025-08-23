@@ -383,7 +383,7 @@ export default function ReadingHistoryPage() {
         </div>
 
         {/* Reading History List */}
-        <div className="space-y-3">
+        <div className="space-y-2">
           {filteredHistory.map((reading) => {
             const averageScore = getAverageScore(reading.predictions);
             const topCategory = getTopCategory(reading.predictions);
@@ -396,7 +396,7 @@ export default function ReadingHistoryPage() {
               >
                 <div className="flex items-center justify-between mb-2">
                   <div>
-                    <div className="text-foreground font-semibold">{formatDate(reading.date)}</div>
+                    <div className="text-foreground font-semibold text-sm">{formatDate(reading.date)}</div>
                     <div className="text-muted-foreground text-xs">{reading.time}</div>
                   </div>
                   <div className="flex items-center space-x-3">
@@ -410,38 +410,36 @@ export default function ReadingHistoryPage() {
                   </div>
                 </div>
 
-                <div className="bg-muted/30 rounded-lg p-2 mb-2">
+                <div className="bg-muted/30 rounded-lg p-2 mb-3">
                   <p className="text-muted-foreground text-xs line-clamp-2">{reading.summary}</p>
                 </div>
+                
+                <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center space-x-3">
+                        <div className="text-center">
+                            <div className="w-7 h-7 bg-primary/20 rounded-full flex items-center justify-center">
+                                <span className="text-primary font-bold text-xs">{reading.lifePathNumber}</span>
+                            </div>
+                        </div>
+                        <div className="text-center">
+                            <div className="w-7 h-7 bg-accent/20 rounded-full flex items-center justify-center">
+                                <span className="text-accent font-bold text-xs">{reading.nameNumber}</span>
+                            </div>
+                        </div>
+                    </div>
 
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="text-center">
-                      <div className="w-7 h-7 bg-primary/20 rounded-full flex items-center justify-center">
-                        <span className="text-primary font-bold text-xs">{reading.lifePathNumber}</span>
-                      </div>
-                      <div className="text-xs text-muted-foreground mt-1">Life</div>
+                    <div className="text-right">
+                        <div className="text-muted-foreground capitalize">Top: {topCategory.category}</div>
+                        <div className="flex items-center">
+                            <div className="w-24 bg-muted/40 rounded-full h-1 mr-2">
+                                <div
+                                className="h-1 rounded-full bg-green-500"
+                                style={{ width: `${topCategory.score}%` }}
+                                ></div>
+                            </div>
+                            <span className="text-foreground font-medium">{topCategory.score}%</span>
+                        </div>
                     </div>
-                    <div className="text-center">
-                      <div className="w-7 h-7 bg-accent/20 rounded-full flex items-center justify-center">
-                        <span className="text-accent font-bold text-xs">{reading.nameNumber}</span>
-                      </div>
-                      <div className="text-xs text-muted-foreground mt-1">Destiny</div>
-                    </div>
-                  </div>
-
-                  <div className="text-right">
-                    <div className="text-xs text-muted-foreground mb-1">Top: {topCategory.category}</div>
-                    <div className="flex items-center">
-                      <div className="w-12 bg-muted/40 rounded-full h-1 mr-2">
-                        <div
-                          className="h-1 rounded-full bg-green-500"
-                          style={{ width: `${(topCategory.score / 100) * 100}%` }}
-                        ></div>
-                      </div>
-                      <span className="text-xs text-foreground font-medium">{topCategory.score}%</span>
-                    </div>
-                  </div>
                 </div>
               </div>
             );
