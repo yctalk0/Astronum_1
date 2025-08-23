@@ -25,7 +25,7 @@ const predictionPrompt = ai.definePrompt({
     }) },
     output: { schema: z.object({
         favorableActivities: z.string().describe("A detailed paragraph of favorable activities for today. It should be derived by first identifying the main theme from the day's reduced Universal Number (e.g., 4 for structure) and then blending it with the user's core numbers (Moolank and Namank). For example, for a user with Moolank 3 (creativity) and Namank 6 (relationships) on a 4-day, the advice should focus on applying structure to creative tasks, organizing home life, or planning finances."),
-        todaysFocus: z.string().describe("A concise, actionable focus sentence for the day, combining the day's theme with the user's personal numbers and personal day/month/vibrations."),
+        todaysFocus: z.string().describe("A concise, actionable focus sentence for the day. It must combine the primary theme from the reduced Universal Day number with the user's personal cycle vibrations (Personal Day and Personal Month) to provide targeted advice."),
         predictionText: z.string().describe("A short, engaging summary of the day's prediction, suitable for a notification or quick overview."),
     }) },
     prompt: `You are an expert numerologist. Based on the following numerology report, generate a detailed paragraph for favorable activities, a concise 'Today's Focus' sentence, and a short 'Prediction Text' summary.
@@ -45,7 +45,7 @@ Lucky Elements:
 
 Instructions:
 1.  **Favorable Activities**: First, identify the theme of the reduced "Today's Vibration" (e.g., if the vibration is 22, reduce it to 4 for structure). Then, blend this single-digit theme with the user's core numbers (Moolank {{{report.psychicNumber}}} and Namank {{{report.expressionNumber}}}). The result must be practical, personalized advice. For example, if the user is a Moolank 3 (creativity) and Namank 6 (relationships) and it's a 4-day (structure), suggest activities like 'structure your creative projects,' 'bring order to your family life,' or 'create a financial plan.'
-2.  **Today's Focus**: Create a short, actionable sentence. Start with the primary theme from the reduced "Today's Vibration" (e.g., 'Structure'), temper it with the user's core numbers (e.g., 'your creativity'), and refine with the Personal Day/Month numbers (e.g., '{{{report.personalDay}}}' for initiation, '{{{report.personalMonth}}}' for communication). Example: "Structure + initiate + communicate — focus on long-term practical planning."
+2.  **Today's Focus**: Create a short, actionable sentence that synthesizes the practical theme from the reduced Universal Day number with the user's personal cycle vibrations (Personal Day '{{{report.personalDay}}}' and Personal Month '{{{report.personalMonth}}}'). This provides a targeted focus for the day.
 3.  **Prediction Text**: Write a brief, engaging summary (2-3 sentences) of the day's outlook. This should be suitable for a push notification and entice the user to view the full details.
 `,
 });
