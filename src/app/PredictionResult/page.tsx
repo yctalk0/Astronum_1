@@ -284,7 +284,7 @@ function PredictionResultContent() {
               </div>
               <div className="text-center">
                 <div className="text-xs text-muted-foreground mb-1">Life Path</div>
-                <div className="w-8 h-8 bg-accent/10 text-accent rounded-full flex items-center justify-center mx-auto border border-accent/50">
+                <div className="w-8 h-8 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto border border-primary/50">
                   <span className="font-bold text-base">{numerologyReport.lifePathNumber}</span>
                 </div>
               </div>
