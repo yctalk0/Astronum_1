@@ -11,7 +11,8 @@ import { ai } from '@/ai/genkit';
 import { DailyPredictionInputSchema, DailyPredictionOutputSchema } from './schemas';
 import { 
     generateFullNumerologyReport,
-    generateAuspiciousTimings
+    generateAuspiciousTimings,
+    reduceNumber
 } from '@/lib/numerology';
 import { z } from 'zod';
 
@@ -93,12 +94,13 @@ export const getDailyPredictionFlow = ai.defineFlow(
     };
 
     const luckyNumberSet = new Set<number>();
+    const reducedUniversalDay = reduceNumber(report.todaysVibration.total);
     
     // 1. Universal Day Number
-    luckyNumberSet.add(report.todaysVibration.total);
+    luckyNumberSet.add(reducedUniversalDay);
     
     // 2. Its Friendly Numbers
-    (friendlyMap[report.todaysVibration.total] || []).forEach(n => luckyNumberSet.add(n));
+    (friendlyMap[reducedUniversalDay] || []).forEach(n => luckyNumberSet.add(n));
 
     // 3. Personal Cycle Numbers
     luckyNumberSet.add(report.personalDay);
@@ -170,3 +172,4 @@ export const getDailyPredictionFlow = ai.defineFlow(
   }
 );
 
+    

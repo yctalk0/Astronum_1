@@ -6,7 +6,7 @@
  * @param num The number to reduce.
  * @returns The single-digit result.
  */
-function reduceNumber(num: number): number {
+export function reduceNumber(num: number): number {
   let currentNum = num;
   while (currentNum > 9) {
     if (currentNum === 11 || currentNum === 22 || currentNum === 33) {
@@ -330,3 +330,5 @@ export const generateAuspiciousTimings = (lifePathNumber: number, expressionNumb
 
     return timings;
 };
+
+    
