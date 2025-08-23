@@ -51,6 +51,7 @@ function DetailedAnalysisContent() {
           setLoading(true);
           const result = await getDailyPredictionFlow({
             dateOfBirth: userData.dateOfBirth,
+            firstName: userData.firstName,
           });
           setPrediction(result);
           localStorage.setItem(`detailedPrediction_${user.uid}`, JSON.stringify(result));
@@ -468,11 +469,8 @@ function DetailedAnalysisContent() {
             </div>
             <div>
               <h4 className="text-indigo-400 text-sm font-medium mb-2">Action Steps</h4>
-              <div className="text-muted-foreground text-sm space-y-1">
-                <div>• Set clear intentions aligned with your life path</div>
-                <div>• Use your lucky numbers in important decisions</div>
-                <div>• Wear your lucky colors during key meetings</div>
-                <div>• Practice meditation or reflection daily</div>
+              <div className="text-muted-foreground text-sm leading-relaxed">
+                {prediction.favorableActivities}
               </div>
             </div>
           </div>
@@ -504,5 +502,3 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
-
-    

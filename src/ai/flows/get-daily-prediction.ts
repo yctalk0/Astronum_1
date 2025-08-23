@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -11,12 +12,6 @@
 import { ai } from '@/ai/genkit';
 import { DailyPredictionInputSchema, DailyPredictionOutputSchema } from './schemas';
 import { 
-    calculatePsychicNumber, 
-    calculateLifePathNumber, 
-    calculatePersonalDay, 
-    getTodaysVibration, 
-    calculatePersonalMonth, 
-    calculatePersonalYear,
     generateFullNumerologyReport,
     generateAuspiciousTimings
 } from '@/lib/numerology';
@@ -32,14 +27,15 @@ const predictionPrompt = ai.definePrompt({
         luckyColors: z.any(),
     }) },
     output: { schema: z.object({
-        predictionText: z.string(),
-        favorableActivities: z.string(),
+        predictionText: z.string().describe("A short, actionable prediction summary for the day."),
+        favorableActivities: z.string().describe("A detailed paragraph of favorable activities for today."),
     }) },
     prompt: `You are an expert numerologist. Based on the following numerology report, generate a short, actionable prediction summary and a list of favorable activities for the day.
 
 Numerology Report:
 - Psychic Number: {{{report.psychicNumber}}}
 - Life Path Number: {{{report.lifePathNumber}}}
+- Name Number: {{{report.expressionNumber}}}
 - Personal Day: {{{report.personalDay}}}
 - Personal Month: {{{report.personalMonth}}}
 - Personal Year: {{{report.personalYear}}}
@@ -60,7 +56,7 @@ Lucky Elements:
 - Lucky Numbers: {{{luckyNumbers}}}
 - Lucky Colors: {{{luckyColors}}}
 
-Generate a concise prediction summary (predictionText) and a detailed paragraph for favorable activities for today.
+Generate a concise prediction summary (predictionText) and a detailed paragraph for favorable activities for today (favorableActivities).
 `,
 });
 
@@ -72,10 +68,10 @@ export const getDailyPredictionFlow = ai.defineFlow(
     outputSchema: DailyPredictionOutputSchema,
   },
   async (input: z.infer<typeof DailyPredictionInputSchema>) => {
-    const { dateOfBirth } = input;
+    const { dateOfBirth, firstName } = input;
     const today = new Date();
 
-    const report = generateFullNumerologyReport(dateOfBirth, today);
+    const report = generateFullNumerologyReport(dateOfBirth, firstName, today);
 
     // Placeholder for life category scores - this can be a more complex calculation
     const lifeCategoryScores = {
@@ -90,15 +86,48 @@ export const getDailyPredictionFlow = ai.defineFlow(
       creativity: (report.personalDay + 5) % 100,
     };
     
-    // Generate Lucky Numbers and Colors based on numerology
-    const luckyNumbers = [(report.psychicNumber % 9) + 1, (report.lifePathNumber % 9) + 1, (report.todaysVibration.total % 9) + 1];
-    const luckyColors = [
-        { name: 'Green', hex: '#00FF00' },
-        { name: 'Gold', hex: '#FFD700' },
-        { name: 'Blue', hex: '#0000FF' },
-    ];
+    const colorMap: Record<number, {name: string, hex: string}[]> = {
+        1: [{ name: 'Red', hex: '#FF0000' }, { name: 'Gold', hex: '#FFD700' }],
+        2: [{ name: 'White', hex: '#FFFFFF' }, { name: 'Light Blue', hex: '#ADD8E6' }],
+        3: [{ name: 'Yellow', hex: '#FFFF00' }, { name: 'Gold', hex: '#FFD700' }],
+        4: [{ name: 'Blue', hex: '#0000FF' }, { name: 'Grey', hex: '#808080' }],
+        5: [{ name: 'Green', hex: '#008000' }],
+        6: [{ name: 'Pink', hex: '#FFC0CB' }, { name: 'Light Blue', hex: '#ADD8E6' }],
+        7: [{ name: 'Brown', hex: '#A52A2A' }, { name: 'Grey', hex: '#808080' }],
+        8: [{ name: 'Black', hex: '#000000' }, { name: 'Dark Blue', hex: '#00008B' }],
+        9: [{ name: 'Red', hex: '#FF0000' }],
+    }
+
+    const friendlyNumbersMap: Record<number, number[]> = {
+        1: [2, 3, 9],
+        2: [1, 5],
+        3: [1, 2, 9],
+        4: [5, 6, 7, 8],
+        5: [1, 6],
+        6: [5, 7, 8],
+        7: [4, 6, 8],
+        8: [4, 5, 6],
+        9: [1, 2, 3],
+    };
     
-    const timings = generateAuspiciousTimings(report.lifePathNumber, report.psychicNumber); // assuming psychic number as expression
+    // Generate Lucky Numbers and Colors based on numerology
+    const baseFriendlyNumbers = [
+        ...friendlyNumbersMap[report.psychicNumber] || [],
+        ...friendlyNumbersMap[report.lifePathNumber] || []
+    ];
+    const universalDay = report.todaysVibration.total;
+    let luckyNumbers = [...new Set([report.psychicNumber, report.lifePathNumber, ...baseFriendlyNumbers])];
+    if (luckyNumbers.includes(universalDay)) {
+       luckyNumbers = [universalDay, ...luckyNumbers.filter(n => n !== universalDay)];
+    }
+    luckyNumbers = [...new Set(luckyNumbers)].slice(0, 3); // Unique and limited to 3
+
+    const luckyColors = [...new Set([
+        ...(colorMap[report.psychicNumber] || []),
+        ...(colorMap[universalDay] || [])
+    ])].slice(0, 2);
+
+    const timings = generateAuspiciousTimings(report.lifePathNumber, report.expressionNumber);
     const auspiciousTiming = timings.filter(t => t.rating >= 4).slice(0, 2).map(t => t.timeSlot).join(' and ');
 
     const { output } = await predictionPrompt({ report, lifeCategoryScores, luckyNumbers, luckyColors });
@@ -108,6 +137,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
       luckyNumbers,
       luckyColors,
       predictionText: output!.predictionText,
+      favorableActivities: output!.favorableActivities,
       auspiciousTiming: auspiciousTiming || "10 AM - 12 PM",
     };
   }

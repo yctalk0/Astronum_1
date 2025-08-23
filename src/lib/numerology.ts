@@ -3,16 +3,22 @@
 
 /**
  * Reduces a number by summing its digits until it becomes a single digit.
- * Handles multi-step reductions like 66 -> 12 -> 3.
+ * Master numbers 11, 22, 33 are exceptions and are not reduced.
  * @param num The number to reduce.
- * @returns The single-digit result.
+ * @returns The single-digit result or a master number.
  */
 function reduceNumber(num: number): number {
+  if (num === 11 || num === 22 || num === 33) {
+    return num;
+  }
   let currentNum = num;
   while (currentNum > 9) {
     currentNum = String(currentNum)
       .split('')
       .reduce((acc, digit) => acc + parseInt(digit, 10), 0);
+    if (currentNum === 11 || currentNum === 22 || currentNum === 33) {
+      return currentNum;
+    }
   }
   return currentNum;
 }
@@ -24,14 +30,14 @@ function reduceNumber(num: number): number {
  */
 function parseDate(date: Date | string): { day: number; month: number; year: number } {
     const d = typeof date === 'string' ? new Date(date) : date;
-    const year = d.getFullYear();
-    const month = d.getMonth() + 1;
-    const day = d.getDate();
+    const year = d.getUTCFullYear();
+    const month = d.getUTCMonth() + 1;
+    const day = d.getUTCDate();
     return { day, month, year };
 }
 
 /**
- * Calculates the Psychic Number (Day Number) from a date of birth.
+ * Calculates the Psychic Number (Birth Number / Moolank) from a date of birth.
  * @param dob The date of birth object or string (YYYY-MM-DD).
  * @returns The Psychic Number.
  */
@@ -52,12 +58,12 @@ const chaldeanMap: { [key: string]: number } = {
 };
 
 /**
- * Calculates the Expression Number (Name Number) from a name using Chaldean numerology.
+ * Calculates the Expression Number (Name Number / Namank) from a name using Chaldean numerology.
  * @param name The full name string.
  * @returns The Expression Number.
  */
 export function calculateExpressionNumber(name: string): number {
-  const lowerCaseName = name.toLowerCase();
+  const lowerCaseName = name.toLowerCase().split(' ')[0]; // Use only the first name
   let sum = 0;
   for (const char of lowerCaseName) {
     if (chaldeanMap[char]) {
@@ -68,15 +74,18 @@ export function calculateExpressionNumber(name: string): number {
 }
 /**
 
- * Calculates the Life Path Number (Destiny Number) from a date of birth.
+ * Calculates the Life Path Number (Destiny Number / Bhagyank) from a date of birth.
  * @param dob The date of birth object or string (YYYY-MM-DD).
  * @returns The Life Path Number.
  */
 export function calculateLifePathNumber(dob: Date | string): number {
-  const { day, month, year } = parseDate(dob);
-  const reducedYear = reduceNumber(year);
-  const total = day + month + reducedYear;
-  return reduceNumber(total);
+    const { day, month, year } = parseDate(dob);
+    const dobString = `${day}${month}${year}`;
+    let sum = 0;
+    for (const digit of dobString) {
+        sum += parseInt(digit, 10);
+    }
+    return reduceNumber(sum);
 }
 
 /**
@@ -100,7 +109,7 @@ export function getTodaysVibration(date: Date): { day: number; month: number; ye
 }
 
 /**
- * Calculates the Personality Number from a name.
+ * Calculates the Personality Number from the consonants of a name.
  * @param name The full name string.
  * @returns The Personality Number.
  */
@@ -159,9 +168,9 @@ export function generateLuoShuGrid(dob: Date | string): Map<number, number> {
     const grid = new Map<number, number>();
     const dateObj = typeof dob === 'string' ? new Date(dob) : dob;
     const dobString = [
-        dateObj.getFullYear(),
-        String(dateObj.getMonth() + 1).padStart(2, '0'),
-        String(dateObj.getDate()).padStart(2, '0')
+        dateObj.getUTCFullYear(),
+        String(dateObj.getUTCMonth() + 1).padStart(2, '0'),
+        String(dateObj.getUTCDate()).padStart(2, '0')
     ].join('');
 
     for (let i = 1; i <= 9; i++) {
@@ -181,13 +190,15 @@ export function generateLuoShuGrid(dob: Date | string): Map<number, number> {
 /**
  * Generates a full, daily numerology prediction for a user.
  * @param dobString The user's date of birth (YYYY-MM-DD).
+ * @param firstName The user's first name.
  * @param today The date for the prediction.
  * @returns A comprehensive numerology report.
  */
-export function generateFullNumerologyReport(dobString: string, today: Date) {
+export function generateFullNumerologyReport(dobString: string, firstName: string, today: Date) {
   const dob = new Date(dobString);
   const psychicNumber = calculatePsychicNumber(dob);
   const lifePathNumber = calculateLifePathNumber(dob);
+  const expressionNumber = calculateExpressionNumber(firstName);
   
   const todaysVibration = getTodaysVibration(today);
   
@@ -200,6 +211,7 @@ export function generateFullNumerologyReport(dobString: string, today: Date) {
   return {
     psychicNumber,
     lifePathNumber,
+    expressionNumber,
     todaysVibration,
     personalYear,
     personalMonth,

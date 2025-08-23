@@ -1,7 +1,9 @@
+
 import { z } from 'genkit';
 
 export const DailyPredictionInputSchema = z.object({
-  dateOfBirth: z.string().describe('The date of birth of the user in YYYY-MM-DD format.'),
+  dateOfBirth: z.string().describe("The date of birth of the user in YYYY-MM-DD format."),
+  firstName: z.string().describe("The first name of the user."),
 });
 
 export const DailyPredictionOutputSchema = z.object({
@@ -19,6 +21,7 @@ export const DailyPredictionOutputSchema = z.object({
   luckyNumbers: z.array(z.number()),
   luckyColors: z.array(z.object({name: z.string(), hex: z.string()})),
   predictionText: z.string(),
+  favorableActivities: z.string(),
   auspiciousTiming: z.string(),
 });
 

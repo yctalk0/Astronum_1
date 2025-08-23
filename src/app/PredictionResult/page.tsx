@@ -83,12 +83,13 @@ export default function PredictionResult() {
       } else {
         try {
           setLoading(true);
-          const report = generateFullNumerologyReport(userData.dateOfBirth, new Date());
+          const report = generateFullNumerologyReport(userData.dateOfBirth, userData.firstName, new Date());
           setNumerologyReport(report);
           localStorage.setItem(`numerologyReport_${user.uid}`, JSON.stringify(report));
 
           const result = await getDailyPredictionFlow({
             dateOfBirth: userData.dateOfBirth,
+            firstName: userData.firstName,
           });
           setPrediction(result);
           localStorage.setItem(`dailyPrediction_${user.uid}`, JSON.stringify(result));
@@ -287,6 +288,20 @@ export default function PredictionResult() {
           </div>
           <PredictionChart predictions={prediction.predictions} />
         </div>
+        
+        {/* Favorable Activities */}
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-3 border border-border">
+          <div className="flex items-center mb-2">
+            <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-calendar-check-line text-blue-400 text-lg"></i>
+            </div>
+            <h3 className="text-base font-semibold text-foreground">Favorable Activities</h3>
+          </div>
+          <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
+            {prediction.favorableActivities}
+          </p>
+        </div>
+
 
         {/* Lucky Numbers */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-3 border border-border">
@@ -314,19 +329,6 @@ export default function PredictionResult() {
           </p>
         </div>
 
-        {/* Favorable Activities */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-3 border border-border">
-          <div className="flex items-center mb-2">
-            <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-calendar-check-line text-blue-400 text-lg"></i>
-            </div>
-            <h3 className="text-base font-semibold text-foreground">Favorable Activities</h3>
-          </div>
-          <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
-            {prediction.predictionText}
-          </p>
-        </div>
-
         {/* Auspicious Timing */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-3 mb-4 border border-border">
           <div className="flex items-center mb-2">
@@ -338,6 +340,23 @@ export default function PredictionResult() {
           <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
             Most favorable hours: {prediction.auspiciousTiming}. Plan important tasks during these times.
           </p>
+        </div>
+
+        {/* Daily Prediction Text */}
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-6 border border-border">
+          <div className="flex items-center mb-3">
+            <div className="w-8 h-8 bg-indigo-500/20 rounded-full flex items-center justify-center mr-3">
+              <i className="ri-calendar-line text-indigo-400 text-lg"></i>
+            </div>
+            <h3 className="text-base font-semibold text-foreground">Today's Focus</h3>
+          </div>
+          <div className="space-y-3">
+            <div className="bg-indigo-500/10 rounded-lg p-3">
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                {prediction.predictionText}
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Ad Banner Placeholder */}
