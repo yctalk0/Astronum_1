@@ -23,7 +23,7 @@ const predictionPrompt = ai.definePrompt({
         luckyColorNames: z.string(),
     }) },
     output: { schema: z.object({
-        favorableActivities: z.string().describe("A detailed paragraph of favorable activities for today. It should be derived by first identifying the main theme from the day's Universal Number (e.g., 4 for structure) and then blending it with the user's core numbers (Moolank and Namank). For example, for a user with Moolank 3 (creativity) and Namank 6 (relationships) on a 4-day, the advice should focus on applying structure to creative tasks, organizing home life, or planning finances."),
+        favorableActivities: z.string().describe("A detailed paragraph of favorable activities for today. It should be derived by first identifying the main theme from the day's reduced Universal Number (e.g., 4 for structure) and then blending it with the user's core numbers (Moolank and Namank). For example, for a user with Moolank 3 (creativity) and Namank 6 (relationships) on a 4-day, the advice should focus on applying structure to creative tasks, organizing home life, or planning finances."),
         todaysFocus: z.string().describe("A concise, actionable focus sentence for the day, combining the day's theme with the user's personal numbers and personal day/month/vibrations."),
         predictionText: z.string().describe("A short, engaging summary of the day's prediction, suitable for a notification or quick overview."),
     }) },
@@ -79,19 +79,35 @@ export const getDailyPredictionFlow = ai.defineFlow(
 
     const report = generateFullNumerologyReport(dateOfBirth, firstName, today);
     
+    // Chaldean friendly numbers map
     const friendlyMap: Record<number, number[]> = {
-        1: [2, 3, 4, 5, 7, 9], 2: [1, 3, 5], 3: [1, 2, 5, 6, 9], 4: [1, 5, 6, 7], 
-        5: [1, 2, 3, 4, 6], 6: [3, 4, 5, 7, 8, 9], 7: [1, 4, 6, 9], 8: [6], 9: [1, 3, 6, 7]
+        1: [2, 4, 7],
+        2: [1, 3, 9],
+        3: [6, 9],
+        4: [1, 5, 7],
+        5: [1, 4, 6],
+        6: [3, 5, 9],
+        7: [2, 4, 9],
+        8: [2, 4, 6],
+        9: [3, 6, 7],
     };
 
     const luckyNumberSet = new Set<number>();
-    luckyNumberSet.add(report.todaysVibration.total); // Add today's vibration
-    (friendlyMap[report.todaysVibration.total] || []).forEach(n => luckyNumberSet.add(n)); // Add its friends
     
-    // Add friends of core numbers
-    [report.psychicNumber, report.lifePathNumber, report.expressionNumber].forEach(coreNum => {
-        (friendlyMap[coreNum] || []).forEach(n => luckyNumberSet.add(n));
-    });
+    // 1. Universal Day Number
+    luckyNumberSet.add(report.todaysVibration.total);
+    
+    // 2. Its Friendly Numbers
+    (friendlyMap[report.todaysVibration.total] || []).forEach(n => luckyNumberSet.add(n));
+
+    // 3. Personal Cycle Numbers
+    luckyNumberSet.add(report.personalDay);
+    luckyNumberSet.add(report.personalMonth);
+    luckyNumberSet.add(report.personalYear);
+
+    // 4. Core Boosters (friends of Moolank/Namank)
+    (friendlyMap[report.psychicNumber] || []).forEach(n => luckyNumberSet.add(n));
+    (friendlyMap[report.expressionNumber] || []).forEach(n => luckyNumberSet.add(n));
 
     const uniqueLuckyNumbers = Array.from(luckyNumberSet).slice(0, 5);
 
@@ -154,4 +170,3 @@ export const getDailyPredictionFlow = ai.defineFlow(
   }
 );
 
-    
