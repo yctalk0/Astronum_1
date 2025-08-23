@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -29,10 +30,10 @@ const predictionPrompt = ai.definePrompt({
     prompt: `You are an expert numerologist. Based on the following numerology report, generate a detailed paragraph for favorable activities, a concise 'Today's Focus' sentence, and a short 'Prediction Text' summary.
 
 Numerology Report:
-- Moolank (Birth Number): {{{report.psychicNumber}}} (Energy: Creative Soul, Jupiter)
-- Bhagyank (Destiny Number): {{{report.lifePathNumber}}} (Life Purpose)
-- Namank (Name Number): {{{report.expressionNumber}}} (Energy: The Harmonizer, Venus)
-- Today's Vibration: {{{report.todaysVibration.total}}} (Theme: Structure, Methodical Energy, Rahu)
+- Moolank (Birth Number): {{{report.psychicNumber}}}
+- Bhagyank (Destiny Number): {{{report.lifePathNumber}}}
+- Namank (Name Number): {{{report.expressionNumber}}}
+- Today's Vibration: {{{report.todaysVibration.total}}}
 - Personal Day: {{{report.personalDay}}}
 - Personal Month: {{{report.personalMonth}}}
 - Personal Year: {{{report.personalYear}}}
@@ -53,8 +54,14 @@ const compatibilityScore = (num1: number, num2: number): number => {
         1: [2, 3, 4, 5, 7, 9], 2: [1, 3, 5], 3: [1, 2, 5, 6, 9], 4: [1, 5, 6, 7], 
         5: [1, 2, 3, 4, 6], 6: [3, 4, 5, 7, 8, 9], 7: [1, 4, 6, 9], 8: [6], 9: [1, 3, 6, 7]
     };
+    const enemyMap: Record<number, number[]> = {
+        1: [6, 8], 2: [4, 8], 3: [4, 6], 4: [2, 3, 9], 5: [9],
+        6: [1, 3], 7: [8], 8: [1, 2, 7], 9: [4, 5]
+    };
+
     if (num1 === num2) return 100;
     if (friendlyMap[num1]?.includes(num2)) return 75; // Friendly
+    if (enemyMap[num1]?.includes(num2)) return 25; // Enemy
     return 50; // Neutral
 };
 
@@ -112,21 +119,21 @@ export const getDailyPredictionFlow = ai.defineFlow(
         .join(' and ');
 
     const lifeCategoryScores = {
-        health: compatibilityScore(report.psychicNumber, 1), // Sun for health
-        energy: compatibilityScore(report.psychicNumber, 9), // Mars for energy
-        money: (compatibilityScore(report.lifePathNumber, 8) + compatibilityScore(report.expressionNumber, 6)) / 2, // Saturn for stability, Venus for luxury
-        love: compatibilityScore(report.expressionNumber, 6), // Venus for love
-        emotions: compatibilityScore(report.psychicNumber, 2), // Moon for emotions
-        intuition: compatibilityScore(report.lifePathNumber, 7), // Ketu for intuition
-        mind: compatibilityScore(report.expressionNumber, 5), // Mercury for mind
-        job: compatibilityScore(report.lifePathNumber, 8), // Saturn for job/career
-        creativity: (compatibilityScore(report.psychicNumber, 3) + compatibilityScore(report.expressionNumber, 6)) / 2, // Jupiter and Venus
+        health: (compatibilityScore(report.psychicNumber, 1) + compatibilityScore(report.personalDay, 1))/2, // Sun for health
+        energy: (compatibilityScore(report.psychicNumber, 9) + compatibilityScore(report.personalDay, 9))/2, // Mars for energy
+        money: (compatibilityScore(report.lifePathNumber, 8) + compatibilityScore(report.expressionNumber, 6) + compatibilityScore(report.personalDay, 4))/3, // Saturn, Venus, Rahu(4)
+        love: (compatibilityScore(report.expressionNumber, 6) + compatibilityScore(report.personalDay, 2))/2, // Venus for love, Moon(2)
+        emotions: (compatibilityScore(report.psychicNumber, 2) + compatibilityScore(report.personalDay, 2))/2, // Moon for emotions
+        intuition: (compatibilityScore(report.lifePathNumber, 7) + compatibilityScore(report.personalDay, 7))/2, // Ketu for intuition
+        mind: (compatibilityScore(report.expressionNumber, 5) + compatibilityScore(report.personalDay, 5))/2, // Mercury for mind
+        job: (compatibilityScore(report.lifePathNumber, 8) + compatibilityScore(report.personalDay, 8))/2, // Saturn for job/career
+        creativity: (compatibilityScore(report.psychicNumber, 3) + compatibilityScore(report.expressionNumber, 6) + compatibilityScore(report.personalDay, 3))/3, // Jupiter and Venus
     };
     
     // Factor in the universal day vibration
     Object.keys(lifeCategoryScores).forEach(key => {
         const k = key as keyof typeof lifeCategoryScores;
-        lifeCategoryScores[k] = (lifeCategoryScores[k] + compatibilityScore(report.todaysVibration.total, report.psychicNumber)) / 2;
+        lifeCategoryScores[k] = (lifeCategoryScores[k] + compatibilityScore(report.todaysVibration.total, report.personalDay)) / 2;
         lifeCategoryScores[k] = Math.min(100, Math.round(lifeCategoryScores[k]));
     });
 

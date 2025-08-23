@@ -1,3 +1,4 @@
+
 // src/lib/numerology.ts
 
 /**
@@ -8,6 +9,9 @@
 function reduceNumber(num: number): number {
   let currentNum = num;
   while (currentNum > 9) {
+    if (currentNum === 11 || currentNum === 22 || currentNum === 33) {
+      return currentNum;
+    }
     currentNum = String(currentNum)
       .split('')
       .reduce((acc, digit) => acc + parseInt(digit, 10), 0);
@@ -51,7 +55,7 @@ const chaldeanMap: { [key: string]: number } = {
 
 /**
  * Calculates the Expression Number (Name Number / Namank) from a name using Chaldean numerology.
- * @param name The full name string.
+ * @param name The user's first name.
  * @returns The Expression Number.
  */
 export function calculateExpressionNumber(name: string): number {
@@ -72,9 +76,8 @@ export function calculateExpressionNumber(name: string): number {
  */
 export function calculateLifePathNumber(dob: Date | string): number {
   const { day, month, year } = parseDate(dob);
-  const dobString = `${day}${month}${year}`;
-  const sum = dobString.split('').reduce((acc, digit) => acc + parseInt(digit, 10), 0);
-  return reduceNumber(sum);
+  const total = reduceNumber(day) + reduceNumber(month) + reduceNumber(year);
+  return reduceNumber(total);
 }
 
 /**
@@ -83,12 +86,8 @@ export function calculateLifePathNumber(dob: Date | string): number {
  * @returns An object with day, month, year, and total universal vibration numbers.
  */
 export function getTodaysVibration(date: Date): { day: number; month: number; year: number; total: number } {
-  const day = date.getDate();
-  const month = date.getMonth() + 1;
-  const year = date.getFullYear();
-
-  const dateString = `${day}${month}${year}`;
-  const totalVibration = dateString.split('').reduce((acc, digit) => acc + parseInt(digit, 10), 0);
+  const { day, month, year } = parseDate(date);
+  const totalVibration = reduceNumber(day) + reduceNumber(month) + reduceNumber(year);
 
   return {
     day: reduceNumber(day),
