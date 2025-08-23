@@ -198,10 +198,9 @@ export default function UserForm() {
 
   return (
     <div
-      className="flex justify-center items-center min-h-screen bg-cover bg-center p-4"
-      style={{ backgroundImage: "url('/assets/images/image.jpg')" }}
+      className="flex justify-center items-center min-h-screen bg-background p-4"
     >
-      <Card className="w-full max-w-md bg-white bg-opacity-80">
+      <Card className="w-full max-w-md bg-card">
         <CardHeader className="text-center">
             <CardTitle className="text-2xl font-headline">Astronum</CardTitle>
             <CardDescription className="font-body">please provide the correct details for Numerology results</CardDescription>
