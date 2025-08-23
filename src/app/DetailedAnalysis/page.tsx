@@ -3,7 +3,7 @@
 
 import { useMemo, useEffect, useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
-import { calculateExpressionNumber, calculateLifePathNumber } from '@/lib/numerology';
+import { calculateExpressionNumber, calculateLifePathNumber, calculatePsychicNumber } from '@/lib/numerology';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { getUserData, UserProfile } from '@/services/user';
@@ -71,10 +71,11 @@ function DetailedAnalysisContent() {
 
   const analysis = useMemo(() => {
     if (!userData) return null;
-    const { firstName, dateOfBirth } = userData;
+    const { firstName, lastName, dateOfBirth } = userData;
     const lifePathNumber = calculateLifePathNumber(dateOfBirth);
-    const nameNumber = calculateExpressionNumber(firstName);
-    return { lifePathNumber, nameNumber };
+    const expressionNumber = calculateExpressionNumber(`${firstName} ${lastName}`);
+    const psychicNumber = calculatePsychicNumber(dateOfBirth);
+    return { lifePathNumber, expressionNumber, psychicNumber };
   }, [userData]);
 
   const getLifePathMeaning = (number: number) => {
@@ -156,7 +157,7 @@ function DetailedAnalysisContent() {
   }
   
   const lifePathMeaning = getLifePathMeaning(analysis.lifePathNumber);
-  const nameMeaning = getNameNumberMeaning(analysis.nameNumber);
+  const nameMeaning = getNameNumberMeaning(analysis.expressionNumber);
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -188,20 +189,27 @@ function DetailedAnalysisContent() {
           <div className="text-center mb-4">
             <h3 className="text-xl font-bold text-foreground capitalize">{userData.firstName} {userData.lastName}</h3>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-3 gap-3">
             <div className="bg-muted rounded-xl p-3 text-center">
-              <div className="text-xs text-muted-foreground mb-1">Life Path Number</div>
+              <div className="text-xs text-muted-foreground mb-1">Moolank</div>
               <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-2">
-                <span className="text-primary-foreground font-bold text-lg">{analysis.lifePathNumber}</span>
+                <span className="text-primary-foreground font-bold text-lg">{analysis.psychicNumber}</span>
               </div>
-              <div className="text-xs text-foreground font-medium">{lifePathMeaning.title}</div>
+              <div className="text-xs text-foreground font-medium">Birth Number</div>
             </div>
             <div className="bg-muted rounded-xl p-3 text-center">
-              <div className="text-xs text-muted-foreground mb-1">Destiny Number</div>
+              <div className="text-xs text-muted-foreground mb-1">Bhagyank</div>
               <div className="w-12 h-12 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                <span className="text-primary-foreground font-bold text-lg">{analysis.nameNumber}</span>
+                <span className="text-primary-foreground font-bold text-lg">{analysis.lifePathNumber}</span>
               </div>
-              <div className="text-xs text-foreground font-medium">Your Expression</div>
+              <div className="text-xs text-foreground font-medium">Destiny Number</div>
+            </div>
+            <div className="bg-muted rounded-xl p-3 text-center">
+              <div className="text-xs text-muted-foreground mb-1">Namank</div>
+              <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-rose-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                <span className="text-primary-foreground font-bold text-lg">{analysis.expressionNumber}</span>
+              </div>
+              <div className="text-xs text-foreground font-medium">Name Number</div>
             </div>
           </div>
         </div>
@@ -233,7 +241,7 @@ function DetailedAnalysisContent() {
         {/* Auspicious Timings */}
         <AuspiciousTimings
             lifePathNumber={analysis.lifePathNumber}
-            expressionNumber={analysis.nameNumber}
+            expressionNumber={analysis.expressionNumber}
         />
 
         {/* Destiny Number Analysis */}
@@ -247,7 +255,7 @@ function DetailedAnalysisContent() {
           <div className="mb-3">
             <h4 className="text-teal-400 font-medium text-sm mb-2">{nameMeaning.focus}</h4>
             <p className="text-muted-foreground text-sm leading-relaxed mb-3">
-              Your name vibrates with the energy of number {analysis.nameNumber}, which influences how you express yourself and interact with the world.
+              Your name vibrates with the energy of number {analysis.expressionNumber}, which influences how you express yourself and interact with the world.
             </p>
           </div>
           <div>
@@ -459,5 +467,7 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
+
+    
 
     
