@@ -23,7 +23,7 @@ const predictionPrompt = ai.definePrompt({
         luckyColorNames: z.string(),
     }) },
     output: { schema: z.object({
-        favorableActivities: z.string().describe("A detailed paragraph of favorable activities for today, derived by blending the day's vibration with the user's core numbers."),
+        favorableActivities: z.string().describe("A detailed paragraph of favorable activities for today. It should be derived by first identifying the main theme from the day's Universal Number (e.g., 4 for structure) and then blending it with the user's core numbers (Moolank and Namank). For example, for a user with Moolank 3 (creativity) and Namank 6 (relationships) on a 4-day, the advice should focus on applying structure to creative tasks, organizing home life, or planning finances."),
         todaysFocus: z.string().describe("A concise, actionable focus sentence for the day, combining the day's theme with the user's personal numbers and personal day/month/vibrations."),
         predictionText: z.string().describe("A short, engaging summary of the day's prediction, suitable for a notification or quick overview."),
     }) },
@@ -43,7 +43,7 @@ Lucky Elements:
 - Lucky Colors: {{{luckyColorNames}}}
 
 Instructions:
-1.  **Favorable Activities**: Blend the theme of "Today's Vibration" (e.g., '4' implies structure, discipline) with the user's core numbers (Moolank {{{report.psychicNumber}}} for creativity, Namank {{{report.expressionNumber}}} for harmony/relationships). The result should be practical advice like 'apply structure to creative tasks' or 'build stable relationships'.
+1.  **Favorable Activities**: First, identify the theme of "Today's Vibration" (e.g., '4' for structure, '5' for change). Then, blend this theme with the user's core numbers (Moolank {{{report.psychicNumber}}} and Namank {{{report.expressionNumber}}}). The result must be practical, personalized advice. For example, if the user is a Moolank 3 (creativity) and Namank 6 (relationships) and it's a 4-day (structure), suggest activities like 'structure your creative projects,' 'bring order to your family life,' or 'create a financial plan.'
 2.  **Today's Focus**: Create a short, actionable sentence. Start with the primary theme from "Today's Vibration" (e.g., 'Structure'), temper it with the user's core numbers (e.g., 'your creativity'), and refine with the Personal Day/Month numbers (e.g., '{{{report.personalDay}}}' for initiation, '{{{report.personalMonth}}}' for communication). Example: "Structure + initiate + communicate — focus on long-term practical planning."
 3.  **Prediction Text**: Write a brief, engaging summary (2-3 sentences) of the day's outlook. This should be suitable for a push notification and entice the user to view the full details.
 `,
@@ -85,8 +85,10 @@ export const getDailyPredictionFlow = ai.defineFlow(
     };
 
     const luckyNumberSet = new Set<number>();
-    luckyNumberSet.add(report.todaysVibration.total);
-    (friendlyMap[report.todaysVibration.total] || []).forEach(n => luckyNumberSet.add(n));
+    luckyNumberSet.add(report.todaysVibration.total); // Add today's vibration
+    (friendlyMap[report.todaysVibration.total] || []).forEach(n => luckyNumberSet.add(n)); // Add its friends
+    
+    // Add friends of core numbers
     [report.psychicNumber, report.lifePathNumber, report.expressionNumber].forEach(coreNum => {
         (friendlyMap[coreNum] || []).forEach(n => luckyNumberSet.add(n));
     });
@@ -151,3 +153,5 @@ export const getDailyPredictionFlow = ai.defineFlow(
     };
   }
 );
+
+    
