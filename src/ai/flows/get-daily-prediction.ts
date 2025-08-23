@@ -102,9 +102,9 @@ export const getDailyPredictionFlow = ai.defineFlow(
         1: [2, 3, 9],
         2: [1, 5],
         3: [1, 2, 9],
-        4: [5, 6, 7, 8],
+        4: [1, 5, 7],
         5: [1, 6],
-        6: [5, 7, 8],
+        6: [3, 9],
         7: [4, 6, 8],
         8: [4, 5, 6],
         9: [1, 2, 3],
@@ -155,3 +155,5 @@ export const getDailyPredictionFlow = ai.defineFlow(
     };
   }
 );
+
+    
