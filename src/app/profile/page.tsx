@@ -405,13 +405,13 @@ export default function ProfilePage() {
                 <span>Privacy Policy</span>
                 <i className="ri-arrow-right-s-line"></i>
               </Link>
-              <button 
-                type="button"
+              <Link
+                href="/terms-of-service"
                 className="w-full flex items-center justify-between p-3 bg-gray-700/50 hover:bg-gray-700 rounded-lg text-sm text-white transition-colors"
               >
                 <span>Terms of Service</span>
                 <i className="ri-arrow-right-s-line"></i>
-              </button>
+              </Link>
             </div>
           </div>
 
@@ -469,4 +469,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-
