@@ -431,7 +431,7 @@ export default function ReadingHistoryPage() {
                     <div className="text-right">
                         <div className="text-muted-foreground capitalize">Top: {topCategory.category}</div>
                         <div className="flex items-center">
-                            <div className="w-24 bg-muted/40 rounded-full h-1 mr-2">
+                            <div className="w-32 bg-muted/40 rounded-full h-1 mr-2">
                                 <div
                                 className="h-1 rounded-full bg-green-500"
                                 style={{ width: `${topCategory.score}%` }}
