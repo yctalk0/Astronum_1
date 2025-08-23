@@ -64,6 +64,8 @@ export default function UserForm() {
   }, [router]);
 
   useEffect(() => {
+    if (authLoading) return; // Wait until auth state is resolved and UI is rendered
+
     // Setup reCAPTCHA verifier once the component mounts
     window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
       size: 'invisible',
@@ -83,7 +85,7 @@ export default function UserForm() {
         window.recaptchaVerifier.clear();
       }
     };
-  }, [auth]);
+  }, [auth, authLoading]);
 
   const handleNextStep = () => {
     if (step === 1 && isStep1Valid) {
@@ -361,3 +363,5 @@ export default function UserForm() {
     </div>
   );
 }
+
+    
