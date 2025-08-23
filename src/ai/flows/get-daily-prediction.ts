@@ -111,15 +111,16 @@ export const getDailyPredictionFlow = ai.defineFlow(
     };
     
     // Generate Lucky Numbers and Colors based on numerology
-    const baseFriendlyNumbers = [
-        ...friendlyNumbersMap[report.psychicNumber] || [],
-        ...friendlyNumbersMap[report.lifePathNumber] || []
-    ];
     const universalDay = report.todaysVibration.total;
-    let luckyNumbers = [report.psychicNumber, report.lifePathNumber, ...baseFriendlyNumbers, universalDay];
-    
-    // Ensure numbers are unique
-    let uniqueLuckyNumbers = [...new Set(luckyNumbers)];
+    const luckyNumberSet = new Set<number>([
+        report.psychicNumber,
+        report.lifePathNumber,
+        universalDay,
+        ...(friendlyNumbersMap[report.psychicNumber] || []),
+        ...(friendlyNumbersMap[report.lifePathNumber] || [])
+    ]);
+
+    let uniqueLuckyNumbers = Array.from(luckyNumberSet);
 
     // Prioritize universal day number if it's in the list
     if (uniqueLuckyNumbers.includes(universalDay)) {
