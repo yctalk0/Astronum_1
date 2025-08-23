@@ -34,7 +34,7 @@ export default function PredictionChart({ predictions = {} }: PredictionChartPro
     <div className="space-y-4">
       {categories.map((category) => {
         const originalPercentage = predictions[category.key] || 0;
-        const displayPercentage = Math.max(3, originalPercentage);
+        const displayPercentage = Math.max(5, originalPercentage);
         const isCreativity = category.key === 'creativity';
         const barColor = isCreativity ? category.color : category.color;
 
