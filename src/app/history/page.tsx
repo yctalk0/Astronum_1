@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useTheme } from 'next-themes';
 
 export default function ReadingHistoryPage() {
   const [readingHistory] = useState([
@@ -131,6 +132,7 @@ export default function ReadingHistoryPage() {
 
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [selectedReading, setSelectedReading] = useState<Reading | null>(null);
+  const { theme } = useTheme();
 
   const filteredHistory = readingHistory.filter(reading => {
     if (selectedFilter === 'favorites') return reading.favorite;
@@ -167,6 +169,35 @@ export default function ReadingHistoryPage() {
     );
     return { category: highest[0], score: highest[1] };
   };
+
+  const categoryColors: { [key: string]: {light: string, dark: string | {background: string, shadow: string}} } = {
+    health: { light: '#10B981', dark: '#10B981' }, // Green
+    energy: { light: '#EF4444', dark: '#EF4444' }, // Red
+    money: { light: '#F59E0B', dark: '#F59E0B' }, // Amber
+    love: { light: '#EC4899', dark: '#EC4899' }, // Pink
+    emotions: { light: '#3B82F6', dark: '#3B82F6' }, // Blue
+    intuition: { light: '#8B5CF6', dark: '#8B5CF6' }, // Purple
+    mind: { light: '#4F46E5', dark: '#FFFFFF' }, // Indigo in light, White in dark
+    job: { light: '#808080', dark: '#808080' }, // Grey
+    creativity: { light: 'linear-gradient(to right, #8B5CF6, #EC4899, #F59E0B)', dark: {background: 'linear-gradient(to right, #8B5CF6, #EC4899, #F59E0B)', shadow: '0 0 8px #EC489980'} } // Multicolor
+  };
+
+  const getCategoryStyle = (category: string) => {
+    const colorInfo = categoryColors[category];
+    const currentTheme = theme || 'dark';
+
+    if (category === 'creativity') {
+        const creativeColor = currentTheme === 'dark' ? colorInfo.dark : colorInfo.light;
+        if (typeof creativeColor === 'object') {
+            return { background: creativeColor.background, boxShadow: creativeColor.shadow };
+        }
+        return { background: creativeColor };
+    }
+    
+    const color = currentTheme === 'dark' ? colorInfo.dark : colorInfo.light;
+    return { backgroundColor: color as string, boxShadow: `0 0 8px ${color}80` };
+};
+
 
   if (selectedReading) {
     const topCategory = getTopCategory(selectedReading.predictions);
@@ -229,14 +260,14 @@ export default function ReadingHistoryPage() {
             <div className="space-y-3">
               {Object.entries(selectedReading.predictions).map(([category, score]) => (
                 <div key={category} className="flex items-center">
-                  <div className="w-20 text-sm text-foreground capitalize font-medium text-left">{category}:</div>
+                  <div className="w-20 text-sm text-foreground capitalize font-medium text-left">{category}</div>
                   <div className="flex-1 mx-4">
                     <div className="w-full bg-muted/40 rounded-full h-2">
                       <div
                         className="h-2 rounded-full transition-all"
                         style={{ 
                           width: `${score}%`,
-                          backgroundColor: score >= 80 ? '#10B981' : score >= 60 ? '#F59E0B' : '#EF4444'
+                          ...getCategoryStyle(category)
                         }}
                       ></div>
                     </div>
@@ -280,7 +311,7 @@ export default function ReadingHistoryPage() {
 
           <button 
             onClick={() => setSelectedReading(null)}
-            className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-3 px-6 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg"
+            className="w-full bg-primary text-primary-foreground py-3 px-6 rounded-xl font-bold text-base hover:bg-primary/90 transition-all shadow-lg"
           >
             Back to History
           </button>
