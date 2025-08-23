@@ -10,7 +10,6 @@ export default function ProfilePage() {
   const [phone, setPhone] = useState('+1 (555) 123-4567');
   const [dateOfBirth, setDateOfBirth] = useState('1990-05-15');
   const [notifications, setNotifications] = useState(true);
-  const [emailUpdates, setEmailUpdates] = useState(false);
   const [theme, setTheme] = useState('dark');
   const [showSaveMessage, setShowSaveMessage] = useState(false);
 
@@ -148,34 +147,6 @@ export default function ProfilePage() {
                   </label>
                 </div>
               </div>
-
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-white text-sm font-medium">Email Updates</div>
-                  <div className="text-gray-400 text-xs">Weekly insights and tips</div>
-                </div>
-                <div className="relative">
-                  <input
-                    type="checkbox"
-                    id="emailUpdates"
-                    checked={emailUpdates}
-                    onChange={(e) => setEmailUpdates(e.target.checked)}
-                    className="sr-only"
-                  />
-                  <label
-                    htmlFor="emailUpdates"
-                    className={`block w-12 h-6 rounded-full cursor-pointer transition-colors ${
-                      emailUpdates ? 'bg-blue-500' : 'bg-gray-600'
-                    }`}
-                  >
-                    <div
-                      className={`w-5 h-5 bg-white rounded-full shadow-lg transform transition-transform ${
-                        emailUpdates ? 'translate-x-6' : 'translate-x-0.5'
-                      } mt-0.5`}
-                    ></div>
-                  </label>
-                </div>
-              </div>
             </div>
           </div>
 
@@ -298,4 +269,3 @@ export default function ProfilePage() {
     </div>
   );
 }
-    
