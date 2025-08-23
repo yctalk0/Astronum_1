@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>reCAPTCHA v3 Test</title>
+  <script src="https://www.google.com/recaptcha/api.js?render=6LdB9a8rAAAAANq4r_CYOvtY0WblHd-Ew6Pd02lB"></script>
+  <script>
+    function onClick() {
+      grecaptcha.ready(function() {
+        console.log('grecaptcha is ready.');
+        grecaptcha.execute('6LdB9a8rAAAAANq4r_CYOvtY0WblHd-Ew6Pd02lB', {action: 'homepage'}).then(function(token) {
+          console.log('Successfully received reCAPTCHA token:', token);
+          document.getElementById('token-display').innerText = 'Token received! Check the console.';
+        }).catch(function(error) {
+          console.error('Error executing grecaptcha:', error);
+          document.getElementById('token-display').innerText = 'Error! Check the console.';
+        });
+      });
+    }
+  </script>
+</head>
+<body>
+  <h1>reCAPTCHA v3 Test Page</h1>
+  <p>Click the button below to request a reCAPTCHA token. Check the developer console for the result.</p>
+  <button onclick="onClick()">Get Token</button>
+  <p id="token-display"></p>
+</body>
+</html>

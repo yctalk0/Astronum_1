@@ -1,13 +1,10 @@
-// Import the functions you need from the SDKs you need
-import { initializeApp, getApps, FirebaseApp } from "firebase/app";
+import { initializeApp, getApps, getApp, FirebaseApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 import { getAnalytics } from "firebase/analytics";
 import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
   authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
@@ -18,31 +15,35 @@ const firebaseConfig = {
   measurementId: process.env.NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID
 };
 
-console.log("Firebase config:", firebaseConfig);
-
-// Initialize Firebase
-let app: FirebaseApp;
-if (!getApps().length) {
-  app = initializeApp(firebaseConfig);
-  // Initialize Analytics and App Check only on the client side
-  if (typeof window !== 'undefined') {
-    getAnalytics(app);
-    // Initialize App Check
-    initializeAppCheck(app, {
-      provider: new ReCaptchaV3Provider(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!),
-      isTokenAutoRefreshEnabled: true
-    });
+function initializeFirebaseApp(): FirebaseApp {
+  if (getApps().length > 0) {
+    return getApp();
   }
-} else {
-  console.log("Using existing Firebase app instance.");
-  app = getApps()[0];
+
+  const app = initializeApp(firebaseConfig);
+
+  if (typeof window !== 'undefined') {
+    // Enable debug token for development
+    (self as any).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+    
+    getAnalytics(app);
+    
+    try {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!),
+        isTokenAutoRefreshEnabled: true
+      });
+    } catch (error) {
+      console.error("Error during App Check setup:", error);
+    }
+  }
+  
+  return app;
 }
-console.log("Firebase app initialized.");
 
-
+const app = initializeFirebaseApp();
 const auth = getAuth(app);
 const db = getFirestore(app);
 const storage = getStorage(app);
-console.log("Firebase Auth, Firestore and Storage initialized.");
 
 export { app, auth, db, storage };
