@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTheme } from 'next-themes';
 
 interface PredictionChartProps {
   predictions: {
@@ -11,6 +12,7 @@ interface PredictionChartProps {
 
 export default function PredictionChart({ predictions = {} }: PredictionChartProps) {
   const [rendered, setRendered] = useState(false);
+  const { theme } = useTheme();
 
   useEffect(() => {
     // Ensure the animation runs on the client after the initial render
@@ -25,7 +27,7 @@ export default function PredictionChart({ predictions = {} }: PredictionChartPro
     { key: 'love', label: 'Love', color: '#EC4899' }, // Pink
     { key: 'emotions', label: 'Emotions', color: '#3B82F6' }, // Blue
     { key: 'intuition', label: 'Intuition', color: '#8B5CF6' }, // Purple
-    { key: 'mind', label: 'Mind', color: '#FFFFFF' }, // White
+    { key: 'mind', label: 'Mind', color: theme === 'dark' ? '#FFFFFF' : '#4F46E5' }, // White in dark, Indigo in light
     { key: 'job', label: 'Job', color: '#808080' }, // Grey
     { key: 'creativity', label: 'Creativity', color: 'linear-gradient(to right, #8B5CF6, #EC4899, #F59E0B)' } // Multicolor
   ];
