@@ -144,19 +144,19 @@ function DetailedAnalysisContent() {
     return meanings[number] || meanings[1];
   };
   
-    const getNumberFeature = (number: number) => {
+  const getNumberFeature = (number: number) => {
     const features: { [key: number]: string } = {
-      1: "Leader",
-      2: "Peacemaker",
-      3: "Creator",
-      4: "Builder",
-      5: "Adventurer",
-      6: "Nurturer",
-      7: "Seeker",
-      8: "Achiever",
-      9: "Humanitarian"
+      1: "The Leader",
+      2: "The Peacemaker",
+      3: "The Creative",
+      4: "The Builder",
+      5: "The Adventurer",
+      6: "The Nurturer",
+      7: "The Seeker",
+      8: "The Achiever",
+      9: "The Humanitarian"
     };
-    return features[number] || "Leader";
+    return features[number] || "The Leader";
   };
 
 
@@ -483,3 +483,5 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
+
+    
