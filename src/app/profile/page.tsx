@@ -1,31 +1,87 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Switch } from '@/components/ui/switch';
+import { useAuth } from '@/components/auth-provider';
+import { getUserData, updateUserProfile, UserProfile } from '@/services/user';
+import { Loader2 } from 'lucide-react';
 
 export default function ProfilePage() {
-  const [firstName, setFirstName] = useState('John');
-  const [lastName, setLastName] = useState('Doe');
-  const [email, setEmail] = useState('john.doe@example.com');
-  const [phone, setPhone] = useState('+1 (555) 123-4567');
-  const [dateOfBirth, setDateOfBirth] = useState('1990-05-15');
+  const { user } = useAuth();
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
+  const [countryCode, setCountryCode] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [dateOfBirth, setDateOfBirth] = useState('');
   const [notifications, setNotifications] = useState(true);
   const [theme, setTheme] = useState('dark');
   const [showSaveMessage, setShowSaveMessage] = useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const handleSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (user) {
+      const fetchUserData = async () => {
+        setLoading(true);
+        const userData = await getUserData(user.uid);
+        if (userData) {
+          setProfile(userData);
+          setFirstName(userData.firstName);
+          setLastName(userData.lastName);
+          setEmail(userData.email);
+          setCountryCode(userData.countryCode);
+          setPhoneNumber(userData.phoneNumber);
+          setDateOfBirth(userData.dateOfBirth);
+        }
+        setLoading(false);
+      };
+      fetchUserData();
+    } else {
+      setLoading(false);
+    }
+  }, [user]);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    setShowSaveMessage(true);
-    setTimeout(() => setShowSaveMessage(false), 3000);
+    if (!user) return;
+    
+    setSaving(true);
+    try {
+      await updateUserProfile(user.uid, {
+        firstName,
+        lastName,
+        email,
+        countryCode,
+        phoneNumber,
+        dateOfBirth,
+      });
+      setShowSaveMessage(true);
+      setTimeout(() => setShowSaveMessage(false), 3000);
+    } catch (error) {
+      console.error("Failed to save profile:", error);
+    } finally {
+        setSaving(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-white" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-900">
       {/* Header */}
       <div className="sticky top-0 z-50 bg-gray-900/95 backdrop-blur-sm border-b border-gray-700/50">
         <div className="flex items-center justify-between px-4 py-4">
-          <Link href="/" className="w-10 h-10 flex items-center justify-center bg-gray-800 rounded-full">
+          <Link href="/PredictionResult" className="w-10 h-10 flex items-center justify-center bg-gray-800 rounded-full">
             <i className="ri-arrow-left-line text-white text-lg"></i>
           </Link>
           <h1 className="text-lg font-bold text-white">Profile Settings</h1>
@@ -91,12 +147,21 @@ export default function ProfilePage() {
 
               <div>
                 <label className="block text-sm font-medium text-gray-300 mb-2">Phone Number</label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-                />
+                <div className="flex gap-2">
+                    <input
+                        type="text"
+                        value={countryCode}
+                        onChange={(e) => setCountryCode(e.target.value)}
+                        className="w-1/4 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                        placeholder="+91"
+                    />
+                    <input
+                        type="tel"
+                        value={phoneNumber}
+                        onChange={(e) => setPhoneNumber(e.target.value)}
+                        className="w-3/4 px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
+                    />
+                </div>
               </div>
 
               <div>
@@ -213,10 +278,11 @@ export default function ProfilePage() {
           <div className="pt-2">
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 px-6 rounded-xl font-bold text-base hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg"
+              disabled={saving}
+              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 px-6 rounded-xl font-bold text-base hover:from-purple-700 hover:to-blue-700 transition-all shadow-lg disabled:opacity-50"
             >
-              <i className="ri-save-line mr-2"></i>
-              Save Changes
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <i className="ri-save-line mr-2"></i>}
+              {saving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
 
