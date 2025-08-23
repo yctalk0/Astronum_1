@@ -267,6 +267,13 @@ function DetailedAnalysisContent() {
             expressionNumber={analysis.expressionNumber}
         />
 
+        {/* Ad Banner Placeholder */}
+        <div className="my-4">
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
+        </div>
+
         {/* Destiny Number Analysis */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
@@ -364,6 +371,13 @@ function DetailedAnalysisContent() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Ad Banner Placeholder */}
+        <div className="my-4">
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
         </div>
 
         {/* Career Guidance */}
@@ -490,5 +504,3 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
-
-    
