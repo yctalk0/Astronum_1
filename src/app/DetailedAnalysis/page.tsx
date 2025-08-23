@@ -231,7 +231,7 @@ function DetailedAnalysisContent() {
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-muted rounded-xl p-3 text-center">
               <div className="text-xs text-muted-foreground mb-1">Birth Number</div>
-              <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-2">
+              <div className="w-12 h-12 bg-primary rounded-full flex items-center justify-center mx-auto mb-2">
                 <span className="text-primary-foreground font-bold text-lg">{analysis.psychicNumber}</span>
               </div>
               <div className="text-xs text-foreground font-medium">{getNumberFeature(analysis.psychicNumber)}</div>
@@ -500,7 +500,7 @@ function DetailedAnalysisContent() {
 
         <button 
           onClick={onBack}
-          className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg mb-4"
+          className="w-full bg-primary text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:bg-primary/90 transition-all shadow-lg mb-4"
         >
           Back to Daily Prediction
         </button>
@@ -525,4 +525,5 @@ export default function DetailedAnalysis() {
     )
 }
 
+    
     
