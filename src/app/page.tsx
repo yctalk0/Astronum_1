@@ -63,13 +63,9 @@ export default function UserForm() {
     return () => unsubscribe();
   }, [router]);
 
-  const setupRecaptcha = () => {
-    if (window.recaptchaVerifier) {
-      window.recaptchaVerifier.clear();
-      window.recaptchaVerifier = undefined;
-    }
-
-    const recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+  useEffect(() => {
+    // Setup reCAPTCHA verifier once the component mounts
+    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
       size: 'invisible',
       callback: (response: any) => {
         console.log('reCAPTCHA solved, indicating user is legitimate.');
@@ -77,13 +73,17 @@ export default function UserForm() {
       'expired-callback': () => {
         setError('reCAPTCHA expired. Please try sending the OTP again.');
         if (window.recaptchaVerifier) {
-            window.recaptchaVerifier.clear();
-            window.recaptchaVerifier = undefined;
+          window.recaptchaVerifier.clear();
         }
       },
     });
-    return recaptchaVerifier;
-  };
+
+    return () => {
+      if (window.recaptchaVerifier) {
+        window.recaptchaVerifier.clear();
+      }
+    };
+  }, [auth]);
 
   const handleNextStep = () => {
     if (step === 1 && isStep1Valid) {
@@ -98,7 +98,10 @@ export default function UserForm() {
     setError(null);
     setLoading(true);
     try {
-      const appVerifier = setupRecaptcha();
+      const appVerifier = window.recaptchaVerifier;
+      if (!appVerifier) {
+          throw new Error("reCAPTCHA verifier not initialized.");
+      }
       
       const phoneNumberWithCode = `${countryCode}${phoneNumber}`;
       console.log("Sending OTP to:", phoneNumberWithCode);
@@ -126,7 +129,10 @@ export default function UserForm() {
       const phoneNumberWithCode = `${countryCode}${phoneNumber}`;
       console.log("Resending OTP to:", phoneNumberWithCode);
 
-      const appVerifier = setupRecaptcha();
+      const appVerifier = window.recaptchaVerifier;
+       if (!appVerifier) {
+          throw new Error("reCAPTCHA verifier not initialized.");
+      }
       
       window.confirmationResult = await signInWithPhoneNumber(auth, phoneNumberWithCode, appVerifier);
       console.log("New OTP sent successfully.");
@@ -166,6 +172,8 @@ export default function UserForm() {
         console.error("OTP verification error:", error);
         if (error.code === 'auth/code-expired') {
           setError('The verification code has expired. Please request a new one.');
+        } else if (error.code === 'auth/invalid-verification-code') {
+          setError('The verification code is invalid. Please try again.');
         } else {
           setError(error.message);
         }
