@@ -110,15 +110,20 @@ export const getDailyPredictionFlow = ai.defineFlow(
         9: [1, 2, 3],
     };
     
-    // Generate Lucky Numbers and Colors based on numerology
+    // Generate Lucky Numbers based on Chaldean numerology
     const universalDay = report.todaysVibration.total;
-    const luckyNumberSet = new Set<number>([
-        report.psychicNumber,
-        report.lifePathNumber,
-        universalDay,
-        ...(friendlyNumbersMap[report.psychicNumber] || []),
-        ...(friendlyNumbersMap[report.lifePathNumber] || [])
-    ]);
+    const luckyNumberSet = new Set<number>();
+
+    // Add universal day number
+    luckyNumberSet.add(universalDay);
+
+    // Add friendly numbers of universal day number
+    (friendlyNumbersMap[universalDay] || []).forEach(n => luckyNumberSet.add(n));
+
+    // Add friendly numbers of user's core numbers
+    (friendlyNumbersMap[report.psychicNumber] || []).forEach(n => luckyNumberSet.add(n));
+    (friendlyNumbersMap[report.lifePathNumber] || []).forEach(n => luckyNumberSet.add(n));
+    (friendlyNumbersMap[report.expressionNumber] || []).forEach(n => luckyNumberSet.add(n));
 
     let uniqueLuckyNumbers = Array.from(luckyNumberSet);
 
@@ -127,8 +132,8 @@ export const getDailyPredictionFlow = ai.defineFlow(
        uniqueLuckyNumbers = [universalDay, ...uniqueLuckyNumbers.filter(n => n !== universalDay)];
     }
     
-    // Limit to 3
-    uniqueLuckyNumbers = uniqueLuckyNumbers.slice(0, 3);
+    // Limit to 3-5 numbers
+    uniqueLuckyNumbers = uniqueLuckyNumbers.slice(0, 5);
 
     const luckyColors = [...new Set([
         ...(colorMap[report.psychicNumber] || []),
