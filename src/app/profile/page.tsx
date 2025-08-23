@@ -1,15 +1,16 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/components/auth-provider';
-import { getUserData, updateUserProfile, UserProfile } from '@/services/user';
+import { getUserData, updateUserProfile, UserProfile, uploadProfilePicture } from '@/services/user';
 import { Loader2 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 
 export default function ProfilePage() {
@@ -25,9 +26,11 @@ export default function ProfilePage() {
   const [countryCode, setCountryCode] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
+  const [profilePictureUrl, setProfilePictureUrl] = useState<string | undefined>(undefined);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [showSaveMessage, setShowSaveMessage] = useState(false);
   const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (user) {
@@ -42,6 +45,7 @@ export default function ProfilePage() {
           setCountryCode(userData.countryCode);
           setPhoneNumber(userData.phoneNumber);
           setDateOfBirth(userData.dateOfBirth);
+          setProfilePictureUrl(userData.profilePictureUrl);
           setNotificationsEnabled(userData.notificationsEnabled ?? true);
         }
         setLoading(false);
@@ -86,6 +90,27 @@ export default function ProfilePage() {
     }
   };
 
+  const handleChangePictureClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file && user) {
+      setSaving(true);
+      try {
+        const url = await uploadProfilePicture(user.uid, file);
+        setProfilePictureUrl(url);
+        setShowSaveMessage(true);
+        setTimeout(() => setShowSaveMessage(false), 3000);
+      } catch (error) {
+        console.error("Failed to upload profile picture:", error);
+      } finally {
+        setSaving(false);
+      }
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-900 flex items-center justify-center">
@@ -111,12 +136,27 @@ export default function ProfilePage() {
         {/* Profile Image Section */}
         <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 mb-4 border border-gray-700/50">
           <div className="text-center">
-            <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
-              <i className="ri-user-line text-white text-2xl"></i>
+            <div className="w-20 h-20 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-3 relative overflow-hidden">
+              {profilePictureUrl ? (
+                  <Image src={profilePictureUrl} alt="Profile" layout="fill" objectFit="cover" />
+              ) : (
+                <i className="ri-user-line text-white text-2xl"></i>
+              )}
             </div>
-            <button className="bg-gray-700 hover:bg-gray-600 text-white py-2 px-4 rounded-xl text-sm font-medium transition-all">
-              <i className="ri-camera-line mr-2"></i>
-              Change Photo
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={handleFileChange}
+              className="hidden"
+              accept="image/*"
+            />
+            <button 
+              onClick={handleChangePictureClick}
+              disabled={saving}
+              className="bg-gray-700 hover:bg-gray-600 text-white py-2 px-4 rounded-xl text-sm font-medium transition-all disabled:opacity-50"
+            >
+              {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin inline-block" /> : <i className="ri-camera-line mr-2"></i>}
+              {saving ? 'Uploading...' : 'Change Photo'}
             </button>
           </div>
         </div>

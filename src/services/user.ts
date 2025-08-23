@@ -1,6 +1,7 @@
 
 import { doc, setDoc, getDoc, serverTimestamp, updateDoc } from "firebase/firestore"; 
-import { db } from "@/lib/firebase";
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
+import { db, storage } from "@/lib/firebase";
 
 export interface UserProfile {
     uid: string;
@@ -43,4 +44,12 @@ export async function getUserData(uid: string): Promise<UserProfile | null> {
 export async function updateUserProfile(uid: string, data: Partial<UserProfile>): Promise<void> {
     const userRef = doc(db, "NumerologyUsers", uid);
     await updateDoc(userRef, data);
+}
+
+export async function uploadProfilePicture(uid: string, file: File): Promise<string> {
+    const storageRef = ref(storage, `profilePictures/${uid}/${file.name}`);
+    await uploadBytes(storageRef, file);
+    const downloadURL = await getDownloadURL(storageRef);
+    await updateUserProfile(uid, { profilePictureUrl: downloadURL });
+    return downloadURL;
 }
