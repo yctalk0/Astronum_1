@@ -392,9 +392,9 @@ export default function ReadingHistoryPage() {
               <div 
                 key={reading.id}
                 onClick={() => setSelectedReading(reading)}
-                className="bg-card backdrop-blur-sm rounded-2xl p-4 border border-border transition-all hover:bg-muted/50 cursor-pointer"
+                className="bg-card backdrop-blur-sm rounded-2xl p-3 border border-border transition-all hover:bg-muted/50 cursor-pointer"
               >
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center justify-between mb-2">
                   <div>
                     <div className="text-foreground font-semibold">{formatDate(reading.date)}</div>
                     <div className="text-muted-foreground text-xs">{reading.time}</div>
@@ -410,20 +410,20 @@ export default function ReadingHistoryPage() {
                   </div>
                 </div>
 
-                <div className="bg-muted/30 rounded-lg p-3 mb-3">
-                  <p className="text-muted-foreground text-sm line-clamp-2">{reading.summary}</p>
+                <div className="bg-muted/30 rounded-lg p-2 mb-2">
+                  <p className="text-muted-foreground text-xs line-clamp-2">{reading.summary}</p>
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-4">
+                  <div className="flex items-center space-x-3">
                     <div className="text-center">
-                      <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center">
+                      <div className="w-7 h-7 bg-primary/20 rounded-full flex items-center justify-center">
                         <span className="text-primary font-bold text-xs">{reading.lifePathNumber}</span>
                       </div>
                       <div className="text-xs text-muted-foreground mt-1">Life</div>
                     </div>
                     <div className="text-center">
-                      <div className="w-8 h-8 bg-accent/20 rounded-full flex items-center justify-center">
+                      <div className="w-7 h-7 bg-accent/20 rounded-full flex items-center justify-center">
                         <span className="text-accent font-bold text-xs">{reading.nameNumber}</span>
                       </div>
                       <div className="text-xs text-muted-foreground mt-1">Destiny</div>
