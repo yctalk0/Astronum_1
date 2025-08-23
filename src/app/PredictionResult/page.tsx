@@ -9,7 +9,7 @@ import { DailyPredictionOutput } from '@/ai/flows/schemas';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { auth, app } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { getUserData, UserProfile, updateUserProfile } from '@/services/user';
+import { getUserData, UserProfile, updateUserProfile, saveReadingToHistory } from '@/services/user';
 import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -88,29 +88,61 @@ function PredictionResultContent() {
 
   useEffect(() => {
     const fetchPrediction = async () => {
-      if (!userData) return;
+        if (!userData) return;
+  
+        const today = new Date().toDateString();
+        const storageKey = `dailyPrediction_${user?.uid || 'guest'}`;
+        const lastDateKey = `lastPredictionDate_${user?.uid || 'guest'}`;
+  
+        const lastPredictionDate = localStorage.getItem(lastDateKey);
+        const storedPrediction = localStorage.getItem(storageKey);
+  
+        if (lastPredictionDate === today && storedPrediction) {
+          setPrediction(JSON.parse(storedPrediction));
+          setLoading(false);
+        } else {
+          try {
+            setLoading(true);
+            const report = generateFullNumerologyReport(userData.dateOfBirth, userData.firstName, new Date());
+            setNumerologyReport(report);
+    
+            const result = await getDailyPredictionFlow({
+              dateOfBirth: userData.dateOfBirth,
+              firstName: userData.firstName,
+            });
+            setPrediction(result);
+            
+            localStorage.setItem(storageKey, JSON.stringify(result));
+            localStorage.setItem(lastDateKey, today);
 
-      try {
-        setLoading(true);
-        const report = generateFullNumerologyReport(userData.dateOfBirth, userData.firstName, new Date());
-        setNumerologyReport(report);
+            // Save to history
+            if (user) { // Logged-in user
+                await saveReadingToHistory(user.uid, result);
+            } else { // Guest user
+                const guestHistoryKey = 'guestReadingHistory';
+                const history = JSON.parse(localStorage.getItem(guestHistoryKey) || '[]');
+                const todayStr = new Date().toISOString().split('T')[0];
+                if (!history.some((item: any) => item.date === todayStr)) {
+                    const newEntry = { ...result, id: new Date().getTime().toString(), date: todayStr };
+                    history.unshift(newEntry);
+                    localStorage.setItem(guestHistoryKey, JSON.stringify(history.slice(0, 30)));
+                }
+            }
 
-        const result = await getDailyPredictionFlow({
-          dateOfBirth: userData.dateOfBirth,
-          firstName: userData.firstName,
-        });
-        setPrediction(result);
-      } catch (error) {
-        console.error("Failed to fetch daily prediction:", error);
-      } finally {
-        setLoading(false);
+          } catch (error) {
+            console.error("Failed to fetch daily prediction:", error);
+          } finally {
+            setLoading(false);
+          }
+        }
+      };
+  
+      if (userData) {
+          const report = generateFullNumerologyReport(userData.dateOfBirth, userData.firstName, new Date());
+          setNumerologyReport(report);
+          fetchPrediction();
       }
-    };
-
-    if (userData) {
-      fetchPrediction();
-    }
-  }, [userData]);
+  }, [userData, user]);
 
   const formatDate = (dateString?: string | Date) => {
     if (!dateString) return '';

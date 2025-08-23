@@ -1,7 +1,8 @@
 
-import { doc, setDoc, getDoc, serverTimestamp, updateDoc } from "firebase/firestore"; 
+import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, query, where, getDocs, orderBy, limit } from "firebase/firestore"; 
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, storage } from "@/lib/firebase";
+import { DailyPredictionOutput } from "@/ai/flows/schemas";
 
 export interface UserProfile {
     uid: string;
@@ -16,6 +17,14 @@ export interface UserProfile {
     notificationsEnabled?: boolean;
     createdAt: any;
 }
+
+export interface ReadingHistoryItem extends DailyPredictionOutput {
+    id: string;
+    date: string; // YYYY-MM-DD
+    userId: string;
+    createdAt: any;
+}
+
 
 export async function saveUserData(userData: Omit<UserProfile, 'createdAt' | 'profilePictureUrl' | 'fcmToken' | 'notificationsEnabled'>): Promise<void> {
     const userRef = doc(db, "NumerologyUsers", userData.uid);
@@ -52,4 +61,37 @@ export async function uploadProfilePicture(uid: string, file: File): Promise<str
     const downloadURL = await getDownloadURL(storageRef);
     await updateUserProfile(uid, { profilePictureUrl: downloadURL });
     return downloadURL;
+}
+
+export async function saveReadingToHistory(userId: string, prediction: DailyPredictionOutput): Promise<void> {
+    const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+    const historyRef = collection(db, "ReadingHistory");
+
+    // Check if a reading for today already exists for this user
+    const q = query(historyRef, where("userId", "==", userId), where("date", "==", today));
+    const querySnapshot = await getDocs(q);
+
+    if (querySnapshot.empty) {
+        const newReadingRef = doc(historyRef);
+        await setDoc(newReadingRef, {
+            id: newReadingRef.id,
+            userId: userId,
+            date: today,
+            ...prediction,
+            createdAt: serverTimestamp()
+        });
+    }
+}
+
+export async function getReadingHistory(userId: string): Promise<ReadingHistoryItem[]> {
+    const historyRef = collection(db, "ReadingHistory");
+    const q = query(historyRef, where("userId", "==", userId), orderBy("createdAt", "desc"), limit(30));
+    const querySnapshot = await getDocs(q);
+    
+    const history: ReadingHistoryItem[] = [];
+    querySnapshot.forEach((doc) => {
+        history.push(doc.data() as ReadingHistoryItem);
+    });
+    
+    return history;
 }

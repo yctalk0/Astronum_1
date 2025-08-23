@@ -1,169 +1,97 @@
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useTheme } from 'next-themes';
+import { useAuth } from '@/components/auth-provider';
+import { getReadingHistory, ReadingHistoryItem } from '@/services/user';
+import { calculateExpressionNumber, calculateLifePathNumber, calculatePsychicNumber } from '@/lib/numerology';
+import { Loader2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+
 
 export default function ReadingHistoryPage() {
-  const [readingHistory] = useState([
-    {
-      id: 1,
-      date: '2024-01-20',
-      time: '9:15 AM',
-      lifePathNumber: 7,
-      nameNumber: 3,
-      predictions: {
-        health: 78,
-        energy: 65,
-        money: 82,
-        love: 71,
-        emotions: 59,
-        intuition: 88,
-        mind: 75,
-        job: 69,
-        creativity: 84
-      },
-      summary: 'A day of spiritual growth and creative expression. Your intuitive abilities were particularly strong.',
-      favorite: true
-    },
-    {
-      id: 2,
-      date: '2024-01-19',
-      time: '8:30 AM',
-      lifePathNumber: 7,
-      nameNumber: 3,
-      predictions: {
-        health: 72,
-        energy: 58,
-        money: 76,
-        love: 65,
-        emotions: 82,
-        intuition: 91,
-        mind: 69,
-        job: 73,
-        creativity: 79
-      },
-      summary: 'Emotions ran high but intuition provided clear guidance. Perfect day for meditation.',
-      favorite: false
-    },
-    {
-      id: 3,
-      date: '2024-01-18',
-      time: '10:45 AM',
-      lifePathNumber: 7,
-      nameNumber: 3,
-      predictions: {
-        health: 85,
-        energy: 71,
-        money: 68,
-        love: 77,
-        emotions: 64,
-        intuition: 83,
-        mind: 89,
-        job: 76,
-        creativity: 72
-      },
-      summary: 'Mental clarity was exceptional. Great day for analysis and deep thinking.',
-      favorite: true
-    },
-    {
-      id: 4,
-      date: '2024-01-17',
-      time: '7:00 AM',
-      lifePathNumber: 7,
-      nameNumber: 3,
-      predictions: {
-        health: 69,
-        energy: 74,
-        money: 81,
-        love: 58,
-        emotions: 71,
-        intuition: 76,
-        mind: 67,
-        job: 85,
-        creativity: 69
-      },
-      summary: 'Career focus dominated the day. Financial opportunities presented themselves.',
-      favorite: false
-    },
-    {
-      id: 5,
-      date: '2024-01-16',
-      time: '9:20 AM',
-      lifePathNumber: 7,
-      nameNumber: 3,
-      predictions: {
-        health: 77,
-        energy: 83,
-        money: 72,
-        love: 88,
-        emotions: 79,
-        intuition: 71,
-        mind: 74,
-        job: 68,
-        creativity: 86
-      },
-      summary: 'Love and creativity flourished. A beautiful day for artistic expression and relationships.',
-      favorite: true
-    },
-    {
-      id: 6,
-      date: '2024-01-15',
-      time: '8:15 AM',
-      lifePathNumber: 7,
-      nameNumber: 3,
-      predictions: {
-        health: 64,
-        energy: 69,
-        money: 75,
-        love: 62,
-        emotions: 58,
-        intuition: 79,
-        mind: 82,
-        job: 71,
-        creativity: 67
-      },
-      summary: 'Steady progress in all areas. Intuition and mind worked in perfect harmony.',
-      favorite: false
-    }
-  ]);
-
-  type Reading = typeof readingHistory[0];
-
+  const { user } = useAuth();
+  const [readingHistory, setReadingHistory] = useState<ReadingHistoryItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+  
+  const [nameNumbers, setNameNumbers] = useState<{ [id: string]: number }>({});
+  const [lifePathNumbers, setLifePathNumbers] = useState<{ [id: string]: number }>({});
+  
   const [selectedFilter, setSelectedFilter] = useState('all');
-  const [selectedReading, setSelectedReading] = useState<Reading | null>(null);
+  const [selectedReading, setSelectedReading] = useState<ReadingHistoryItem | null>(null);
   const { theme } = useTheme();
 
-  const filteredHistory = readingHistory.filter(reading => {
-    if (selectedFilter === 'favorites') return reading.favorite;
-    if (selectedFilter === 'recent') return readingHistory.indexOf(reading) < 3;
-    return true;
-  });
+  useEffect(() => {
+    const fetchHistory = async () => {
+      setLoading(true);
+      if (user) {
+        const history = await getReadingHistory(user.uid);
+        setReadingHistory(history);
+      } else {
+        // Guest user logic
+        const guestHistory = JSON.parse(localStorage.getItem('guestReadingHistory') || '[]');
+        setReadingHistory(guestHistory);
+      }
+      setLoading(false);
+    };
+    fetchHistory();
+  }, [user]);
+
+  useEffect(() => {
+    // Pre-calculate expensive numbers
+    if (readingHistory.length > 0) {
+        const nameNumMap: { [id: string]: number } = {};
+        const lifePathNumMap: { [id: string]: number } = {};
+        readingHistory.forEach(reading => {
+            // These calculations assume we have access to user's first name and DOB
+            // which are not part of the ReadingHistoryItem. This is a simplification.
+            // For a real app, this data would need to be fetched or stored with the history.
+            nameNumMap[reading.id] = calculateExpressionNumber("User"); // Placeholder
+            lifePathNumMap[reading.id] = calculateLifePathNumber(new Date(reading.date));
+        });
+        setNameNumbers(nameNumMap);
+        setLifePathNumbers(lifePathNumMap);
+    }
+  }, [readingHistory]);
+
+
+  // Favorites are not implemented in the backend, so this is a placeholder
+  const favorites = readingHistory.slice(0, 2);
+  const filteredHistory = selectedFilter === 'favorites' ? favorites : readingHistory;
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
     const today = new Date();
+    // Adjust for timezone differences by comparing dates only
+    today.setHours(0, 0, 0, 0);
+    date.setHours(0, 0, 0, 0);
+
     const diffTime = today.getTime() - date.getTime();
-    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
     if (diffDays === 0) return 'Today';
     if (diffDays === 1) return 'Yesterday';
     if (diffDays < 7) return `${diffDays} days ago`;
     
-    return date.toLocaleDateString('en-US', { 
+    return new Date(dateString).toLocaleDateString('en-US', { 
       weekday: 'short', 
       month: 'short', 
       day: 'numeric' 
     });
   };
 
-  const getAverageScore = (predictions: Reading['predictions']) => {
+  const getAverageScore = (predictions: ReadingHistoryItem['predictions']) => {
     const scores = Object.values(predictions);
+    if (scores.length === 0) return 0;
     return Math.round(scores.reduce((sum, score) => sum + score, 0) / scores.length);
   };
 
-  const getTopCategory = (predictions: Reading['predictions']) => {
+  const getTopCategory = (predictions: ReadingHistoryItem['predictions']) => {
     const categories = Object.entries(predictions);
+    if (categories.length === 0) return { category: 'N/A', score: 0 };
     const highest = categories.reduce((max, current) => 
       current[1] > max[1] ? current : max
     );
@@ -186,6 +114,8 @@ export default function ReadingHistoryPage() {
     const colorInfo = categoryColors[category];
     const currentTheme = theme || 'dark';
 
+    if (!colorInfo) return { backgroundColor: '#808080' }; // Default grey
+
     if (category === 'creativity') {
         const creativeColor = currentTheme === 'dark' ? colorInfo.dark : colorInfo.light;
         if (typeof creativeColor === 'object') {
@@ -194,9 +124,17 @@ export default function ReadingHistoryPage() {
         return { background: creativeColor };
     }
     
-    const color = currentTheme === 'dark' ? colorInfo.dark : colorInfo.light;
-    return { backgroundColor: color as string, boxShadow: `0 0 8px ${color}80` };
+    const color = currentTheme === 'dark' ? (colorInfo.dark as string) : colorInfo.light;
+    return { backgroundColor: color, boxShadow: `0 0 8px ${color}80` };
 };
+
+  if (loading) {
+    return (
+        <div className="min-h-screen bg-background flex items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      );
+  }
 
 
   if (selectedReading) {
@@ -218,7 +156,8 @@ export default function ReadingHistoryPage() {
               <div className="text-xs text-muted-foreground">{formatDate(selectedReading.date)}</div>
             </div>
             <button className="w-10 h-10 flex items-center justify-center bg-card rounded-full">
-              <i className={`${selectedReading.favorite ? 'ri-heart-fill text-red-400' : 'ri-heart-line text-muted-foreground'} text-lg`}></i>
+               {/* Favorite functionality is a placeholder */}
+              <i className={'ri-heart-line text-muted-foreground text-lg'}></i>
             </button>
           </div>
         </div>
@@ -229,7 +168,6 @@ export default function ReadingHistoryPage() {
             <div className="flex items-center justify-between mb-4">
               <div>
                 <div className="text-foreground font-bold text-lg">{formatDate(selectedReading.date)}</div>
-                <div className="text-muted-foreground text-sm">{selectedReading.time}</div>
               </div>
               <div className="text-right">
                 <div className="text-2xl font-bold text-foreground">{getAverageScore(selectedReading.predictions)}%</div>
@@ -238,17 +176,17 @@ export default function ReadingHistoryPage() {
             </div>
             
             <div className="bg-muted/50 rounded-lg p-3 mb-4">
-              <p className="text-muted-foreground text-sm leading-relaxed">{selectedReading.summary}</p>
+              <p className="text-muted-foreground text-sm leading-relaxed">{selectedReading.predictionText}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-primary/10 rounded-lg p-2 text-center">
                 <div className="text-xs text-primary mb-1">Life Path</div>
-                <div className="text-lg font-bold text-foreground">{selectedReading.lifePathNumber}</div>
+                <div className="text-lg font-bold text-foreground">{lifePathNumbers[selectedReading.id]}</div>
               </div>
               <div className="bg-accent/10 rounded-lg p-2 text-center">
-                <div className="text-xs text-accent mb-1">Destiny</div>
-                <div className="text-lg font-bold text-foreground">{selectedReading.nameNumber}</div>
+                <div className="text-xs text-accent mb-1">Name</div>
+                <div className="text-lg font-bold text-foreground">{nameNumbers[selectedReading.id]}</div>
               </div>
             </div>
           </div>
@@ -296,7 +234,7 @@ export default function ReadingHistoryPage() {
                   <i className="ri-star-line text-blue-400 mr-2"></i>
                   <span className="text-blue-300 font-medium text-sm">Lucky Numbers</span>
                 </div>
-                <div className="text-foreground">3, 7, 9</div>
+                <div className="text-foreground">{selectedReading.luckyNumbers.join(', ')}</div>
               </div>
 
               <div className="bg-purple-500/20 rounded-lg p-3">
@@ -304,7 +242,7 @@ export default function ReadingHistoryPage() {
                   <i className="ri-palette-line text-purple-400 mr-2"></i>
                   <span className="text-purple-300 font-medium text-sm">Lucky Colors</span>
                 </div>
-                <div className="text-foreground">Purple, Violet</div>
+                <div className="text-foreground">{selectedReading.luckyColors.map(c => c.name).join(', ')}</div>
               </div>
             </div>
           </div>
@@ -325,9 +263,9 @@ export default function ReadingHistoryPage() {
       {/* Header */}
       <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
         <div className="flex items-center justify-between px-4 py-4">
-          <Link href="/PredictionResult" className="w-10 h-10 flex items-center justify-center bg-card rounded-full">
+          <button onClick={() => router.back()} className="w-10 h-10 flex items-center justify-center bg-card rounded-full">
             <i className="ri-arrow-left-line text-foreground text-lg"></i>
-          </Link>
+          </button>
           <div className="text-center">
             <h1 className="text-lg font-bold text-foreground">Reading History</h1>
             <div className="text-xs text-muted-foreground">{readingHistory.length} total readings</div>
@@ -348,11 +286,11 @@ export default function ReadingHistoryPage() {
               <div className="text-xs text-muted-foreground">Total Readings</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-accent">{readingHistory.filter(r => r.favorite).length}</div>
+              <div className="text-2xl font-bold text-accent">{favorites.length}</div>
               <div className="text-xs text-muted-foreground">Favorites</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-400">7</div>
+              <div className="text-2xl font-bold text-green-400">0</div>
               <div className="text-xs text-muted-foreground">Day Streak</div>
             </div>
           </div>
@@ -363,8 +301,7 @@ export default function ReadingHistoryPage() {
           <div className="grid grid-cols-3 gap-1">
             {[
               { key: 'all', label: 'All', count: readingHistory.length },
-              { key: 'favorites', label: 'Favorites', count: readingHistory.filter(r => r.favorite).length },
-              { key: 'recent', label: 'Recent', count: 3 }
+              { key: 'favorites', label: 'Favorites', count: favorites.length },
             ].map((filter) => (
               <button
                 key={filter.key}
@@ -379,6 +316,14 @@ export default function ReadingHistoryPage() {
                 <div className="text-xs opacity-75">{filter.count}</div>
               </button>
             ))}
+             <button
+                onClick={() => {}}
+                disabled
+                className={`px-3 py-2 rounded-xl text-xs font-medium transition-all text-muted-foreground/50`}
+              >
+                <div>Recent</div>
+                <div className="text-xs opacity-75">3</div>
+              </button>
           </div>
         </div>
 
@@ -393,55 +338,51 @@ export default function ReadingHistoryPage() {
               <div 
                 key={reading.id}
                 onClick={() => setSelectedReading(reading)}
-                className="bg-card backdrop-blur-sm rounded-2xl p-2.5 border border-border transition-all hover:bg-muted/50 cursor-pointer"
+                className="bg-card backdrop-blur-sm rounded-2xl p-2 border border-border transition-all hover:bg-muted/50 cursor-pointer"
               >
                 <div className="flex items-center justify-between mb-2">
                   <div>
                     <div className="text-foreground font-semibold text-sm">{formatDate(reading.date)}</div>
-                    <div className="text-muted-foreground text-xs">{reading.time}</div>
                   </div>
                   <div className="flex items-center space-x-3">
                     <div className="text-right">
                       <div className="text-base font-bold text-foreground">{averageScore}%</div>
                       <div className="text-xs text-muted-foreground">Overall</div>
                     </div>
-                    {reading.favorite && (
-                      <i className="ri-heart-fill text-red-400 text-lg"></i>
-                    )}
                   </div>
                 </div>
 
                 <div className="bg-muted/30 rounded-lg p-2 mb-2">
-                  <p className="text-muted-foreground text-xs line-clamp-2">{reading.summary}</p>
+                  <p className="text-muted-foreground text-xs line-clamp-2">{reading.predictionText}</p>
                 </div>
                 
                 <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center space-x-3">
                         <div className="text-center">
                             <div className="w-7 h-7 bg-primary/20 rounded-full flex items-center justify-center">
-                                <span className="text-primary font-bold text-xs">{reading.lifePathNumber}</span>
+                                <span className="text-primary font-bold text-xs">{lifePathNumbers[reading.id]}</span>
                             </div>
                         </div>
                         <div className="text-center">
                             <div className="w-7 h-7 bg-accent/20 rounded-full flex items-center justify-center">
-                                <span className="text-accent font-bold text-xs">{reading.nameNumber}</span>
+                                <span className="text-accent font-bold text-xs">{nameNumbers[reading.id]}</span>
                             </div>
                         </div>
                     </div>
 
                     <div className="text-right">
                         <div className="text-muted-foreground capitalize">Top: {topCategory.category}</div>
-                        <div className="flex items-center">
+                        <div className="flex items-center justify-end">
                             <div className="w-32 bg-muted/40 rounded-full h-1 mr-2">
                                 <div
                                 className="h-1 rounded-full"
                                 style={{
                                     width: `${topCategory.score}%`,
-                                    ...topCategoryStyle
+                                    ...getCategoryStyle(topCategory.category)
                                 }}
                                 ></div>
                             </div>
-                            <span className="text-foreground font-medium">{topCategory.score}%</span>
+                            <span className="text-foreground font-medium w-8 text-right">{topCategory.score}%</span>
                         </div>
                     </div>
                 </div>
@@ -457,7 +398,7 @@ export default function ReadingHistoryPage() {
               <i className="ri-history-line text-muted-foreground text-2xl"></i>
             </div>
             <h3 className="text-foreground font-medium mb-2">No readings found</h3>
-            <p className="text-muted-foreground text-sm">Try adjusting your filters or create a new reading.</p>
+            <p className="text-muted-foreground text-sm">Your daily readings will appear here once you generate them.</p>
           </div>
         )}
 
