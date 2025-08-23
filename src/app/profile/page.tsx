@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { Switch } from '@/components/ui/switch';
 
 export default function ProfilePage() {
   const [firstName, setFirstName] = useState('John');
@@ -125,27 +126,11 @@ export default function ProfilePage() {
                   <div className="text-white text-sm font-medium">Push Notifications</div>
                   <div className="text-gray-400 text-xs">Daily numerology updates</div>
                 </div>
-                <div className="relative">
-                  <input
-                    type="checkbox"
-                    id="notifications"
-                    checked={notifications}
-                    onChange={(e) => setNotifications(e.target.checked)}
-                    className="sr-only"
-                  />
-                  <label
-                    htmlFor="notifications"
-                    className={`block w-12 h-6 rounded-full cursor-pointer transition-colors ${
-                      notifications ? 'bg-blue-500' : 'bg-gray-600'
-                    }`}
-                  >
-                    <div
-                      className={`w-5 h-5 bg-white rounded-full shadow-lg transform transition-transform ${
-                        notifications ? 'translate-x-6' : 'translate-x-0.5'
-                      } mt-0.5`}
-                    ></div>
-                  </label>
-                </div>
+                <Switch
+                  id="notifications"
+                  checked={notifications}
+                  onCheckedChange={setNotifications}
+                />
               </div>
             </div>
           </div>
