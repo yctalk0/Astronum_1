@@ -398,13 +398,13 @@ export default function ProfilePage() {
                 </DialogContent>
               </Dialog>
 
-              <button 
-                type="button"
+              <Link 
+                href="/privacy-policy"
                 className="w-full flex items-center justify-between p-3 bg-gray-700/50 hover:bg-gray-700 rounded-lg text-sm text-white transition-colors"
               >
                 <span>Privacy Policy</span>
                 <i className="ri-arrow-right-s-line"></i>
-              </button>
+              </Link>
               <button 
                 type="button"
                 className="w-full flex items-center justify-between p-3 bg-gray-700/50 hover:bg-gray-700 rounded-lg text-sm text-white transition-colors"
@@ -470,4 +470,3 @@ export default function ProfilePage() {
   );
 }
 
-    
