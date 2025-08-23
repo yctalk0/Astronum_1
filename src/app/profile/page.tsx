@@ -282,6 +282,12 @@ export default function ProfilePage() {
               </div>
             </div>
           </div>
+          
+          <div className="my-4">
+              <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                  <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+              </div>
+          </div>
 
           {/* Notification Settings */}
           <div className="bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 border border-gray-700/50">
@@ -345,6 +351,12 @@ export default function ProfilePage() {
                 </div>
               </div>
             </div>
+          </div>
+          
+          <div className="my-4">
+              <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                  <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+              </div>
           </div>
 
           {/* Privacy & Security */}
