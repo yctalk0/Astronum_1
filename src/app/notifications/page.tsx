@@ -105,7 +105,7 @@ export default function NotificationsPage() {
           </div>
           <button 
             onClick={markAllAsRead}
-            className="text-primary hover:text-primary/80 text-sm font-medium"
+            className="text-white hover:opacity-80 text-sm font-medium"
           >
             Mark all read
           </button>
