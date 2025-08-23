@@ -116,11 +116,18 @@ export const getDailyPredictionFlow = ai.defineFlow(
         ...friendlyNumbersMap[report.lifePathNumber] || []
     ];
     const universalDay = report.todaysVibration.total;
-    let luckyNumbers = [...new Set([report.psychicNumber, report.lifePathNumber, ...baseFriendlyNumbers])];
-    if (luckyNumbers.includes(universalDay)) {
-       luckyNumbers = [universalDay, ...luckyNumbers.filter(n => n !== universalDay)];
+    let luckyNumbers = [report.psychicNumber, report.lifePathNumber, ...baseFriendlyNumbers, universalDay];
+    
+    // Ensure numbers are unique
+    let uniqueLuckyNumbers = [...new Set(luckyNumbers)];
+
+    // Prioritize universal day number if it's in the list
+    if (uniqueLuckyNumbers.includes(universalDay)) {
+       uniqueLuckyNumbers = [universalDay, ...uniqueLuckyNumbers.filter(n => n !== universalDay)];
     }
-    luckyNumbers = [...new Set(luckyNumbers)].slice(0, 3); // Unique and limited to 3
+    
+    // Limit to 3
+    uniqueLuckyNumbers = uniqueLuckyNumbers.slice(0, 3);
 
     const luckyColors = [...new Set([
         ...(colorMap[report.psychicNumber] || []),
@@ -130,11 +137,11 @@ export const getDailyPredictionFlow = ai.defineFlow(
     const timings = generateAuspiciousTimings(report.lifePathNumber, report.expressionNumber);
     const auspiciousTiming = timings.filter(t => t.rating >= 4).slice(0, 2).map(t => t.timeSlot).join(' and ');
 
-    const { output } = await predictionPrompt({ report, lifeCategoryScores, luckyNumbers, luckyColors });
+    const { output } = await predictionPrompt({ report, lifeCategoryScores, luckyNumbers: uniqueLuckyNumbers, luckyColors });
 
     return {
       predictions: lifeCategoryScores,
-      luckyNumbers,
+      luckyNumbers: uniqueLuckyNumbers,
       luckyColors,
       predictionText: output!.predictionText,
       favorableActivities: output!.favorableActivities,
