@@ -1,4 +1,3 @@
-
 // src/lib/numerology.ts
 
 /**
@@ -73,8 +72,9 @@ export function calculateExpressionNumber(name: string): number {
  */
 export function calculateLifePathNumber(dob: Date | string): number {
   const { day, month, year } = parseDate(dob);
-  const total = reduceNumber(month) + reduceNumber(day) + reduceNumber(year);
-  return reduceNumber(total);
+  const dobString = `${day}${month}${year}`;
+  const sum = dobString.split('').reduce((acc, digit) => acc + parseInt(digit, 10), 0);
+  return reduceNumber(sum);
 }
 
 /**
@@ -87,7 +87,8 @@ export function getTodaysVibration(date: Date): { day: number; month: number; ye
   const month = date.getMonth() + 1;
   const year = date.getFullYear();
 
-  const totalVibration = day + month + year;
+  const dateString = `${day}${month}${year}`;
+  const totalVibration = dateString.split('').reduce((acc, digit) => acc + parseInt(digit, 10), 0);
 
   return {
     day: reduceNumber(day),
@@ -121,7 +122,7 @@ export function calculatePersonalityNumber(name: string): number {
  */
 export function calculatePersonalYear(dob: Date | string, currentYear: number): number {
   const { day, month } = parseDate(dob);
-  const total = day + month + currentYear;
+  const total = reduceNumber(day) + reduceNumber(month) + reduceNumber(currentYear);
   return reduceNumber(total);
 }
 
@@ -198,9 +199,9 @@ export function generateFullNumerologyReport(dobString: string, firstName: strin
   const luoShuGrid = generateLuoShuGrid(dob);
 
   return {
-    psychicNumber,
-    lifePathNumber,
-    expressionNumber,
+    psychicNumber, // Moolank
+    lifePathNumber, // Bhagyank
+    expressionNumber, // Namank
     todaysVibration,
     personalYear,
     personalMonth,
@@ -225,7 +226,7 @@ const planetToNumber: Record<Planet, number> = {
 };
 
 // Based on Hora system, starts from sunrise (approx 6 AM)
-const horaOrder: Planet[] = ['Sun', 'Venus', 'Mercury', 'Moon', 'Saturn', 'Jupiter', 'Mars'];
+const horaOrder: Planet[] = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];
 
 const getHoraPlanet = (date: Date, hour: number): Planet => {
   const dayOfWeek = date.getDay(); // Sunday is 0
@@ -300,12 +301,14 @@ export const generateAuspiciousTimings = (lifePathNumber: number, expressionNumb
         Saturn: "Discipline, responsibilities, long-term planning."
     };
 
-    for (let i = 0; i < 12; i++) {
-        const startHour = (6 + i * 2) % 24;
-        const endHour = (startHour + 2) % 24;
+    // Assuming sunrise at 6 AM for simplicity. A real implementation would need actual sunrise/sunset times.
+    const sunriseHour = 6;
+
+    for (let i = 0; i < 12; i++) { // 12 daylight hours
+        const startHour = sunriseHour + i;
+        const endHour = startHour + 1;
         
-        // Use the start hour to determine the Hora planet
-        const horaPlanet = getHoraPlanet(today, Math.floor(startHour / 2) * 2 - 6);
+        const horaPlanet = getHoraPlanet(today, i);
 
         const rating = getCompatibility(horaPlanet, lifePathNumber, expressionNumber);
         const ratingDetails = getRatingDetails(rating);

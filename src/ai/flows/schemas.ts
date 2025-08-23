@@ -7,6 +7,12 @@ export const DailyPredictionInputSchema = z.object({
 });
 
 export const DailyPredictionOutputSchema = z.object({
+  luckyNumbers: z.array(z.number()),
+  luckyColors: z.array(z.object({name: z.string(), hex: z.string()})),
+  favorableActivities: z.string(),
+  todaysFocus: z.string(),
+  auspiciousTiming: z.string(),
+  predictionText: z.string(),
   predictions: z.object({
     health: z.number(),
     energy: z.number(),
@@ -18,11 +24,6 @@ export const DailyPredictionOutputSchema = z.object({
     job: z.number(),
     creativity: z.number(),
   }),
-  luckyNumbers: z.array(z.number()),
-  luckyColors: z.array(z.object({name: z.string(), hex: z.string()})),
-  predictionText: z.string(),
-  favorableActivities: z.string(),
-  auspiciousTiming: z.string(),
 });
 
 export type DailyPredictionOutput = z.infer<typeof DailyPredictionOutputSchema>;
