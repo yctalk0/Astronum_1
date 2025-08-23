@@ -11,10 +11,12 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 import { storage } from '@/lib/firebase';
+import { useTheme } from 'next-themes';
 
 function ProfilePage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { theme, setTheme } = useTheme();
   const [userData, setUserData] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -27,7 +29,6 @@ function ProfilePage() {
   const [profilePictureUrl, setProfilePictureUrl] = useState('');
 
   const [notifications, setNotifications] = useState(true);
-  const [theme, setTheme] = useState('dark');
   const [showSaveMessage, setShowSaveMessage] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
