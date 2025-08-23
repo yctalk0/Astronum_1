@@ -84,10 +84,14 @@ export const getDailyPredictionFlow = ai.defineFlow(
             5: [2, 3, 4, 7, 8, 9], 6: [1, 2, 4, 5, 7, 8], 7: [1, 2, 3, 5, 9],
             8: [1, 2, 3, 7, 9], 9: [4, 5, 6, 7, 8]
         };
+        const enemy: Record<number, number[]> = {
+            1: [8], 2: [8], 3: [4, 7], 4: [3], 5: [7], 6: [4], 7: [3, 5], 8: [1, 2], 9: []
+        };
         if (num1 === num2) return 100;
         if (friendly[num1]?.includes(num2)) return 75;
         if (neutral[num1]?.includes(num2)) return 50;
-        return 25;
+        if (enemy[num1]?.includes(num2)) return 25;
+        return 40; // Default score for non-defined relationships
     };
 
     const getScore = (baseScores: number[]): number => {
@@ -98,7 +102,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
     // Detailed life category scores based on numerology principles
     const lifeCategoryScores = {
       health: getScore([
-        compatibilityScore(report.psychicNumber, 6), // 6 is for health/well-being
+        compatibilityScore(report.psychicNumber, 6), // 6 for health/well-being
         compatibilityScore(report.personalDay, 6),
         compatibilityScore(universalDay, 6)
       ]),
@@ -204,3 +208,5 @@ export const getDailyPredictionFlow = ai.defineFlow(
     };
   }
 );
+
+    
