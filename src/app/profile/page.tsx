@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -24,7 +25,7 @@ export default function ProfilePage() {
   const [countryCode, setCountryCode] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
-  const [notifications, setNotifications] = useState(true);
+  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [showSaveMessage, setShowSaveMessage] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -41,6 +42,7 @@ export default function ProfilePage() {
           setCountryCode(userData.countryCode);
           setPhoneNumber(userData.phoneNumber);
           setDateOfBirth(userData.dateOfBirth);
+          setNotificationsEnabled(userData.notificationsEnabled ?? true);
         }
         setLoading(false);
       };
@@ -63,6 +65,7 @@ export default function ProfilePage() {
         countryCode,
         phoneNumber,
         dateOfBirth,
+        notificationsEnabled,
       });
       setShowSaveMessage(true);
       setTimeout(() => setShowSaveMessage(false), 3000);
@@ -208,8 +211,8 @@ export default function ProfilePage() {
                 </div>
                 <Switch
                   id="notifications"
-                  checked={notifications}
-                  onCheckedChange={setNotifications}
+                  checked={notificationsEnabled}
+                  onCheckedChange={setNotificationsEnabled}
                 />
               </div>
             </div>

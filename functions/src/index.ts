@@ -2,9 +2,10 @@
 import * as logger from "firebase-functions/logger";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {initializeApp} from "firebase-admin/app";
-import {getFirestore}_from_ "firebase-admin/firestore";
+import {getFirestore} from "firebase-admin/firestore";
 import {getMessaging} from "firebase-admin/messaging";
 import {getFunctions} from "firebase-admin/functions";
+import * as functions from "firebase-functions";
 import {
   calculateLifePathNumber,
   calculateExpressionNumber,
@@ -23,6 +24,7 @@ interface UserProfile {
     lastName: string;
     dateOfBirth: string;
     fcmToken?: string;
+    notificationsEnabled?: boolean;
 }
 
 // This function runs daily at midnight America/Los_Angeles time.
@@ -39,6 +41,12 @@ export const scheduleDailyNotifications = onSchedule("every day 00:00", async (e
 
   usersSnapshot.forEach((doc) => {
     const user = doc.data() as UserProfile;
+
+    if (user.notificationsEnabled === false) {
+      logger.info(`User ${user.uid} has notifications disabled. Skipping.`);
+      return;
+    }
+
     if (!user.fcmToken) {
       logger.warn(`User ${user.uid} does not have an FCM token. Skipping.`);
       return;

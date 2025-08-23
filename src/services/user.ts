@@ -12,13 +12,15 @@ export interface UserProfile {
     dateOfBirth: string;
     profilePictureUrl?: string;
     fcmToken?: string;
+    notificationsEnabled?: boolean;
     createdAt: any;
 }
 
-export async function saveUserData(userData: Omit<UserProfile, 'createdAt' | 'profilePictureUrl' | 'fcmToken'>): Promise<void> {
+export async function saveUserData(userData: Omit<UserProfile, 'createdAt' | 'profilePictureUrl' | 'fcmToken' | 'notificationsEnabled'>): Promise<void> {
     const userRef = doc(db, "NumerologyUsers", userData.uid);
     await setDoc(userRef, {
         ...userData,
+        notificationsEnabled: true, // Default to true
         createdAt: serverTimestamp()
     }, { merge: true });
 }
