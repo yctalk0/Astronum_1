@@ -9,17 +9,17 @@ interface AuspiciousTimingsProps {
   expressionNumber: number;
 }
 
-const StarRating = ({ rating }: { rating: number }) => {
+const RatingBar = ({ rating }: { rating: number }) => {
+    const percentage = (rating / 5) * 100;
+    const barColor =
+        rating >= 4 ? 'bg-green-500' : rating === 3 ? 'bg-yellow-500' : 'bg-red-500';
+
     return (
-        <div className="flex">
-            {[...Array(5)].map((_, index) => (
-                <i
-                    key={index}
-                    className={`ri-star-fill text-lg ${
-                        index < rating ? 'text-yellow-400' : 'text-muted-foreground/30'
-                    }`}
-                ></i>
-            ))}
+        <div className="w-24 bg-muted rounded-full h-2.5">
+            <div
+                className={`${barColor} h-2.5 rounded-full`}
+                style={{ width: `${percentage}%` }}
+            ></div>
         </div>
     );
 };
@@ -41,15 +41,15 @@ export default function AuspiciousTimings({ lifePathNumber, expressionNumber }: 
       
       <div className="space-y-3">
         {timings.map((timing, index) => (
-          <div key={index} className="bg-muted/50 rounded-lg p-3">
-            <div className="flex items-center justify-between mb-2">
+          <div key={index} className="bg-muted/50 rounded-lg px-3 py-2">
+            <div className="flex items-center justify-between mb-1">
                 <div className='flex items-center'>
                     <div className="text-sm font-bold text-foreground mr-3">{timing.timeSlot}</div>
                     <div className={`text-xs font-semibold px-2 py-0.5 rounded-full ${timing.color} bg-opacity-10`}>
                         {timing.planet}
                     </div>
                 </div>
-                <StarRating rating={timing.rating} />
+                <RatingBar rating={timing.rating} />
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed pl-1">{timing.note}</p>
           </div>
