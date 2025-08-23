@@ -40,8 +40,8 @@ function DetailedAnalysisContent() {
       if (!userData || !user) return;
 
       const today = new Date().toDateString();
-      const lastPredictionDate = localStorage.getItem(`lastDetailedPredictionDate_${user.uid}`);
-      const storedPrediction = localStorage.getItem(`detailedPrediction_${user.uid}`);
+      const lastPredictionDate = localStorage.getItem(`lastPredictionDate_${user.uid}`);
+      const storedPrediction = localStorage.getItem(`dailyPrediction_${user.uid}`);
 
       if (lastPredictionDate === today && storedPrediction) {
         setPrediction(JSON.parse(storedPrediction));
@@ -54,8 +54,8 @@ function DetailedAnalysisContent() {
             firstName: userData.firstName,
           });
           setPrediction(result);
-          localStorage.setItem(`detailedPrediction_${user.uid}`, JSON.stringify(result));
-          localStorage.setItem(`lastDetailedPredictionDate_${user.uid}`, today);
+          localStorage.setItem(`dailyPrediction_${user.uid}`, JSON.stringify(result));
+          localStorage.setItem(`lastPredictionDate_${user.uid}`, today);
         } catch (error) {
           console.error("Failed to fetch daily prediction for detailed analysis:", error);
         } finally {
@@ -502,3 +502,5 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
+
+    
