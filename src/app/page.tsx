@@ -199,7 +199,7 @@ export default function UserForm() {
   return (
     <div
       className="flex justify-center items-center min-h-screen bg-cover bg-center p-4"
-      style={{ backgroundImage: "url('https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/1.jpg?alt=media')" }}
+      style={{ backgroundImage: "url('/assets/images/image.jpg')" }}
     >
       <Card className="w-full max-w-md bg-white bg-opacity-80">
         <CardHeader className="text-center">
@@ -288,6 +288,15 @@ export default function UserForm() {
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {loading ? 'Sending OTP...' : 'Get OTP'}
                 </Button>
+                <div className="text-center">
+                    <Button
+                        variant="link"
+                        onClick={handleSkipVerification}
+                        className="text-muted-foreground"
+                    >
+                        Skip for now
+                    </Button>
+                </div>
               </div>
             )}
 
@@ -333,15 +342,6 @@ export default function UserForm() {
                             Resend Code
                         </Button>
                     </div>
-                     <div className="text-center">
-                        <Button
-                            variant="link"
-                            onClick={handleSkipVerification}
-                            className="text-muted-foreground"
-                        >
-                            Skip for now
-                        </Button>
-                    </div>
                 </div>
             )}
              <div className="mt-6">
@@ -354,5 +354,3 @@ export default function UserForm() {
     </div>
   );
 }
-
-    

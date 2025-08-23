@@ -1,403 +1,182 @@
-
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { onAuthStateChanged, User, updatePassword } from 'firebase/auth';
+import { auth } from '@/lib/firebase';
+import { getUserData, saveUserData, UserProfile } from '@/services/user';
 import Link from 'next/link';
-import withAuth from '@/components/withAuth';
-import Image from 'next/image';
-import { useAuth } from '@/components/auth-provider';
-import { getUserData, UserProfile, updateUserProfile } from '@/services/user';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { useToast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
-import { storage } from '@/lib/firebase';
-import { useTheme } from 'next-themes';
 
-function ProfilePage() {
-  const { user } = useAuth();
-  const { toast } = useToast();
-  const { theme, setTheme } = useTheme();
-  const [userData, setUserData] = useState<UserProfile | null>(null);
+export default function ProfilePage() {
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
-  
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
+
+  // State for form fields
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
-  const [profilePictureUrl, setProfilePictureUrl] = useState('');
+  const [countryCode, setCountryCode] = useState('');
 
-  const [notifications, setNotifications] = useState(true);
-  const [showSaveMessage, setShowSaveMessage] = useState(false);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (user) {
-      getUserData(user.uid).then(profile => {
-        if (profile) {
-          setUserData(profile);
-          setFirstName(profile.firstName);
-          setLastName(profile.lastName);
-          setEmail(profile.email || '');
-          setPhone(profile.phoneNumber || '');
-          setDateOfBirth(profile.dateOfBirth);
-          setProfilePictureUrl(profile.profilePictureUrl || '');
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setUser(currentUser);
+      if (currentUser) {
+        try {
+          const profile = await getUserData(currentUser.uid);
+          if (profile) {
+            // Populate form state with existing data
+            setFirstName(profile.firstName || '');
+            setLastName(profile.lastName || '');
+            setEmail(currentUser.email || profile.email || ''); // Prefer auth email
+            setPhoneNumber(currentUser.phoneNumber || profile.phoneNumber || '');
+            setDateOfBirth(profile.dateOfBirth || '');
+            setCountryCode(profile.countryCode || '');
+          }
+        } catch (err: any) {
+          console.error('Error fetching user profile:', err);
+          setError(err.message);
+        } finally {
+          setLoading(false);
         }
-        setLoading(false);
-      });
+      } else {
+        // No user is signed in.
+        router.push('/');
+      }
+    });
+
+    return () => unsubscribe();
+  }, [router]);
+
+  const handleUpdateProfile = async () => {
+    if (!user) {
+      setError('You must be logged in to update your profile.');
+      return;
     }
-  }, [user]);
-
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-
+    setLoading(true);
+    setError(null);
     try {
-      await updateUserProfile(user.uid, {
+      const updatedData: UserProfile = {
         firstName,
         lastName,
         email,
-        phoneNumber: phone,
+        phoneNumber,
         dateOfBirth,
-      });
-      setShowSaveMessage(true);
-      setTimeout(() => setShowSaveMessage(false), 3000);
-      toast({
-        title: "Profile Updated",
-        description: "Your changes have been saved successfully.",
-      });
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Update Failed",
-        description: "Could not save your profile changes.",
-      });
-    }
-  };
-
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (!event.target.files || event.target.files.length === 0 || !user) return;
-    
-    const file = event.target.files[0];
-    setUploading(true);
-
-    try {
-      const storageRef = ref(storage, `users/${user.uid}/profile.jpg`);
-      await uploadBytes(storageRef, file);
-      const downloadURL = await getDownloadURL(storageRef);
-      
-      await updateUserProfile(user.uid, { profilePictureUrl: downloadURL });
-      setProfilePictureUrl(downloadURL);
-
-      toast({
-        title: "Photo Uploaded",
-        description: "Your profile picture has been updated.",
-      });
-    } catch (error) {
-      console.error("Error uploading file:", error);
-      toast({
-        variant: "destructive",
-        title: "Upload Failed",
-        description: "Could not upload your new profile picture.",
-      });
+        countryCode,
+      };
+      await saveUserData(user.uid, updatedData);
+      alert('Profile updated successfully!');
+    } catch (err: any) {
+      console.error('Error updating profile:', err);
+      setError('Failed to update profile: ' + err.message);
     } finally {
-      setUploading(false);
+      setLoading(false);
+    }
+  };
+  
+  const handleChangePassword = () => {
+    if (!user) {
+        setError("You must be logged in to change your password.");
+        return;
+    }
+
+    const newPassword = prompt("Please enter your new password (must be at least 6 characters).");
+
+    if (newPassword && newPassword.length >= 6) {
+        updatePassword(user, newPassword)
+            .then(() => {
+                alert("Password updated successfully!");
+            })
+            .catch((error) => {
+                console.error("Password Update Error:", error);
+                setError(`Error: ${error.message}. For security, you may need to sign out and sign back in to change your password.`);
+            });
+    } else if (newPassword) {
+        alert("Password is too short. It must be at least 6 characters long.");
     }
   };
 
-  const handleChangePhotoClick = () => {
-    fileInputRef.current?.click();
+  const handleLogout = async () => {
+    try {
+      await auth.signOut();
+      router.push('/login');
+    } catch (error) {
+      console.error('Logout Error:', error);
+      setError('Failed to log out.');
+    }
   };
+
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <div className="flex justify-center items-center min-h-screen">Loading...</div>;
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Header */}
-      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
-        <div className="flex items-center justify-between px-4 py-4">
-          <Link href="/PredictionResult" className="w-10 h-10 flex items-center justify-center bg-card rounded-full">
-            <i className="ri-arrow-left-line text-foreground text-lg"></i>
-          </Link>
-          <h1 className="text-lg font-bold text-foreground">Profile Settings</h1>
-          <div className="w-10"></div>
-        </div>
-      </div>
+    <div className="min-h-screen bg-gray-900 text-white p-4">
+       <div className="sticky top-0 z-50 bg-gray-900/95 backdrop-blur-sm">
+              <div className="flex items-center justify-between px-4 py-4">
+                <Link href="/PredictionResult" className="w-10 h-10 flex items-center justify-center bg-gray-800 rounded-full">
+                  <i className="ri-arrow-left-line text-white text-lg"></i>
+                </Link>
+               <div className="text-center">
+                 <h1 className="text-lg font-bold">Profile Settings</h1>
+               </div>
+              <div className="w-10"></div>
+             </div>
+           </div>
 
-      <div className="px-4 pb-6">
-        {/* Profile Image Section */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
-          <div className="text-center">
-            <div className="w-20 h-20 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3 relative overflow-hidden">
-                {profilePictureUrl ? (
-                    <Image
-                        src={profilePictureUrl}
-                        alt="Profile Picture"
-                        fill
-                        style={{objectFit: 'cover'}}
-                        className="rounded-full"
-                    />
-                ) : (
-                    <i className="ri-user-line text-primary-foreground text-2xl"></i>
-                )}
-            </div>
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              className="hidden"
-              accept="image/*"
-            />
-            <button 
-              onClick={handleChangePhotoClick}
-              disabled={uploading}
-              className="bg-muted hover:bg-muted/80 text-foreground py-2 px-4 rounded-xl text-sm font-medium transition-all disabled:opacity-50"
-            >
-              {uploading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Uploading...
-                </>
-              ) : (
-                <>
-                  <i className="ri-camera-line mr-2"></i>
-                  Change Photo
-                </>
-              )}
+      <div className="max-w-md mx-auto bg-gray-800 p-8 rounded-lg shadow-lg mt-6">
+        <div className="space-y-6">
+          <h2 className="text-xl font-bold flex items-center"><i className="ri-user-line mr-2"></i>Personal Information</h2>
+          
+          {error && <p className="text-red-500 bg-red-900/50 p-3 rounded-md text-sm">{error}</p>}
+
+          <div>
+            <label htmlFor="firstName" className="block text-sm font-medium text-gray-400">First Name</label>
+            <input type="text" id="firstName" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="mt-1 block w-full bg-gray-700 border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label htmlFor="lastName" className="block text-sm font-medium text-gray-400">Last Name</label>
+            <input type="text" id="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} className="mt-1 block w-full bg-gray-700 border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label htmlFor="email" className="block text-sm font-medium text-gray-400">Email Address</label>
+            <input type="email" id="email" value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1 block w-full bg-gray-700 border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-400">Phone Number</label>
+            <input type="tel" id="phoneNumber" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} className="mt-1 block w-full bg-gray-700 border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+          <div>
+            <label htmlFor="dateOfBirth" className="block text-sm font-medium text-gray-400">Date of Birth</label>
+            <input type="date" id="dateOfBirth" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} className="mt-1 block w-full bg-gray-700 border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500" />
+          </div>
+          
+          <div className="flex flex-col sm:flex-row gap-4 pt-4">
+            <button onClick={handleUpdateProfile} disabled={loading} className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-4 rounded-md disabled:bg-indigo-400 transition-colors">
+              {loading ? 'Saving...' : 'Save Changes'}
             </button>
-          </div>
-        </div>
-
-        {/* Personal Information */}
-        <form onSubmit={handleSave} className="space-y-4">
-          <div className="bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
-            <div className="flex items-center mb-3">
-              <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center mr-3">
-                <i className="ri-user-line text-white text-sm"></i>
-              </div>
-              <h3 className="text-base font-semibold text-foreground">Personal Information</h3>
-            </div>
-            
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">First Name</label>
-                  <input
-                    type="text"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-muted-foreground mb-2">Last Name</label>
-                  <input
-                    type="text"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-2">Email Address</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-2">Phone Number</label>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-2">Date of Birth</label>
-                <input
-                  type="date"
-                  value={dateOfBirth}
-                  onChange={(e) => setDateOfBirth(e.target.value)}
-                  className="w-full px-3 py-2 bg-muted border border-border rounded-lg text-foreground text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Notification Settings */}
-          <div className="bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
-            <div className="flex items-center mb-3">
-              <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3">
-                <i className="ri-notification-line text-white text-sm"></i>
-              </div>
-              <h3 className="text-base font-semibold text-foreground">Notifications</h3>
-            </div>
-            
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-foreground text-sm font-medium">Push Notifications</div>
-                  <div className="text-muted-foreground text-xs">Daily numerology updates</div>
-                </div>
-                <div className="relative">
-                  <input
-                    type="checkbox"
-                    id="notifications"
-                    checked={notifications}
-                    onChange={(e) => setNotifications(e.target.checked)}
-                    className="sr-only"
-                  />
-                  <label
-                    htmlFor="notifications"
-                    className={`block w-12 h-6 rounded-full cursor-pointer transition-colors ${
-                      notifications ? 'bg-primary' : 'bg-muted'
-                    }`}
-                  >
-                    <div
-                      className={`w-5 h-5 bg-white rounded-full shadow-lg transform transition-transform ${
-                        notifications ? 'translate-x-6' : 'translate-x-0.5'
-                      } mt-0.5`}
-                    ></div>
-                  </label>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* App Preferences */}
-          <div className="bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
-            <div className="flex items-center mb-3">
-              <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center mr-3">
-                <i className="ri-settings-line text-white text-sm"></i>
-              </div>
-              <h3 className="text-base font-semibold text-foreground">App Preferences</h3>
-            </div>
-            
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-2">Theme</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setTheme('dark')}
-                    className={`p-2 rounded-lg text-sm font-medium transition-colors ${
-                      theme === 'dark' 
-                        ? 'bg-primary text-primary-foreground' 
-                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                    }`}
-                  >
-                    <i className="ri-moon-line mr-2"></i>Dark
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTheme('light')}
-                    className={`p-2 rounded-lg text-sm font-medium transition-colors ${
-                      theme === 'light' 
-                        ? 'bg-primary text-primary-foreground' 
-                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
-                    }`}
-                  >
-                    <i className="ri-sun-line mr-2"></i>Light
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Privacy & Security */}
-          <div className="bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
-            <div className="flex items-center mb-3">
-              <div className="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center mr-3">
-                <i className="ri-shield-line text-white text-sm"></i>
-              </div>
-              <h3 className="text-base font-semibold text-foreground">Privacy & Security</h3>
-            </div>
-            
-            <div className="space-y-2">
-              <button 
-                type="button"
-                className="w-full flex items-center justify-between p-3 bg-muted hover:bg-muted/80 rounded-lg text-sm text-foreground transition-colors"
-              >
-                <span>Change Password</span>
-                <i className="ri-arrow-right-s-line"></i>
-              </button>
-              <button 
-                type="button"
-                className="w-full flex items-center justify-between p-3 bg-muted hover:bg-muted/80 rounded-lg text-sm text-foreground transition-colors"
-              >
-                <span>Privacy Policy</span>
-                <i className="ri-arrow-right-s-line"></i>
-              </button>
-              <button 
-                type="button"
-                className="w-full flex items-center justify-between p-3 bg-muted hover:bg-muted/80 rounded-lg text-sm text-foreground transition-colors"
-              >
-                <span>Terms of Service</span>
-                <i className="ri-arrow-right-s-line"></i>
-              </button>
-            </div>
-          </div>
-
-          {/* Save Button */}
-          <div className="pt-2">
-            <button
-              type="submit"
-              className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-3 px-6 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg"
-            >
-              <i className="ri-save-line mr-2"></i>
-              Save Changes
+            <button onClick={handleChangePassword} disabled={loading} className="w-full bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded-md disabled:bg-gray-500 transition-colors">
+              Change Password
             </button>
+
           </div>
-
-          {/* Success Message */}
-          {showSaveMessage && (
-            <div className="fixed bottom-4 left-4 right-4 bg-green-500 text-white py-3 px-4 rounded-xl shadow-lg z-50">
-              <div className="flex items-center">
-                <i className="ri-check-line mr-2"></i>
-                Profile updated successfully!
-              </div>
-            </div>
-          )}
-
-          {/* Danger Zone */}
-          <div className="bg-red-500/10 backdrop-blur-sm rounded-2xl p-4 border border-red-500/30">
-            <div className="flex items-center mb-3">
-              <div className="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center mr-3">
-                <i className="ri-error-warning-line text-white text-sm"></i>
-              </div>
-              <h3 className="text-base font-semibold text-red-400">Danger Zone</h3>
-            </div>
-            
-            <div className="space-y-2">
-              <button 
-                type="button"
-                className="w-full bg-red-500/20 hover:bg-red-500/30 text-red-400 py-2 px-4 rounded-lg text-sm font-medium transition-colors border border-red-500/50"
+            <div className="mt-4">
+              <button
+                onClick={handleLogout}
+                disabled={loading}
+                className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-md disabled:bg-red-400 transition-colors"
               >
-                <i className="ri-delete-bin-line mr-2"></i>
-                Delete Account
+                Logout
               </button>
             </div>
-          </div>
-        </form>
+
+        </div>
       </div>
     </div>
   );
 }
-
-export default withAuth(ProfilePage);
