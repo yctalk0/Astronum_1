@@ -114,22 +114,38 @@ export const getDailyPredictionFlow = ai.defineFlow(
     const uniqueLuckyNumbers = Array.from(luckyNumberSet).slice(0, 5);
 
     const planetColorMap: Record<number, {name: string, hex: string}[]> = {
-        1: [{ name: 'Orange', hex: '#FFA500' }, { name: 'Gold', hex: '#FFD700' }], // Sun
-        2: [{ name: 'White', hex: '#FFFFFF' }, { name: 'Silver', hex: '#C0C0C0' }], // Moon
+        1: [{ name: 'Orange', hex: '#FFA500' }, { name: 'Red', hex: '#FF0000' }, { name: 'Gold', hex: '#FFD700' }], // Sun
+        2: [{ name: 'White', hex: '#FFFFFF' }, { name: 'Light Blue', hex: '#ADD8E6' }], // Moon
         3: [{ name: 'Yellow', hex: '#FFFF00' }, { name: 'Gold', hex: '#FFD700' }], // Jupiter
-        4: [{ name: 'Grey', hex: '#808080' }, { name: 'Blue', hex: '#0000FF' }], // Rahu
-        5: [{ name: 'Green', hex: '#008000' }, { name: 'Light Blue', hex: '#ADD8E6' }], // Mercury
-        6: [{ name: 'White', hex: '#FFFFFF' }, { name: 'Pink', hex: '#FFC0CB' }], // Venus
-        7: [{ name: 'Green', hex: '#008000' }, { name: 'White', hex: '#FFFFFF' }], // Ketu
+        4: [{ name: 'Grey', hex: '#808080' }, { name: 'Dark Blue', hex: '#00008B' }, { name: 'Green', hex: '#008000' }], // Rahu
+        5: [{ name: 'Green', hex: '#008000' }, { name: 'Silver', hex: '#C0C0C0' }], // Mercury
+        6: [{ name: 'Blue', hex: '#0000FF' }, { name: 'Pink', hex: '#FFC0CB' }, { name: 'White', hex: '#FFFFFF' }, { name: 'Silver', hex: '#C0C0C0' }], // Venus
+        7: [{ name: 'Grey', hex: '#808080' }, { name: 'Purple', hex: '#800080' }, { name: 'Green', hex: '#008000' }], // Ketu
         8: [{ name: 'Black', hex: '#000000' }, { name: 'Dark Blue', hex: '#00008B' }], // Saturn
-        9: [{ name: 'Red', hex: '#FF0000' }, { name: 'Maroon', hex: '#800000' }], // Mars
+        9: [{ name: 'Red', hex: '#FF0000' }, { name: 'Crimson', hex: '#DC143C' }], // Mars
+    };
+    
+    const colorSet = new Set<string>();
+    const luckyColorsResult: {name: string, hex: string}[] = [];
+
+    const addColors = (num: number) => {
+        const colors = planetColorMap[reduceNumber(num)];
+        if (colors) {
+            colors.forEach(color => {
+                if (!colorSet.has(color.name)) {
+                    colorSet.add(color.name);
+                    luckyColorsResult.push(color);
+                }
+            });
+        }
     };
 
-    const luckyColors = [...new Set([
-        ...(planetColorMap[report.todaysVibration.total] || []),
-        ...(planetColorMap[report.psychicNumber] || []),
-        ...(planetColorMap[report.expressionNumber] || [])
-    ])].slice(0, 2);
+    addColors(report.todaysVibration.total);
+    addColors(report.psychicNumber);
+    addColors(report.expressionNumber);
+
+    const luckyColors = luckyColorsResult.slice(0, 3); // Limit to 3 unique colors
+
 
     const timings = generateAuspiciousTimings(report.lifePathNumber, report.expressionNumber);
     const auspiciousTiming = timings
