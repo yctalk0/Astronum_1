@@ -40,14 +40,31 @@ export function calculatePsychicNumber(dob: Date | string): number {
   return reduceNumber(day);
 }
 
+const chaldeanMap: { [key: string]: number } = {
+  a: 1, i: 1, j: 1, q: 1, y: 1,
+  b: 2, k: 2, r: 2,
+  c: 3, g: 3, l: 3, s: 3,
+  d: 4, m: 4, t: 4,
+  e: 5, h: 5, n: 5, x: 5,
+  u: 6, v: 6, w: 6,
+  o: 7, z: 7,
+  f: 8, p: 8,
+};
+
 /**
- * Calculates the Expression Number (Name Number) from a name.
+ * Calculates the Expression Number (Name Number) from a name using Chaldean numerology.
  * @param name The full name string.
  * @returns The Expression Number.
  */
 export function calculateExpressionNumber(name: string): number {
-  // Logic for calculating Expression Number
-  return 0;
+  const lowerCaseName = name.toLowerCase();
+  let sum = 0;
+  for (const char of lowerCaseName) {
+    if (chaldeanMap[char]) {
+      sum += chaldeanMap[char];
+    }
+  }
+  return reduceNumber(sum);
 }
 /**
 
@@ -88,8 +105,15 @@ export function getTodaysVibration(date: Date): { day: number; month: number; ye
  * @returns The Personality Number.
  */
 export function calculatePersonalityNumber(name: string): number {
-  // Logic for calculating Personality Number
-  return 0;
+  const consonants = 'bcdfghjklmnpqrstvwxyz';
+  const lowerCaseName = name.toLowerCase();
+  let sum = 0;
+  for (const char of lowerCaseName) {
+    if (consonants.includes(char) && chaldeanMap[char]) {
+      sum += chaldeanMap[char];
+    }
+  }
+  return reduceNumber(sum);
 }
 /**
  * Calculates the Personal Year for a user for a given year.
