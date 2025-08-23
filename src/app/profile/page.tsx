@@ -150,7 +150,11 @@ export default function ProfilePage() {
             }, 2000);
         } catch (error: any) {
             console.error("Password update error:", error);
-            setPasswordError(error.message);
+            if (error.code === 'auth/requires-recent-login') {
+              setPasswordError("This is a sensitive operation. Please log out and log back in to change your password.");
+            } else {
+              setPasswordError(error.message);
+            }
         }
     }
   };
