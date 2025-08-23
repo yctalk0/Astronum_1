@@ -2,7 +2,7 @@
 'use client';
 
 import { useMemo, useEffect, useState, Suspense } from 'react';
-import { useRouter }_from_ 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { calculateExpressionNumber, calculateLifePathNumber, calculatePsychicNumber } from '@/lib/numerology';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -17,6 +17,7 @@ function DetailedAnalysisContent() {
   const [prediction, setPrediction] = useState<DailyPredictionOutput | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -29,19 +30,40 @@ function DetailedAnalysisContent() {
             router.push('/');
         }
       } else {
-        router.push('/');
+        // Handle guest user
+        const firstName = searchParams.get('firstName');
+        const lastName = searchParams.get('lastName');
+        const dateOfBirth = searchParams.get('dateOfBirth');
+        if (firstName && lastName && dateOfBirth) {
+             setUserData({ 
+                uid: 'guest', 
+                firstName, 
+                lastName, 
+                dateOfBirth,
+                email: '',
+                countryCode: '',
+                phoneNumber: '',
+                createdAt: new Date(),
+            });
+        } else {
+             router.push('/');
+        }
       }
     });
     return () => unsubscribe();
-  }, [router]);
+  }, [router, searchParams]);
 
   useEffect(() => {
     const fetchPrediction = async () => {
-      if (!userData || !user) return;
+      if (!userData) return;
 
       const today = new Date().toDateString();
-      const lastPredictionDate = localStorage.getItem(`lastPredictionDate_${user.uid}`);
-      const storedPrediction = localStorage.getItem(`dailyPrediction_${user.uid}`);
+      // Guest users won't have stored predictions with a UID
+      const storageKey = user ? `dailyPrediction_${user.uid}` : 'dailyPrediction_guest';
+      const lastDateKey = user ? `lastPredictionDate_${user.uid}` : 'lastPredictionDate_guest';
+
+      const lastPredictionDate = localStorage.getItem(lastDateKey);
+      const storedPrediction = localStorage.getItem(storageKey);
 
       if (lastPredictionDate === today && storedPrediction) {
         setPrediction(JSON.parse(storedPrediction));
@@ -54,8 +76,8 @@ function DetailedAnalysisContent() {
             firstName: userData.firstName,
           });
           setPrediction(result);
-          localStorage.setItem(`dailyPrediction_${user.uid}`, JSON.stringify(result));
-          localStorage.setItem(`lastPredictionDate_${user.uid}`, today);
+          localStorage.setItem(storageKey, JSON.stringify(result));
+          localStorage.setItem(lastDateKey, today);
         } catch (error) {
           console.error("Failed to fetch daily prediction for detailed analysis:", error);
         } finally {
@@ -64,7 +86,7 @@ function DetailedAnalysisContent() {
       }
     };
 
-    if (userData && user) {
+    if (userData) {
       fetchPrediction();
     }
   }, [userData, user]);

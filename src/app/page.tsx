@@ -191,7 +191,16 @@ export default function UserForm() {
   };
   
   const handleSkipVerification = () => {
-    router.push('/PredictionResult');
+    if (!isStep1Valid) {
+        setError("Please fill in all the details before skipping.");
+        return;
+    }
+    const params = new URLSearchParams({
+        firstName,
+        lastName,
+        dateOfBirth,
+    });
+    router.push(`/PredictionResult?${params.toString()}`);
   };
 
 
@@ -289,14 +298,6 @@ export default function UserForm() {
                     className="appearance-none"
                   />
                 </div>
-                <Button
-                  onClick={handleNextStep}
-                  disabled={!isStep1Valid || loading}
-                  className="w-full"
-                >
-                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {loading ? 'Sending OTP...' : 'Get OTP'}
-                </Button>
                 <div className="text-center">
                     <Button
                         variant="link"
@@ -306,6 +307,14 @@ export default function UserForm() {
                         Skip for now
                     </Button>
                 </div>
+                <Button
+                  onClick={handleNextStep}
+                  disabled={!isStep1Valid || loading}
+                  className="w-full"
+                >
+                  {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {loading ? 'Sending OTP...' : 'Get OTP'}
+                </Button>
               </div>
             )}
 

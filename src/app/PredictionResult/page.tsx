@@ -1,12 +1,12 @@
 
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, Suspense } from 'react';
 import PredictionChart from '../PredictionChart/page';
 import { generateFullNumerologyReport } from '@/lib/numerology';
 import { getDailyPredictionFlow } from '@/ai/flows/get-daily-prediction';
 import { DailyPredictionOutput } from '@/ai/flows/schemas';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { auth, app } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { getUserData, UserProfile, updateUserProfile } from '@/services/user';
@@ -15,7 +15,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getMessaging, getToken } from "firebase/messaging";
 
-export default function PredictionResult() {
+function PredictionResultContent() {
   const [user, setUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<UserProfile | null>(null);
   const [numerologyReport, setNumerologyReport] = useState<any | null>(null);
@@ -23,6 +23,7 @@ export default function PredictionResult() {
   const [loading, setLoading] = useState(true);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     const requestPermission = async (user: User) => {
@@ -60,16 +61,33 @@ export default function PredictionResult() {
             router.push('/');
         }
       } else {
-        router.push('/');
+        // Handle guest user
+        const firstName = searchParams.get('firstName');
+        const lastName = searchParams.get('lastName');
+        const dateOfBirth = searchParams.get('dateOfBirth');
+        if (firstName && lastName && dateOfBirth) {
+            setUserData({ 
+                uid: 'guest', 
+                firstName, 
+                lastName, 
+                dateOfBirth,
+                email: '',
+                countryCode: '',
+                phoneNumber: '',
+                createdAt: new Date(),
+            });
+        } else {
+            router.push('/');
+        }
       }
     });
 
     return () => unsubscribe();
-  }, [router]);
+  }, [router, searchParams]);
 
   useEffect(() => {
     const fetchPrediction = async () => {
-      if (!userData || !user) return;
+      if (!userData) return;
 
       try {
         setLoading(true);
@@ -88,10 +106,10 @@ export default function PredictionResult() {
       }
     };
 
-    if (userData && user) {
+    if (userData) {
       fetchPrediction();
     }
-  }, [userData, user]);
+  }, [userData]);
 
   const formatDate = (dateString?: string | Date) => {
     if (!dateString) return '';
@@ -117,7 +135,16 @@ export default function PredictionResult() {
 
   const handleDetailedAnalysisClick = () => {
      if (!userData) return;
-    router.push(`/DetailedAnalysis`);
+     if (user) {
+        router.push(`/DetailedAnalysis`);
+     } else {
+        const params = new URLSearchParams({
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            dateOfBirth: userData.dateOfBirth,
+        });
+        router.push(`/DetailedAnalysis?${params.toString()}`);
+     }
   };
 
   const handleProfileClick = () => {
@@ -174,14 +201,16 @@ export default function PredictionResult() {
             <i className="ri-arrow-left-line text-white text-lg"></i>
           </button>
           
-          <div className="relative">
-            <button
-              onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
-            >
-              <i className="ri-user-line text-white text-lg"></i>
-            </button>
-          </div>
+          {user && (
+            <div className="relative">
+                <button
+                onClick={() => setShowProfileMenu(!showProfileMenu)}
+                className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
+                >
+                <i className="ri-user-line text-white text-lg"></i>
+                </button>
+            </div>
+          )}
         </div>
         
         {/* Title at bottom left */}
@@ -191,7 +220,7 @@ export default function PredictionResult() {
       </div>
 
       {/* Profile Menu Dropdown */}
-      {showProfileMenu && (
+      {showProfileMenu && user && (
         <div className="fixed top-16 right-4 w-56 bg-card/95 backdrop-blur-sm rounded-xl border border-border shadow-lg z-[9999]">
           <div className="p-3 border-b border-border">
             <div className="text-foreground font-medium text-sm capitalize">{userData.firstName} {userData.lastName}</div>
@@ -368,4 +397,13 @@ export default function PredictionResult() {
       </div>
     </div>
   );
+}
+
+
+export default function PredictionResult() {
+    return (
+        <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center"><p className="text-foreground">Loading...</p></div>}>
+            <PredictionResultContent />
+        </Suspense>
+    )
 }
