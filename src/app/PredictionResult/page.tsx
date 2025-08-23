@@ -14,6 +14,7 @@ import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getMessaging, getToken } from "firebase/messaging";
+import { Button } from '@/components/ui/button';
 
 function PredictionResultContent() {
   const [user, setUser] = useState<User | null>(null);
@@ -388,12 +389,12 @@ function PredictionResultContent() {
         </div>
 
         {/* Get Detailed Analysis Button */}
-        <button 
+        <Button 
           onClick={handleDetailedAnalysisClick}
-          className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg"
+          className="w-full bg-primary text-primary-foreground py-4 px-6 rounded-xl font-bold text-base hover:bg-primary/90 transition-all shadow-lg"
         >
           Get Detailed Analysis
-        </button>
+        </Button>
       </div>
     </div>
   );
