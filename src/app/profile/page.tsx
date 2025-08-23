@@ -7,12 +7,16 @@ import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/components/auth-provider';
 import { getUserData, updateUserProfile, UserProfile } from '@/services/user';
 import { Loader2 } from 'lucide-react';
+import { auth } from '@/lib/firebase';
+import { useRouter } from 'next/navigation';
+
 
 export default function ProfilePage() {
   const { user } = useAuth();
   const { theme, setTheme } = useTheme();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -66,6 +70,16 @@ export default function ProfilePage() {
       console.error("Failed to save profile:", error);
     } finally {
         setSaving(false);
+    }
+  };
+  
+  const handleLogout = async () => {
+    try {
+      await auth.signOut();
+      router.push('/'); // Redirect to home/login page after logout
+    } catch (error) {
+      console.error("Failed to log out:", error);
+      // Optionally, show an error message to the user
     }
   };
 
@@ -307,6 +321,14 @@ export default function ProfilePage() {
             </div>
             
             <div className="space-y-2">
+               <button 
+                type="button"
+                onClick={handleLogout}
+                className="w-full bg-red-500/20 hover:bg-red-500/30 text-red-400 py-2 px-4 rounded-lg text-sm font-medium transition-colors border border-red-500/50"
+              >
+                <i className="ri-logout-box-line mr-2"></i>
+                Logout
+              </button>
               <button 
                 type="button"
                 className="w-full bg-red-500/20 hover:bg-red-500/30 text-red-400 py-2 px-4 rounded-lg text-sm font-medium transition-colors border border-red-500/50"
