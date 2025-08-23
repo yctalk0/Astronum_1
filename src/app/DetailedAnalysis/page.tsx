@@ -148,11 +148,11 @@ function DetailedAnalysisContent() {
     const features: { [key: number]: string } = {
       1: "The Leader",
       2: "The Peacemaker",
-      3: "The Creative",
+      3: "The Creative Soul",
       4: "The Builder",
       5: "The Adventurer",
       6: "The Nurturer",
-      7: "The Seeker",
+      7: "The Inquisitive Mind",
       8: "The Achiever",
       9: "The Humanitarian"
     };
