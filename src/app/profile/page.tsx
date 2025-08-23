@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useTheme } from 'next-themes';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/components/auth-provider';
 import { getUserData, updateUserProfile, UserProfile } from '@/services/user';
@@ -9,6 +10,7 @@ import { Loader2 } from 'lucide-react';
 
 export default function ProfilePage() {
   const { user } = useAuth();
+  const { theme, setTheme } = useTheme();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -19,7 +21,6 @@ export default function ProfilePage() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [notifications, setNotifications] = useState(true);
-  const [theme, setTheme] = useState('dark');
   const [showSaveMessage, setShowSaveMessage] = useState(false);
   const [saving, setSaving] = useState(false);
 
