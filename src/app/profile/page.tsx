@@ -147,6 +147,8 @@ export default function ProfilePage() {
             setPasswordSuccess("Password updated successfully!");
             setTimeout(() => {
                 setShowPasswordDialog(false);
+                setNewPassword('');
+                setConfirmPassword('');
             }, 2000);
         } catch (error: any) {
             console.error("Password update error:", error);
@@ -169,14 +171,14 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Header */}
       <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
         <div className="flex items-center justify-between px-4 py-4">
           <Link href="/PredictionResult" className="w-10 h-10 flex items-center justify-center bg-card rounded-full">
-            <i className="ri-arrow-left-line text-foreground text-lg"></i>
+            <i className="ri-arrow-left-line text-lg"></i>
           </Link>
-          <h1 className="text-lg font-bold text-foreground">Profile Settings</h1>
+          <h1 className="text-lg font-bold">Profile Settings</h1>
           <div className="w-10"></div>
         </div>
       </div>
@@ -215,8 +217,8 @@ export default function ProfilePage() {
         <form onSubmit={handleSave} className="space-y-4">
           <div className="bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
             <div className="flex items-center mb-3">
-              <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center mr-3">
-                <i className="ri-user-line text-white text-sm"></i>
+              <div className="w-6 h-6 bg-blue-500/20 rounded-full flex items-center justify-center mr-3">
+                <i className="ri-user-line text-blue-400 text-sm"></i>
               </div>
               <h3 className="text-base font-semibold text-foreground">Personal Information</h3>
             </div>
@@ -293,8 +295,8 @@ export default function ProfilePage() {
           {/* Notification Settings */}
           <div className="bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
             <div className="flex items-center mb-3">
-              <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mr-3">
-                <i className="ri-notification-line text-white text-sm"></i>
+              <div className="w-6 h-6 bg-green-500/20 rounded-full flex items-center justify-center mr-3">
+                <i className="ri-notification-line text-green-400 text-sm"></i>
               </div>
               <h3 className="text-base font-semibold text-foreground">Notifications</h3>
             </div>
@@ -323,8 +325,8 @@ export default function ProfilePage() {
           {/* App Preferences */}
           <div className="bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
             <div className="flex items-center mb-3">
-              <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center mr-3">
-                <i className="ri-settings-line text-white text-sm"></i>
+              <div className="w-6 h-6 bg-purple-500/20 rounded-full flex items-center justify-center mr-3">
+                <i className="ri-settings-line text-purple-400 text-sm"></i>
               </div>
               <h3 className="text-base font-semibold text-foreground">App Preferences</h3>
             </div>
@@ -361,8 +363,8 @@ export default function ProfilePage() {
           {/* Privacy & Security */}
           <div className="bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
             <div className="flex items-center mb-3">
-              <div className="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center mr-3">
-                <i className="ri-shield-line text-white text-sm"></i>
+              <div className="w-6 h-6 bg-red-500/20 rounded-full flex items-center justify-center mr-3">
+                <i className="ri-shield-line text-red-400 text-sm"></i>
               </div>
               <h3 className="text-base font-semibold text-foreground">Privacy & Security</h3>
             </div>
@@ -430,7 +432,7 @@ export default function ProfilePage() {
             <Button
               type="submit"
               disabled={saving}
-              className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground py-3 px-6 rounded-xl font-bold text-base hover:opacity-90 transition-all shadow-lg disabled:opacity-50"
+              className="w-full bg-primary text-primary-foreground py-3 px-6 rounded-xl font-bold text-base hover:bg-primary/90 transition-all shadow-lg disabled:opacity-50"
             >
               {saving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <i className="ri-save-line mr-2"></i>}
               {saving ? 'Saving...' : 'Save Changes'}
