@@ -33,7 +33,8 @@ export default function PredictionChart({ predictions = {} }: PredictionChartPro
   return (
     <div className="space-y-4">
       {categories.map((category) => {
-        const percentage = predictions[category.key] || 0;
+        const originalPercentage = predictions[category.key] || 0;
+        const displayPercentage = Math.max(3, originalPercentage);
         const isCreativity = category.key === 'creativity';
         const barColor = isCreativity ? category.color : category.color;
 
@@ -45,7 +46,7 @@ export default function PredictionChart({ predictions = {} }: PredictionChartPro
                 <div
                   className="h-2 rounded-full transition-all ease-out"
                   style={{ 
-                    width: rendered ? `${percentage}%` : '0%',
+                    width: rendered ? `${displayPercentage}%` : '0%',
                     background: barColor,
                     boxShadow: isCreativity ? '0 0 8px #EC489980' : `0 0 8px ${category.color}80`,
                     transitionDuration: '1700ms'
@@ -53,7 +54,7 @@ export default function PredictionChart({ predictions = {} }: PredictionChartPro
                 ></div>
               </div>
             </div>
-            <div className="w-12 text-sm font-semibold text-foreground text-right">{percentage}%</div>
+            <div className="w-12 text-sm font-semibold text-foreground text-right">{originalPercentage}%</div>
           </div>
         );
       })}
