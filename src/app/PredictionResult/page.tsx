@@ -156,12 +156,11 @@ export default function PredictionResult() {
       {/* Top Banner Image */}
       <div className="relative h-48 w-full">
         <Image 
-          src="https://firebasestorage.googleapis.com/v0/b/numero-9f5fa.appspot.com/o/1.jpg?alt=media&token=e69a9128-2997-478a-9c33-95494d127525"
+          src="/assets/images/image.jpg"
           alt="Numerology Banner"
           fill
           style={{objectFit: 'cover'}}
           className="object-cover w-full h-full"
-          data-ai-hint="mystical abstract"
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
