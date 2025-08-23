@@ -2,7 +2,7 @@
 'use client';
 
 import { useMemo, useEffect, useState, Suspense } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter }_from_ 'next/navigation';
 import { calculateExpressionNumber, calculateLifePathNumber, calculatePsychicNumber } from '@/lib/numerology';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
@@ -502,3 +502,5 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
+
+    
