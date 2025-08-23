@@ -224,7 +224,7 @@ const planetToNumber: Record<Planet, number> = {
   Saturn: 8,
 };
 
-// Based on Hora system, starts from sunrise (approx 6 AM)
+// Chaldean Hora Order
 const horaOrder: Planet[] = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];
 
 const getHoraPlanet = (date: Date, hour: number): Planet => {
