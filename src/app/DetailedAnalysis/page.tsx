@@ -207,21 +207,21 @@ function DetailedAnalysisContent() {
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-muted rounded-xl p-3 text-center">
-              <div className="text-xs text-muted-foreground mb-1">Moolank (Birth Number)</div>
+              <div className="text-xs text-muted-foreground mb-1">Birth Number</div>
               <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-2">
                 <span className="text-primary-foreground font-bold text-lg">{analysis.psychicNumber}</span>
               </div>
               <div className="text-xs text-foreground font-medium">{getNumberFeature(analysis.psychicNumber)}</div>
             </div>
             <div className="bg-muted rounded-xl p-3 text-center">
-              <div className="text-xs text-muted-foreground mb-1">Bhagyank (Destiny Number)</div>
+              <div className="text-xs text-muted-foreground mb-1">Destiny Number</div>
               <div className="w-12 h-12 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-full flex items-center justify-center mx-auto mb-2">
                 <span className="text-primary-foreground font-bold text-lg">{analysis.lifePathNumber}</span>
               </div>
               <div className="text-xs text-foreground font-medium">{getNumberFeature(analysis.lifePathNumber)}</div>
             </div>
             <div className="bg-muted rounded-xl p-3 text-center">
-              <div className="text-xs text-muted-foreground mb-1">Namank (Name Number)</div>
+              <div className="text-xs text-muted-foreground mb-1">Name Number</div>
               <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-rose-500 rounded-full flex items-center justify-center mx-auto mb-2">
                 <span className="text-primary-foreground font-bold text-lg">{analysis.expressionNumber}</span>
               </div>
@@ -483,7 +483,3 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
-
-    
-
-    
