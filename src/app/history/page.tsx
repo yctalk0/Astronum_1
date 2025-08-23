@@ -428,24 +428,6 @@ export default function ReadingHistoryPage() {
           </div>
         )}
 
-        {/* Quick Actions */}
-        <div className="mt-6 bg-card backdrop-blur-sm rounded-2xl p-4 border border-border">
-          <h3 className="text-foreground font-semibold mb-3 text-sm">Quick Actions</h3>
-          <div className="grid grid-cols-2 gap-3">
-            <Link 
-              href="/"
-              className="flex items-center justify-center bg-primary hover:bg-primary/90 rounded-lg p-3 text-sm text-primary-foreground font-medium transition-colors"
-            >
-              <i className="ri-add-line mr-2"></i>
-              New Reading
-            </Link>
-            <button className="flex items-center justify-center bg-muted hover:bg-muted/80 rounded-lg p-3 text-sm text-foreground font-medium transition-colors">
-              <i className="ri-download-line mr-2"></i>
-              Export Data
-            </button>
-          </div>
-        </div>
-
         {/* Insights Tip */}
         <div className="mt-4 bg-blue-500/10 backdrop-blur-sm rounded-2xl p-4 border border-blue-500/30">
           <div className="flex items-start space-x-3">
