@@ -1,5 +1,5 @@
 
-import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, query, where, getDocs, orderBy, limit } from "firebase/firestore"; 
+import { doc, setDoc, getDoc, serverTimestamp, updateDoc, collection, query, where, getDocs, orderBy, limit, onSnapshot, Unsubscribe } from "firebase/firestore"; 
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { db, storage } from "@/lib/firebase";
 import { DailyPredictionOutput } from "@/ai/flows/schemas";
@@ -23,6 +23,19 @@ export interface ReadingHistoryItem extends DailyPredictionOutput {
     date: string; // YYYY-MM-DD
     userId: string;
     createdAt: any;
+}
+
+export interface Notification {
+    id: string;
+    userId: string;
+    type: 'daily' | 'insight' | 'reminder' | 'achievement' | 'tip' | 'update' | 'general';
+    title: string;
+    message: string;
+    read: boolean;
+    createdAt: any; // Firestore serverTimestamp
+    link?: string; // Optional link to navigate to
+    icon?: string; // e.g., 'ri-magic-line'
+    color?: string; // e.g., 'bg-purple-500'
 }
 
 
@@ -80,6 +93,14 @@ export async function saveReadingToHistory(userId: string, prediction: DailyPred
             ...prediction,
             createdAt: serverTimestamp()
         });
+
+        // Create a notification for the new reading
+        await createNotification(userId, {
+            type: 'daily',
+            title: 'Your Daily Prediction is Ready',
+            message: `Find out what the numbers have in store for you today.`,
+            link: '/PredictionResult'
+        });
     }
 }
 
@@ -94,4 +115,49 @@ export async function getReadingHistory(userId: string): Promise<ReadingHistoryI
     });
     
     return history;
+}
+
+
+// --- Notifications ---
+
+export function onNotificationsUpdate(userId: string, callback: (notifications: Notification[]) => void): Unsubscribe {
+    const notificationsRef = collection(db, `NumerologyUsers/${userId}/notifications`);
+    const q = query(notificationsRef, orderBy("createdAt", "desc"), limit(50));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        const notifications: Notification[] = [];
+        querySnapshot.forEach((doc) => {
+            notifications.push({ id: doc.id, ...doc.data() } as Notification);
+        });
+        callback(notifications);
+    });
+
+    return unsubscribe;
+}
+
+export async function createNotification(userId: string, data: Omit<Notification, 'id' | 'userId' | 'createdAt' | 'read'>): Promise<void> {
+    const notificationRef = doc(collection(db, `NumerologyUsers/${userId}/notifications`));
+    await setDoc(notificationRef, {
+        ...data,
+        userId: userId,
+        read: false,
+        createdAt: serverTimestamp()
+    });
+}
+
+export async function markNotificationAsRead(userId: string, notificationId: string): Promise<void> {
+    const notificationRef = doc(db, `NumerologyUsers/${userId}/notifications`, notificationId);
+    await updateDoc(notificationRef, { read: true });
+}
+
+export async function markAllNotificationsAsRead(userId: string): Promise<void> {
+    const notificationsRef = collection(db, `NumerologyUsers/${userId}/notifications`);
+    const q = query(notificationsRef, where("read", "==", false));
+    const querySnapshot = await getDocs(q);
+
+    const batch = querySnapshot.docs.map(document => 
+        updateDoc(document.ref, { read: true })
+    );
+
+    await Promise.all(batch);
 }
