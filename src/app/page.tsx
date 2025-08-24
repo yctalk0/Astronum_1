@@ -67,7 +67,7 @@ export default function UserForm() {
     });
 
     return () => unsubscribe();
-  }, [router]);
+  }, [router, auth]);
 
   useEffect(() => {
     if (authLoading || step === 2) return; 
