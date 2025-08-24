@@ -29,7 +29,7 @@ function PredictionResultContent() {
   // Extract params outside of useEffect
   const guestFirstName = searchParams.get('firstName');
   const guestLastName = searchParams.get('lastName');
-  const guestDateOfBirth = search_params.get('dateOfBirth');
+  const guestDateOfBirth = searchParams.get('dateOfBirth');
 
 
   useEffect(() => {
@@ -445,4 +445,5 @@ export default function PredictionResult() {
     )
 }
 
+    
     
