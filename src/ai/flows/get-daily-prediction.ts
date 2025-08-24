@@ -62,6 +62,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
     // 5) Lucky Numbers
     const reduceNumberStrict = (n: number) => {
         let current = n;
+        // Also reduce master numbers for daily lucky numbers
         while (current > 9) {
             current = String(current).split('').reduce((acc, digit) => acc + parseInt(digit, 10), 0);
         }
