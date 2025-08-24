@@ -7,6 +7,9 @@ import { ThemeProvider } from '@/components/theme-provider';
 export const metadata: Metadata = {
   title: 'Astronum',
   description: 'A numerology app to discover your core numbers.',
+  icons: {
+    icon: '/assets/images/logo.png',
+  },
 };
 
 export default function RootLayout({
