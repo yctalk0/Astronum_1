@@ -12,7 +12,7 @@ import { DailyPredictionInputSchema, DailyPredictionOutputSchema } from './schem
 import { 
     generateFullNumerologyReport,
     generateAuspiciousTimings,
-    reduceNumber
+    reduceNumber as baseReduceNumber
 } from '@/lib/numerology';
 import { z } from 'zod';
 
@@ -79,6 +79,16 @@ export const getDailyPredictionFlow = ai.defineFlow(
     const today = new Date();
 
     const report = generateFullNumerologyReport(dateOfBirth, firstName, today);
+
+    const reduceNumberStrict = (num: number): number => {
+        let currentNum = num;
+        while (currentNum > 9) {
+            currentNum = String(currentNum)
+            .split('')
+            .reduce((acc, digit) => acc + parseInt(digit, 10), 0);
+        }
+        return currentNum;
+    }
     
     // Chaldean friendly numbers map
     const friendlyMap: Record<number, number[]> = {
@@ -94,7 +104,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
     };
 
     const luckyNumberSet = new Set<number>();
-    const reducedUniversalDay = reduceNumber(report.todaysVibration.total);
+    const reducedUniversalDay = reduceNumberStrict(report.todaysVibration.total);
     
     // 1. Universal Day Number
     luckyNumberSet.add(reducedUniversalDay);
@@ -112,7 +122,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
     (friendlyMap[report.expressionNumber] || []).forEach(n => luckyNumberSet.add(n));
 
     const uniqueLuckyNumbers = Array.from(luckyNumberSet)
-      .map(num => reduceNumber(num))
+      .map(num => reduceNumberStrict(num))
       .filter((value, index, self) => self.indexOf(value) === index) // Re-check for uniqueness after reduction
       .slice(0, 5);
 
@@ -133,7 +143,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
     const luckyColorsResult: {name: string, hex: string}[] = [];
 
     const addColors = (num: number) => {
-        const colors = planetColorMap[reduceNumber(num)];
+        const colors = planetColorMap[baseReduceNumber(num)];
         if (colors) {
             colors.forEach(color => {
                 if (!colorSet.has(color.name)) {
@@ -191,5 +201,3 @@ export const getDailyPredictionFlow = ai.defineFlow(
     };
   }
 );
-
-    
