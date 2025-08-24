@@ -218,6 +218,34 @@ function PredictionResultContent() {
 
   return (
     <div className="min-h-screen bg-background text-foreground">
+      {/* Header */}
+      <div className="sticky top-0 left-0 right-0 flex items-center justify-between px-4 py-4 z-20 bg-background/80 backdrop-blur-sm border-b border-border">
+        <button
+          onClick={onBack}
+          className="w-10 h-10 flex items-center justify-center bg-card rounded-full"
+        >
+          <i className="ri-arrow-left-line text-foreground text-lg"></i>
+        </button>
+        
+        <div className="flex items-center gap-2">
+            <Image src="/assets/images/logo.png" alt="Astronum Logo" width={24} height={24} />
+            <h1 className="text-lg font-bold text-foreground">Astronum</h1>
+        </div>
+
+        {user ? (
+          <div className="relative">
+              <button
+              onClick={() => setShowProfileMenu(!showProfileMenu)}
+              className="w-10 h-10 flex items-center justify-center bg-card rounded-full"
+              >
+              <i className="ri-user-line text-foreground text-lg"></i>
+              </button>
+          </div>
+        ) : (
+          <div className="w-10 h-10"></div>
+        )}
+      </div>
+
       {/* Top Banner Image */}
       <div className="relative h-48 w-full">
         <Image 
@@ -229,34 +257,6 @@ function PredictionResultContent() {
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
-        
-        {/* Header overlay on banner */}
-        <div className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 py-4 z-20">
-          <button
-            onClick={onBack}
-            className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
-          >
-            <i className="ri-arrow-left-line text-white text-lg"></i>
-          </button>
-          
-          <div className="flex items-center gap-2">
-              <Image src="/assets/images/logo.png" alt="Astronum Logo" width={24} height={24} />
-              <h1 className="text-lg font-bold text-white">Astronum</h1>
-          </div>
-
-          {user ? (
-            <div className="relative">
-                <button
-                onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
-                >
-                <i className="ri-user-line text-white text-lg"></i>
-                </button>
-            </div>
-          ) : (
-            <div className="w-10 h-10"></div>
-          )}
-        </div>
       </div>
 
       {/* Profile Menu Dropdown */}
@@ -446,4 +446,6 @@ export default function PredictionResult() {
 }
 
     
+    
+
     
