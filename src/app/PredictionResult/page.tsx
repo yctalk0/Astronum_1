@@ -334,9 +334,6 @@ function PredictionResultContent() {
         <div className="bg-card backdrop-blur-sm rounded-2xl p-6 mb-4 border border-border">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-base font-semibold text-foreground">Today's mood prediction as per Numerology</h3>
-            <button className="text-muted-foreground hover:text-foreground">
-              <i className="ri-close-line text-lg"></i>
-            </button>
           </div>
           <PredictionChart predictions={prediction.predictions} />
         </div>
@@ -445,3 +442,5 @@ export default function PredictionResult() {
         </Suspense>
     )
 }
+
+    
