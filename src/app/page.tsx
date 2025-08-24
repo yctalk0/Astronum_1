@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2 } from 'lucide-react';
+import Image from 'next/image';
 
 // Extend the Window interface
 declare global {
@@ -227,18 +228,7 @@ export default function UserForm() {
       <Card className="w-full max-w-md bg-card">
         <CardHeader className="text-center">
             <div className="flex justify-center items-center gap-2">
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    className="w-8 h-8 text-primary"
-                    >
-                    <path
-                        fillRule="evenodd"
-                        d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25ZM12.75 6a.75.75 0 0 0-1.5 0v6c0 .414.336.75.75.75h6a.75.75 0 0 0 0-1.5h-5.25V6Z"
-                        clipRule="evenodd"
-                    />
-                </svg>
+                <Image src="/assets/images/logo.png" alt="Astronum Logo" width={32} height={32} />
                 <CardTitle className="text-2xl font-headline">Astronum</CardTitle>
             </div>
             <CardDescription className="font-body">please provide the correct details for Numerology results</CardDescription>
