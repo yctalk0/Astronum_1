@@ -49,7 +49,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
     // 4) Mapping
     const planetData = {
         1: { planet: 'Sun', traits: 'initiative, leadership, visibility', triad: [1, 4, 7], colors: ['Red', 'Gold'] },
-        2: { planet: 'Moon', traits: 'sensitivity, support, bonding', triad: [2, 7, 11], colors: ['White', 'Light Blue'] },
+        2: { planet: 'Moon', traits: 'sensitivity, support, bonding', triad: [2, 7, 2], colors: ['White', 'Light Blue'] },
         3: { planet: 'Jupiter', traits: 'learning, expansion, creativity, optimism', triad: [3, 6, 9], colors: ['Yellow', 'Gold'] },
         4: { planet: 'Rahu/Uranus', traits: 'order, systems, realism, work ethic', triad: [1, 4, 7], colors: ['Blue', 'Grey'] },
         5: { planet: 'Mercury', traits: 'communication, movement, adaptability', triad: [5, 1, 3], colors: ['Green'] },
@@ -60,11 +60,20 @@ export const getDailyPredictionFlow = ai.defineFlow(
     };
 
     // 5) Lucky Numbers
-    const yourTriad = planetData[destinyNumber as keyof typeof planetData].triad;
-    const dayTriad = planetData[universalDay as keyof typeof planetData].triad;
-    const personalDayTriad = planetData[personalDay as keyof typeof planetData].triad;
+    const reduceNumberStrict = (n: number) => {
+        let current = n;
+        while (current > 9) {
+            current = String(current).split('').reduce((acc, digit) => acc + parseInt(digit, 10), 0);
+        }
+        return current;
+    };
+
+    const yourTriad = planetData[destinyNumber as keyof typeof planetData].triad.map(reduceNumberStrict);
+    const dayTriad = planetData[universalDay as keyof typeof planetData].triad.map(reduceNumberStrict);
+    const personalDayTriad = planetData[personalDay as keyof typeof planetData].triad.map(reduceNumberStrict);
+    
     const mergedTriad = [...new Set([...yourTriad, ...dayTriad, ...personalDayTriad])];
-    const luckyNumbers = mergedTriad.sort().slice(0, 4);
+    const luckyNumbers = mergedTriad.sort((a, b) => a - b).slice(0, 4);
 
     // 6) Lucky Colors
     const yourColors = planetData[destinyNumber as keyof typeof planetData].colors;
