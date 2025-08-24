@@ -111,7 +111,11 @@ export const getDailyPredictionFlow = ai.defineFlow(
     (friendlyMap[report.psychicNumber] || []).forEach(n => luckyNumberSet.add(n));
     (friendlyMap[report.expressionNumber] || []).forEach(n => luckyNumberSet.add(n));
 
-    const uniqueLuckyNumbers = Array.from(luckyNumberSet).slice(0, 5);
+    const uniqueLuckyNumbers = Array.from(luckyNumberSet)
+      .map(num => reduceNumber(num))
+      .filter((value, index, self) => self.indexOf(value) === index) // Re-check for uniqueness after reduction
+      .slice(0, 5);
+
 
     const planetColorMap: Record<number, {name: string, hex: string}[]> = {
         1: [{ name: 'Orange', hex: '#FFA500' }, { name: 'Red', hex: '#FF0000' }, { name: 'Gold', hex: '#FFD700' }], // Sun
