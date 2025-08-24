@@ -20,6 +20,7 @@ export default function LoginPage() {
   const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const router = useRouter();
   const auth = getAuth(app);
 
@@ -101,7 +102,7 @@ export default function LoginPage() {
             />
             <button
               onClick={handleSendOtp}
-              disabled={loading}
+              disabled={loading || !acceptedTerms}
               className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg font-bold hover:bg-blue-700 transition-all disabled:opacity-50"
             >
               {loading ? 'Sending OTP...' : 'Send OTP'}
@@ -118,13 +119,32 @@ export default function LoginPage() {
             />
             <button
               onClick={handleVerifyOtp}
-              disabled={loading}
+              disabled={loading || !acceptedTerms}
               className="w-full bg-green-600 text-white py-2 px-4 rounded-lg font-bold hover:bg-green-700 transition-all disabled:opacity-50"
             >
               {loading ? 'Verifying...' : 'Verify OTP'}
             </button>
           </div>
         )}
+        <div className="flex items-center mt-4">
+          <input
+            type="checkbox"
+            id="terms"
+            checked={acceptedTerms}
+            onChange={(e) => setAcceptedTerms(e.target.checked)}
+            className="h-4 w-4 text-blue-600 bg-gray-700 border-gray-600 rounded focus:ring-blue-500"
+          />
+          <label htmlFor="terms" className="ml-2 text-sm text-gray-400">
+            I accept the{' '}
+            <a href="/terms-of-service" className="text-blue-500 hover:underline">
+              Terms and Conditions
+            </a>{' '}
+            and{' '}
+            <a href="/privacy-policy" className="text-blue-500 hover:underline">
+              Privacy Policy
+            </a>
+          </label>
+        </div>
         <div id="recaptcha-container" className="mt-4"></div>
       </div>
     </div>

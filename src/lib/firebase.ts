@@ -23,19 +23,19 @@ function initializeFirebaseApp(): FirebaseApp {
   const app = initializeApp(firebaseConfig);
 
   if (typeof window !== 'undefined') {
-    // Enable debug token for development
-    (self as any).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-    
-    getAnalytics(app);
-    
-    try {
+    const isProduction = process.env.NODE_ENV === 'production';
+
+    if (isProduction) {
       initializeAppCheck(app, {
         provider: new ReCaptchaV3Provider(process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!),
         isTokenAutoRefreshEnabled: true
       });
-    } catch (error) {
-      console.error("Error during App Check setup:", error);
+    } else {
+      // Enable debug token for development
+      (self as any).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
     }
+    
+    getAnalytics(app);
   }
   
   return app;

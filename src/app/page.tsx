@@ -4,6 +4,7 @@
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, ConfirmationResult } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { saveUserData, getUserData } from '@/services/user';
@@ -11,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2 } from 'lucide-react';
 
 // Extend the Window interface
@@ -30,6 +32,7 @@ export default function UserForm() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
   const [otp, setOtp] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   
   const [step, setStep] = useState(1);
   const [error, setError] = useState<string | null>(null);
@@ -189,19 +192,6 @@ export default function UserForm() {
         setStep(step - 1);
       }
   };
-  
-  const handleSkipVerification = () => {
-    if (!isStep1Valid) {
-        setError("Please fill in all the details before skipping.");
-        return;
-    }
-    const params = new URLSearchParams({
-        firstName,
-        lastName,
-        dateOfBirth,
-    });
-    router.push(`/PredictionResult?${params.toString()}`);
-  };
 
 
   if (authLoading) {
@@ -298,18 +288,29 @@ export default function UserForm() {
                     className="appearance-none"
                   />
                 </div>
-                <div className="text-center">
-                    <Button
-                        variant="link"
-                        onClick={handleSkipVerification}
-                        className="text-muted-foreground"
-                    >
-                        Skip for now
-                    </Button>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="terms" 
+                    checked={acceptedTerms}
+                    onCheckedChange={(checked) => setAcceptedTerms(checked as boolean)}
+                  />
+                  <label
+                    htmlFor="terms"
+                    className="text-sm text-muted-foreground leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    I accept the{' '}
+                    <Link href="/terms-of-service" className="text-primary hover:underline">
+                      Terms and Conditions
+                    </Link>{' '}
+                    and{' '}
+                    <Link href="/privacy-policy" className="text-primary hover:underline">
+                      Privacy Policy
+                    </Link>
+                  </label>
                 </div>
                 <Button
                   onClick={handleNextStep}
-                  disabled={!isStep1Valid || loading}
+                  disabled={!isStep1Valid || loading || !acceptedTerms}
                   className="w-full"
                 >
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -372,5 +373,3 @@ export default function UserForm() {
     </div>
   );
 }
-
-    

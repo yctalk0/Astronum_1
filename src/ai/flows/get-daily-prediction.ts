@@ -19,40 +19,6 @@ import {
 } from '@/lib/numerology';
 import { z } from 'zod';
 
-const predictionPrompt = ai.definePrompt({
-    name: 'dailyPredictionPrompt',
-    input: { schema: z.object({
-        report: z.any(),
-        luckyNumbers: z.array(z.number()),
-        luckyColorNames: z.string(),
-    }) },
-    output: { schema: z.object({
-        favorableActivities: z.string().describe("A detailed paragraph of favorable activities for today. It should be derived by first identifying the main theme from the day's reduced Universal Number (e.g., 4 for structure) and then blending it with the user's core numbers (Moolank and Namank). For example, for a user with Moolank 3 (creativity) and Namank 6 (relationships) on a 4-day, the advice should focus on applying structure to creative tasks, organizing home life, or planning finances."),
-        todaysFocus: z.string().describe("A concise, actionable focus sentence for the day."),
-        predictionText: z.string().describe("A short, engaging summary of the day's prediction, suitable for a notification or quick overview."),
-    }) },
-    prompt: `You are an expert numerologist. Based on the following numerology report, generate a detailed paragraph for favorable activities, a concise 'Today's Focus' sentence, and a short 'Prediction Text' summary.
-
-Numerology Report:
-- Psychic Number: {{{report.core.psychic}}}
-- Destiny Number: {{{report.core.destiny}}}
-- Universal Day: {{{report.cycles.universalDay}}}
-- Personal Day: {{{report.cycles.personalDay}}}
-- Personal Month: {{{report.cycles.personalMonth}}}
-- Personal Year: {{{report.cycles.personalYear}}}
-
-Lucky Elements:
-- Lucky Numbers: {{{luckyNumbers}}}
-- Lucky Colors: {{{luckyColorNames}}}
-
-Instructions:
-1.  **Favorable Activities**: "Ground creative ideas (3) with structure (4) and reflection (7)."
-2.  **Today's Focus**: "Ground your creative ideas into reality. Structure + reflection = progress."
-3.  **Prediction Text**: Write a brief, engaging summary (2-3 sentences) of the day's outlook. This should be suitable for a push notification and entice the user to view the full details.
-`,
-});
-
-
 // This is the Genkit flow definition that the API route will run
 export const getDailyPredictionFlow = ai.defineFlow(
   {
@@ -61,7 +27,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
     outputSchema: DailyPredictionOutputSchema,
   },
   async (input: z.infer<typeof DailyPredictionInputSchema>) => {
-    const { dateOfBirth, firstName } = input;
+    const { dateOfBirth } = input;
     const today = new Date();
     const dob = new Date(dateOfBirth);
 
@@ -94,20 +60,29 @@ export const getDailyPredictionFlow = ai.defineFlow(
     };
 
     // 5) Lucky Numbers
-    const yourTriad = planetData[psychicNumber as keyof typeof planetData].triad;
+    const yourTriad = planetData[destinyNumber as keyof typeof planetData].triad;
     const dayTriad = planetData[universalDay as keyof typeof planetData].triad;
-    const luckyNumbers = [...new Set([...yourTriad, ...dayTriad])].slice(0, 4);
+    const personalDayTriad = planetData[personalDay as keyof typeof planetData].triad;
+    const mergedTriad = [...new Set([...yourTriad, ...dayTriad, ...personalDayTriad])];
+    const luckyNumbers = mergedTriad.sort().slice(0, 4);
 
     // 6) Lucky Colors
-    const yourColors = planetData[psychicNumber as keyof typeof planetData].colors;
+    const yourColors = planetData[destinyNumber as keyof typeof planetData].colors;
     const dayColors = planetData[universalDay as keyof typeof planetData].colors;
-    const luckyColors = [...new Set([...yourColors, ...dayColors])].slice(0, 3);
+    const personalDayColors = planetData[personalDay as keyof typeof planetData].colors;
+    const luckyColors = [...new Set([...yourColors, ...dayColors, ...personalDayColors])].slice(0, 3);
 
     // 9) Percentages
     const traitProfiles = {
         1: { health: .75, energy: .90, money: .75, love: .65, emotions: .65, intuition: .65, mind: .80, job: .85, creativity: .70 },
+        2: { health: .70, energy: .75, money: .70, love: .85, emotions: .90, intuition: .80, mind: .70, job: .65, creativity: .75 },
         3: { health: .70, energy: .80, money: .65, love: .70, emotions: .70, intuition: .75, mind: .85, job: .70, creativity: .95 },
-        7: { health: .65, energy: .60, money: .60, love: .60, emotions: .80, intuition: .90, mind: .80, job: .65, creativity: .75 }
+        4: { health: .80, energy: .70, money: .70, love: .60, emotions: .60, intuition: .60, mind: .75, job: .80, creativity: .60 },
+        5: { health: .85, energy: .85, money: .80, love: .80, emotions: .75, intuition: .75, mind: .90, job: .85, creativity: .85 },
+        6: { health: .75, energy: .75, money: .85, love: .95, emotions: .85, intuition: .80, mind: .75, job: .70, creativity: .80 },
+        7: { health: .65, energy: .60, money: .60, love: .60, emotions: .80, intuition: .90, mind: .80, job: .65, creativity: .75 },
+        8: { health: .85, energy: .65, money: .75, love: .60, emotions: .60, intuition: .70, mind: .70, job: .80, creativity: .60 },
+        9: { health: .80, energy: .95, money: .70, love: .70, emotions: .70, intuition: .60, mind: .70, job: .90, creativity: .85 }
     };
 
     const percentages = {
@@ -116,7 +91,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
         money: 0,
         love: 0,
         emotions: 0,
-        intuition: 0,
+        intuition:.80,
         mind: 0,
         job: 0,
         creativity: 0,
@@ -135,17 +110,25 @@ export const getDailyPredictionFlow = ai.defineFlow(
         );
         percentages[aspect as keyof typeof percentages] = Math.round(score);
     });
-    
-    const luckyColorNames = luckyColors.join(' and ');
-    const { output } = await predictionPrompt({ report, luckyNumbers, luckyColorNames });
+
+    const favorableActivities = [
+        "Plan & organize tasks",
+        "Meditation or breathwork",
+        "Creative writing/brainstorming",
+        "Avoid impulsive spending"
+    ];
+
+    const todaysFocus = "Ground your creativity with structure and calm reflection.";
+
+    const predictionText = `Today's energy encourages you to blend your creative impulses with practical planning. A structured approach will help you make the most of your innovative ideas.`;
 
     return {
       luckyNumbers,
       luckyColors: luckyColors.map(name => ({ name, hex: '' })), // Placeholder for hex
-      favorableActivities: output!.favorableActivities,
-      todaysFocus: output!.todaysFocus,
+      favorableActivities: favorableActivities.join(', '),
+      todaysFocus,
       auspiciousTiming: "10:00–12:00 and 15:00–17:00", // Placeholder
-      predictionText: output!.predictionText,
+      predictionText,
       predictions: percentages,
     };
   }
