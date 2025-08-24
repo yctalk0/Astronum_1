@@ -8,7 +8,7 @@
 export function REDUCE(n: number): number {
   let currentNum = n;
   // Master numbers 11, 22 are not reduced in some systems, but for this app we will reduce them.
-  while (currentNum > 9) {
+  while (currentNum > 9 && currentNum !== 11 && currentNum !== 22) {
     currentNum = String(currentNum)
       .split('')
       .reduce((acc, digit) => acc + parseInt(digit, 10), 0);
