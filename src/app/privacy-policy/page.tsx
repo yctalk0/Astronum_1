@@ -11,7 +11,7 @@ export default function PrivacyPolicyPage() {
       <div className="sticky top-0 z-50 bg-gray-900/95 backdrop-blur-sm border-b border-gray-700/50">
         <div className="flex items-center justify-between px-4 py-4">
           <button 
-            onClick={() => router.back()}
+            onClick={() => router.push('/')}
             className="w-10 h-10 flex items-center justify-center bg-gray-800 rounded-full"
           >
             <i className="ri-arrow-left-line text-white text-lg"></i>
