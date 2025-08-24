@@ -45,16 +45,30 @@ export function calculateLifePathNumber(dob: Date | string): number {
   return reduceNumber(total);
 }
 
+const chaldeanValues: { [key: string]: number } = {
+    a: 1, i: 1, j: 1, q: 1, y: 1,
+    b: 2, k: 2, r: 2,
+    g: 3, l: 3, s: 3,
+    d: 4, m: 4, t: 4,
+    e: 5, h: 5, n: 5, x: 5,
+    u: 6, v: 6, w: 6,
+    o: 7, z: 7,
+    f: 8, p: 8,
+};
+
 /**
  * Calculates the Expression Number from a name.
- * (This is a placeholder and should be implemented with actual Chaldean logic)
  * @param name The full name string.
  * @returns The Expression Number.
  */
 export function calculateExpressionNumber(name: string): number {
-  // Placeholder logic - replace with actual calculation
-  const value = name.length % 9 + 1;
-  return value;
+  const nameValue = name
+    .toLowerCase()
+    .split('')
+    .reduce((acc, char) => {
+      return acc + (chaldeanValues[char] || 0);
+    }, 0);
+  return reduceNumber(nameValue);
 }
 
 
