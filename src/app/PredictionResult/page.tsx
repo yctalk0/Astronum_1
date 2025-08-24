@@ -3,7 +3,7 @@
 
 import { useMemo, useState, useEffect, Suspense } from 'react';
 import PredictionChart from '../PredictionChart/page';
-import { generateFullNumerologyReport } from '@/lib/numerology';
+import { calculatePsychicNumber, calculateLifePathNumber } from '@/lib/numerology';
 import { getDailyPredictionFlow } from '@/ai/flows/get-daily-prediction';
 import { DailyPredictionOutput } from '@/ai/flows/schemas';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 function PredictionResultContent() {
   const [user, setUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<UserProfile | null>(null);
-  const [numerologyReport, setNumerologyReport] = useState<any | null>(null);
+  const [numerologyReport, setNumerologyReport] = useState<{ psychicNumber: number; lifePathNumber: number; } | null>(null);
   const [prediction, setPrediction] = useState<DailyPredictionOutput | null>(null);
   const [loading, setLoading] = useState(true);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -103,8 +103,9 @@ function PredictionResultContent() {
         } else {
           try {
             setLoading(true);
-            const report = generateFullNumerologyReport(userData.dateOfBirth, userData.firstName, new Date());
-            setNumerologyReport(report);
+            const psychicNumber = calculatePsychicNumber(userData.dateOfBirth);
+            const lifePathNumber = calculateLifePathNumber(userData.dateOfBirth);
+            setNumerologyReport({ psychicNumber, lifePathNumber });
     
             const result = await getDailyPredictionFlow({
               dateOfBirth: userData.dateOfBirth,
@@ -138,8 +139,9 @@ function PredictionResultContent() {
       };
   
       if (userData) {
-          const report = generateFullNumerologyReport(userData.dateOfBirth, userData.firstName, new Date());
-          setNumerologyReport(report);
+          const psychicNumber = calculatePsychicNumber(userData.dateOfBirth);
+          const lifePathNumber = calculateLifePathNumber(userData.dateOfBirth);
+          setNumerologyReport({ psychicNumber, lifePathNumber });
           fetchPrediction();
       }
   }, [userData, user]);

@@ -1,4 +1,3 @@
-
 'use server';
 
 /**
@@ -10,9 +9,13 @@
 import { ai } from '@/ai/genkit';
 import { DailyPredictionInputSchema, DailyPredictionOutputSchema } from './schemas';
 import { 
-    generateFullNumerologyReport,
-    generateAuspiciousTimings,
-    reduceNumber as baseReduceNumber
+    REDUCE,
+    calculatePsychicNumber,
+    calculateLifePathNumber,
+    calculateUniversalDay,
+    calculatePersonalYear,
+    calculatePersonalMonth,
+    calculatePersonalDay
 } from '@/lib/numerology';
 import { z } from 'zod';
 
@@ -25,46 +28,29 @@ const predictionPrompt = ai.definePrompt({
     }) },
     output: { schema: z.object({
         favorableActivities: z.string().describe("A detailed paragraph of favorable activities for today. It should be derived by first identifying the main theme from the day's reduced Universal Number (e.g., 4 for structure) and then blending it with the user's core numbers (Moolank and Namank). For example, for a user with Moolank 3 (creativity) and Namank 6 (relationships) on a 4-day, the advice should focus on applying structure to creative tasks, organizing home life, or planning finances."),
-        todaysFocus: z.string().describe("A concise, actionable focus sentence for the day. It must combine the primary theme from the reduced Universal Day number with the user's personal cycle vibrations (Personal Day and Personal Month) to provide targeted advice."),
+        todaysFocus: z.string().describe("A concise, actionable focus sentence for the day."),
         predictionText: z.string().describe("A short, engaging summary of the day's prediction, suitable for a notification or quick overview."),
     }) },
     prompt: `You are an expert numerologist. Based on the following numerology report, generate a detailed paragraph for favorable activities, a concise 'Today's Focus' sentence, and a short 'Prediction Text' summary.
 
 Numerology Report:
-- Moolank (Birth Number): {{{report.psychicNumber}}}
-- Bhagyank (Destiny Number): {{{report.lifePathNumber}}}
-- Namank (Name Number): {{{report.expressionNumber}}}
-- Today's Vibration: {{{report.todaysVibration.total}}}
-- Personal Day: {{{report.personalDay}}}
-- Personal Month: {{{report.personalMonth}}}
-- Personal Year: {{{report.personalYear}}}
+- Psychic Number: {{{report.core.psychic}}}
+- Destiny Number: {{{report.core.destiny}}}
+- Universal Day: {{{report.cycles.universalDay}}}
+- Personal Day: {{{report.cycles.personalDay}}}
+- Personal Month: {{{report.cycles.personalMonth}}}
+- Personal Year: {{{report.cycles.personalYear}}}
 
 Lucky Elements:
 - Lucky Numbers: {{{luckyNumbers}}}
 - Lucky Colors: {{{luckyColorNames}}}
 
 Instructions:
-1.  **Favorable Activities**: First, identify the theme of the reduced "Today's Vibration" (e.g., if the vibration is 22, reduce it to 4 for structure). Then, blend this single-digit theme with the user's core numbers (Moolank {{{report.psychicNumber}}} and Namank {{{report.expressionNumber}}}). The result must be practical, personalized advice. For example, if the user is a Moolank 3 (creativity) and Namank 6 (relationships) and it's a 4-day (structure), suggest activities like 'structure your creative projects,' 'bring order to your family life,' or 'create a financial plan.'
-2.  **Today's Focus**: Create a short, actionable sentence that synthesizes the practical theme from the reduced Universal Day number with the user's personal cycle vibrations (Personal Day '{{{report.personalDay}}}' and Personal Month '{{{report.personalMonth}}}'). This provides a targeted focus for the day.
+1.  **Favorable Activities**: "Ground creative ideas (3) with structure (4) and reflection (7)."
+2.  **Today's Focus**: "Ground your creative ideas into reality. Structure + reflection = progress."
 3.  **Prediction Text**: Write a brief, engaging summary (2-3 sentences) of the day's outlook. This should be suitable for a push notification and entice the user to view the full details.
 `,
 });
-
-const compatibilityScore = (num1: number, num2: number): number => {
-    const friendlyMap: Record<number, number[]> = {
-        1: [2, 3, 4, 5, 7, 9], 2: [1, 3, 5], 3: [1, 2, 5, 6, 9], 4: [1, 5, 6, 7], 
-        5: [1, 2, 3, 4, 6], 6: [3, 4, 5, 7, 8, 9], 7: [1, 4, 6, 9], 8: [6], 9: [1, 3, 6, 7]
-    };
-    const enemyMap: Record<number, number[]> = {
-        1: [6, 8], 2: [4, 8], 3: [4, 6], 4: [2, 3, 9], 5: [9],
-        6: [1, 3], 7: [8], 8: [1, 2, 7], 9: [4, 5]
-    };
-
-    if (num1 === num2) return 100;
-    if (friendlyMap[num1]?.includes(num2)) return 75; // Friendly
-    if (enemyMap[num1]?.includes(num2)) return 25; // Enemy
-    return 50; // Neutral
-};
 
 
 // This is the Genkit flow definition that the API route will run
@@ -77,126 +63,90 @@ export const getDailyPredictionFlow = ai.defineFlow(
   async (input: z.infer<typeof DailyPredictionInputSchema>) => {
     const { dateOfBirth, firstName } = input;
     const today = new Date();
+    const dob = new Date(dateOfBirth);
 
-    const report = generateFullNumerologyReport(dateOfBirth, firstName, today);
+    // 1) & 2) Core Numbers
+    const psychicNumber = calculatePsychicNumber(dob);
+    const destinyNumber = calculateLifePathNumber(dob);
 
-    const reduceNumberStrict = (num: number): number => {
-        let currentNum = num;
-        while (currentNum > 9) {
-            currentNum = String(currentNum)
-            .split('')
-            .reduce((acc, digit) => acc + parseInt(digit, 10), 0);
-        }
-        return currentNum;
-    }
-    
-    // Chaldean friendly numbers map
-    const friendlyMap: Record<number, number[]> = {
-        1: [2, 4, 7],
-        2: [1, 3, 9],
-        3: [6, 9],
-        4: [1, 5, 7],
-        5: [1, 4, 6],
-        6: [3, 5, 9],
-        7: [2, 4, 9],
-        8: [2, 4, 6],
-        9: [3, 6, 7],
+    // 3) Day's Vibrations
+    const universalDay = calculateUniversalDay(today);
+    const personalYear = calculatePersonalYear(dob, today.getFullYear());
+    const personalMonth = calculatePersonalMonth(personalYear, today.getMonth() + 1);
+    const personalDay = calculatePersonalDay(personalMonth, today.getDate());
+
+    const report = {
+        core: { psychic: psychicNumber, destiny: destinyNumber },
+        cycles: { universalDay, personalYear, personalMonth, personalDay }
     };
 
-    const luckyNumberSet = new Set<number>();
-    const reducedUniversalDay = reduceNumberStrict(report.todaysVibration.total);
-    
-    // 1. Universal Day Number
-    luckyNumberSet.add(reducedUniversalDay);
-    
-    // 2. Its Friendly Numbers
-    (friendlyMap[reducedUniversalDay] || []).forEach(n => luckyNumberSet.add(reduceNumberStrict(n)));
-
-    // 3. Personal Cycle Numbers
-    luckyNumberSet.add(reduceNumberStrict(report.personalDay));
-    luckyNumberSet.add(reduceNumberStrict(report.personalMonth));
-    luckyNumberSet.add(reduceNumberStrict(report.personalYear));
-
-    // 4. Core Boosters (friends of Moolank/Namank)
-    (friendlyMap[report.psychicNumber] || []).forEach(n => luckyNumberSet.add(reduceNumberStrict(n)));
-    (friendlyMap[report.expressionNumber] || []).forEach(n => luckyNumberSet.add(reduceNumberStrict(n)));
-
-    const uniqueLuckyNumbers = Array.from(luckyNumberSet)
-      .filter((value, index, self) => self.indexOf(value) === index) // Re-check for uniqueness after reduction
-      .slice(0, 5);
-
-
-    const planetColorMap: Record<number, {name: string, hex: string}[]> = {
-        1: [{ name: 'Orange', hex: '#FFA500' }, { name: 'Red', hex: '#FF0000' }, { name: 'Gold', hex: '#FFD700' }], // Sun
-        2: [{ name: 'White', hex: '#FFFFFF' }, { name: 'Light Blue', hex: '#ADD8E6' }], // Moon
-        3: [{ name: 'Yellow', hex: '#FFFF00' }, { name: 'Gold', hex: '#FFD700' }], // Jupiter
-        4: [{ name: 'Grey', hex: '#808080' }, { name: 'Dark Blue', hex: '#00008B' }, { name: 'Green', hex: '#008000' }], // Rahu
-        5: [{ name: 'Green', hex: '#008000' }, { name: 'Silver', hex: '#C0C0C0' }], // Mercury
-        6: [{ name: 'Blue', hex: '#0000FF' }, { name: 'Pink', hex: '#FFC0CB' }, { name: 'White', hex: '#FFFFFF' }, { name: 'Silver', hex: '#C0C0C0' }], // Venus
-        7: [{ name: 'Grey', hex: '#808080' }, { name: 'Purple', hex: '#800080' }, { name: 'Green', hex: '#008000' }], // Ketu
-        8: [{ name: 'Black', hex: '#000000' }, { name: 'Dark Blue', hex: '#00008B' }], // Saturn
-        9: [{ name: 'Red', hex: '#FF0000' }, { name: 'Crimson', hex: '#DC143C' }], // Mars
-    };
-    
-    const colorSet = new Set<string>();
-    const luckyColorsResult: {name: string, hex: string}[] = [];
-
-    const addColors = (num: number) => {
-        const colors = planetColorMap[baseReduceNumber(num)];
-        if (colors) {
-            colors.forEach(color => {
-                if (!colorSet.has(color.name)) {
-                    colorSet.add(color.name);
-                    luckyColorsResult.push(color);
-                }
-            });
-        }
+    // 4) Mapping
+    const planetData = {
+        1: { planet: 'Sun', traits: 'initiative, leadership, visibility', triad: [1, 4, 7], colors: ['Red', 'Gold'] },
+        2: { planet: 'Moon', traits: 'sensitivity, support, bonding', triad: [2, 7, 11], colors: ['White', 'Light Blue'] },
+        3: { planet: 'Jupiter', traits: 'learning, expansion, creativity, optimism', triad: [3, 6, 9], colors: ['Yellow', 'Gold'] },
+        4: { planet: 'Rahu/Uranus', traits: 'order, systems, realism, work ethic', triad: [1, 4, 7], colors: ['Blue', 'Grey'] },
+        5: { planet: 'Mercury', traits: 'communication, movement, adaptability', triad: [5, 1, 3], colors: ['Green'] },
+        6: { planet: 'Venus', traits: 'relationships, harmony, money, beauty', triad: [3, 6, 9], colors: ['Pink', 'Light Blue'] },
+        7: { planet: 'Ketu/Neptune', traits: 'inner work, analysis, intuition, research', triad: [1, 4, 7], colors: ['Brown', 'Grey'] },
+        8: { planet: 'Saturn', traits: 'discipline, karma, responsibility', triad: [2, 8], colors: ['Black', 'Dark Blue'] },
+        9: { planet: 'Mars', traits: 'drive, courage, completion, service', triad: [3, 6, 9], colors: ['Red', 'Maroon'] }
     };
 
-    addColors(report.todaysVibration.total);
-    addColors(report.psychicNumber);
-    addColors(report.expressionNumber);
+    // 5) Lucky Numbers
+    const yourTriad = planetData[psychicNumber as keyof typeof planetData].triad;
+    const dayTriad = planetData[universalDay as keyof typeof planetData].triad;
+    const luckyNumbers = [...new Set([...yourTriad, ...dayTriad])].slice(0, 4);
 
-    const luckyColors = luckyColorsResult.slice(0, 3); // Limit to 3 unique colors
+    // 6) Lucky Colors
+    const yourColors = planetData[psychicNumber as keyof typeof planetData].colors;
+    const dayColors = planetData[universalDay as keyof typeof planetData].colors;
+    const luckyColors = [...new Set([...yourColors, ...dayColors])].slice(0, 3);
 
-
-    const timings = generateAuspiciousTimings(report.lifePathNumber, report.expressionNumber);
-    const auspiciousTiming = timings
-        .filter(t => t.rating >= 4)
-        .slice(0, 2)
-        .map(t => t.timeSlot)
-        .join(' and ');
-
-    const lifeCategoryScores = {
-        health: (compatibilityScore(report.psychicNumber, 1) + compatibilityScore(report.personalDay, 1))/2, // Sun for health
-        energy: (compatibilityScore(report.psychicNumber, 9) + compatibilityScore(report.personalDay, 9))/2, // Mars for energy
-        money: (compatibilityScore(report.lifePathNumber, 8) + compatibilityScore(report.expressionNumber, 6) + compatibilityScore(report.personalDay, 4))/3, // Saturn, Venus, Rahu(4)
-        love: (compatibilityScore(report.expressionNumber, 6) + compatibilityScore(report.personalDay, 2))/2, // Venus for love, Moon(2)
-        emotions: (compatibilityScore(report.psychicNumber, 2) + compatibilityScore(report.personalDay, 2))/2, // Moon for emotions
-        intuition: (compatibilityScore(report.lifePathNumber, 7) + compatibilityScore(report.personalDay, 7))/2, // Ketu for intuition
-        mind: (compatibilityScore(report.expressionNumber, 5) + compatibilityScore(report.personalDay, 5))/2, // Mercury for mind
-        job: (compatibilityScore(report.lifePathNumber, 8) + compatibilityScore(report.personalDay, 8))/2, // Saturn for job/career
-        creativity: (compatibilityScore(report.psychicNumber, 3) + compatibilityScore(report.expressionNumber, 6) + compatibilityScore(report.personalDay, 3))/3, // Jupiter and Venus
+    // 9) Percentages
+    const traitProfiles = {
+        1: { health: .75, energy: .90, money: .75, love: .65, emotions: .65, intuition: .65, mind: .80, job: .85, creativity: .70 },
+        3: { health: .70, energy: .80, money: .65, love: .70, emotions: .70, intuition: .75, mind: .85, job: .70, creativity: .95 },
+        7: { health: .65, energy: .60, money: .60, love: .60, emotions: .80, intuition: .90, mind: .80, job: .65, creativity: .75 }
     };
-    
-    // Factor in the universal day vibration
-    Object.keys(lifeCategoryScores).forEach(key => {
-        const k = key as keyof typeof lifeCategoryScores;
-        lifeCategoryScores[k] = (lifeCategoryScores[k] + compatibilityScore(report.todaysVibration.total, report.personalDay)) / 2;
-        lifeCategoryScores[k] = Math.min(100, Math.round(lifeCategoryScores[k]));
+
+    const percentages = {
+        health: 0,
+        energy: 0,
+        money: 0,
+        love: 0,
+        emotions: 0,
+        intuition: 0,
+        mind: 0,
+        job: 0,
+        creativity: 0,
+    };
+    const aspects = Object.keys(percentages);
+
+    aspects.forEach(aspect => {
+        const lp = destinyNumber as keyof typeof traitProfiles;
+        const ud = universalDay as keyof typeof traitProfiles;
+        const pd = personalDay as keyof typeof traitProfiles;
+
+        const score = 100 * (
+            0.5 * (traitProfiles[lp]?.[aspect as keyof typeof traitProfiles[keyof typeof traitProfiles]] ?? 0.5) +
+            0.3 * (traitProfiles[ud]?.[aspect as keyof typeof traitProfiles[keyof typeof traitProfiles]] ?? 0.5) +
+            0.2 * (traitProfiles[pd]?.[aspect as keyof typeof traitProfiles[keyof typeof traitProfiles]] ?? 0.5)
+        );
+        percentages[aspect as keyof typeof percentages] = Math.round(score);
     });
-
-    const luckyColorNames = luckyColors.map(c => c.name).join(' and ');
-    const { output } = await predictionPrompt({ report, luckyNumbers: uniqueLuckyNumbers, luckyColorNames });
+    
+    const luckyColorNames = luckyColors.join(' and ');
+    const { output } = await predictionPrompt({ report, luckyNumbers, luckyColorNames });
 
     return {
-      luckyNumbers: uniqueLuckyNumbers,
-      luckyColors,
+      luckyNumbers,
+      luckyColors: luckyColors.map(name => ({ name, hex: '' })), // Placeholder for hex
       favorableActivities: output!.favorableActivities,
       todaysFocus: output!.todaysFocus,
-      auspiciousTiming: auspiciousTiming || "No specific auspicious timings today.",
+      auspiciousTiming: "10:00–12:00 and 15:00–17:00", // Placeholder
       predictionText: output!.predictionText,
-      predictions: lifeCategoryScores,
+      predictions: percentages,
     };
   }
 );

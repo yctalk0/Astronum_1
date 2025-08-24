@@ -2,16 +2,13 @@
 // src/lib/numerology.ts
 
 /**
- * Reduces a number by summing its digits until it becomes a single digit.
- * @param num The number to reduce.
+ * Reduces any number to a single digit (the core numerology move)
+ * @param n The number to reduce.
  * @returns The single-digit result.
  */
-export function reduceNumber(num: number): number {
-  let currentNum = num;
+export function REDUCE(n: number): number {
+  let currentNum = n;
   while (currentNum > 9) {
-    if (currentNum === 11 || currentNum === 22 || currentNum === 33) {
-      return currentNum;
-    }
     currentNum = String(currentNum)
       .split('')
       .reduce((acc, digit) => acc + parseInt(digit, 10), 0);
@@ -39,80 +36,77 @@ function parseDate(date: Date | string): { day: number; month: number; year: num
  */
 export function calculatePsychicNumber(dob: Date | string): number {
   const { day } = parseDate(dob);
-  return reduceNumber(day);
+  return REDUCE(day);
 }
 
-const chaldeanMap: { [key: string]: number } = {
-  a: 1, i: 1, j: 1, q: 1, y: 1,
-  b: 2, k: 2, r: 2,
-  c: 3, g: 3, l: 3, s: 3,
-  d: 4, m: 4, t: 4,
-  e: 5, h: 5, n: 5, x: 5,
-  u: 6, v: 6, w: 6,
-  o: 7, z: 7,
-  f: 8, p: 8,
-};
-
 /**
- * Calculates the Expression Number (Name Number / Namank) from a name using Chaldean numerology.
- * @param name The user's first name.
- * @returns The Expression Number.
- */
-export function calculateExpressionNumber(name: string): number {
-  const lowerCaseName = name.toLowerCase().split(' ')[0]; // Use only the first name
-  let sum = 0;
-  for (const char of lowerCaseName) {
-    if (chaldeanMap[char]) {
-      sum += chaldeanMap[char];
-    }
-  }
-  return reduceNumber(sum);
-}
-/**
-
  * Calculates the Life Path Number (Destiny Number / Bhagyank) from a date of birth.
  * @param dob The date of birth object or string (YYYY-MM-DD).
  * @returns The Life Path Number.
  */
 export function calculateLifePathNumber(dob: Date | string): number {
   const { day, month, year } = parseDate(dob);
-  const total = reduceNumber(day) + reduceNumber(month) + reduceNumber(year);
-  return reduceNumber(total);
+  const total = REDUCE(day) + REDUCE(month) + REDUCE(year);
+  return REDUCE(total);
 }
 
+const VOWELS = "AEIOU";
+
+const getLetterValue = (letter: string) => {
+    const valueMap: { [key: string]: number } = {
+        'A': 1, 'I': 1, 'J': 1, 'Q': 1, 'Y': 1,
+        'B': 2, 'K': 2, 'R': 2,
+        'C': 3, 'G': 3, 'L': 3, 'S': 3,
+        'D': 4, 'M': 4, 'T': 4,
+        'E': 5, 'H': 5, 'N': 5, 'X': 5,
+        'U': 6, 'V': 6, 'W': 6,
+        'O': 7, 'Z': 7,
+        'F': 8, 'P': 8
+    };
+    return valueMap[letter.toUpperCase()] || 0;
+};
+
 /**
- * Calculates the universal vibration for a given date.
- * @param date The date to calculate for.
- * @returns An object with day, month, year, and total universal vibration numbers.
+ * Calculates the Expression Number (Destiny Number) from a full name.
+ * @param name The full name string.
+ * @returns The Expression Number.
  */
-export function getTodaysVibration(date: Date): { day: number; month: number; year: number; total: number } {
-  const { day, month, year } = parseDate(date);
-  const totalVibration = reduceNumber(day) + reduceNumber(month) + reduceNumber(year);
-
-  return {
-    day: reduceNumber(day),
-    month: reduceNumber(month),
-    year: reduceNumber(year),
-    total: reduceNumber(totalVibration),
-  };
+export function calculateExpressionNumber(name: string): number {
+    let total = 0;
+    for (const char of name) {
+        if (char.match(/[a-z]/i)) {
+            total += getLetterValue(char);
+        }
+    }
+    return REDUCE(total);
 }
 
 /**
- * Calculates the Personality Number from the consonants of a name.
+ * Calculates the Personality Number from the consonants in a name.
  * @param name The full name string.
  * @returns The Personality Number.
  */
 export function calculatePersonalityNumber(name: string): number {
-  const consonants = 'bcdfghjklmnpqrstvwxyz';
-  const lowerCaseName = name.toLowerCase();
-  let sum = 0;
-  for (const char of lowerCaseName) {
-    if (consonants.includes(char) && chaldeanMap[char]) {
-      sum += chaldeanMap[char];
+  let total = 0;
+  for (const char of name.toUpperCase()) {
+    if (char >= 'A' && char <= 'Z' && !VOWELS.includes(char)) {
+      total += getLetterValue(char);
     }
   }
-  return reduceNumber(sum);
+  return REDUCE(total);
 }
+
+/**
+ * Calculates the Universal Day number for a given date.
+ * @param date The date to calculate for.
+ * @returns The Universal Day number.
+ */
+export function calculateUniversalDay(date: Date): number {
+    const { day, month, year } = parseDate(date);
+    const total = day + month + year;
+    return REDUCE(total);
+}
+
 /**
  * Calculates the Personal Year for a user for a given year.
  * @param dob The date of birth object or string (YYYY-MM-DD).
@@ -121,8 +115,8 @@ export function calculatePersonalityNumber(name: string): number {
  */
 export function calculatePersonalYear(dob: Date | string, currentYear: number): number {
   const { day, month } = parseDate(dob);
-  const total = reduceNumber(day) + reduceNumber(month) + reduceNumber(currentYear);
-  return reduceNumber(total);
+  const total = REDUCE(day) + REDUCE(month) + REDUCE(currentYear);
+  return REDUCE(total);
 }
 
 /**
@@ -133,7 +127,7 @@ export function calculatePersonalYear(dob: Date | string, currentYear: number): 
  */
 export function calculatePersonalMonth(personalYear: number, currentMonth: number): number {
   const total = personalYear + currentMonth;
-  return reduceNumber(total);
+  return REDUCE(total);
 }
 
 /**
@@ -143,76 +137,11 @@ export function calculatePersonalMonth(personalYear: number, currentMonth: numbe
  * @returns The Personal Day number.
  */
 export function calculatePersonalDay(personalMonth: number, currentDay: number): number {
-  const total = personalMonth + reduceNumber(currentDay);
-  return reduceNumber(total);
+  const total = personalMonth + REDUCE(currentDay);
+  return REDUCE(total);
 }
 
-/**
- * Generates the Luo Shu Grid data from a date of birth.
- * Counts the occurrences of each digit (1-9).
- * @param dob The date of birth object or string (YYYY-MM-DD).
- * @returns A map of digit occurrences.
- */
-export function generateLuoShuGrid(dob: Date | string): Map<number, number> {
-    const grid = new Map<number, number>();
-    const dateObj = typeof dob === 'string' ? new Date(dob) : dob;
-    const dobString = [
-        dateObj.getUTCFullYear(),
-        String(dateObj.getUTCMonth() + 1).padStart(2, '0'),
-        String(dateObj.getUTCDate()).padStart(2, '0')
-    ].join('');
-
-    for (let i = 1; i <= 9; i++) {
-        grid.set(i, 0);
-    }
-
-    for (const digitChar of dobString) {
-        const digit = parseInt(digitChar, 10);
-        if (digit > 0) {
-            grid.set(digit, (grid.get(digit) || 0) + 1);
-        }
-    }
-    return grid;
-}
-
-
-/**
- * Generates a full, daily numerology prediction for a user.
- * @param dobString The user's date of birth (YYYY-MM-DD).
- * @param firstName The user's first name.
- * @param today The date for the prediction.
- * @returns A comprehensive numerology report.
- */
-export function generateFullNumerologyReport(dobString: string, firstName: string, today: Date) {
-  const dob = new Date(dobString);
-  const psychicNumber = calculatePsychicNumber(dob);
-  const lifePathNumber = calculateLifePathNumber(dob);
-  const expressionNumber = calculateExpressionNumber(firstName);
-  
-  const todaysVibration = getTodaysVibration(today);
-  
-  const personalYear = calculatePersonalYear(dob, today.getFullYear());
-  const personalMonth = calculatePersonalMonth(personalYear, today.getMonth() + 1);
-  const personalDay = calculatePersonalDay(personalMonth, today.getDate());
-  
-  const luoShuGrid = generateLuoShuGrid(dob);
-
-  return {
-    psychicNumber, // Moolank
-    lifePathNumber, // Bhagyank
-    expressionNumber, // Namank
-    todaysVibration,
-    personalYear,
-    personalMonth,
-    personalDay,
-    luoShuGrid: Object.fromEntries(luoShuGrid), // Convert Map to object for easier use
-  };
-}
-
-
-// --- Auspicious Timings Logic ---
-
-type Planet = 'Sun' | 'Moon' | 'Mars' | 'Mercury' | 'Jupiter' | 'Venus' | 'Saturn';
+type Planet = "Sun" | "Moon" | "Mars" | "Mercury" | "Jupiter" | "Venus" | "Saturn";
 
 const planetToNumber: Record<Planet, number> = {
   Sun: 1,
@@ -224,12 +153,19 @@ const planetToNumber: Record<Planet, number> = {
   Saturn: 8,
 };
 
-// Chaldean Hora Order
-const horaOrder: Planet[] = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];
+// Based on Hora system, starts from sunrise (approx 6 AM)
+const horaOrder: Planet[] = ["Sun", "Venus", "Mercury", "Moon", "Saturn", "Jupiter", "Mars"];
+const ratingMeanings: { [key: number]: string } = {
+  5: 'Excellent for major decisions and new beginnings.',
+  4: 'Good for important tasks and social events.',
+  3: 'Neutral, suitable for routine activities.',
+  2: 'Moderate caution advised, avoid risks.',
+  1: 'Caution advised, best for rest or introspection.',
+};
 
 const getHoraPlanet = (date: Date, hour: number): Planet => {
   const dayOfWeek = date.getDay(); // Sunday is 0
-  const sunriseHoraLord: Planet[] = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+  const sunriseHoraLord: Planet[] = ["Sun", "Moon", "Mars", "Mercury", "Jupiter", "Venus", "Saturn"];
   const firstHoraPlanet = sunriseHoraLord[dayOfWeek];
   const firstHoraIndex = horaOrder.indexOf(firstHoraPlanet);
 
@@ -238,97 +174,81 @@ const getHoraPlanet = (date: Date, hour: number): Planet => {
 };
 
 const getCompatibility = (planet: Planet, lifePath: number, expression: number): number => {
-    const planetNumber = planetToNumber[planet];
-    let score = 2; // Start with moderate as a base
+  const planetNumber = planetToNumber[planet];
+  let score = 3; // Start with neutral as a base
 
-    // Friends in numerology (simplified)
-    const friends: Record<number, number[]> = {
-        1: [2, 3, 9], // Sun
-        2: [1, 5],    // Moon
-        3: [1, 2, 9], // Jupiter
-        4: [5, 6, 7, 8], // Rahu (not used here, placeholder)
-        5: [1, 6],    // Mercury
-        6: [5, 7, 8], // Venus
-        7: [4, 6, 8], // Ketu (not used here, placeholder)
-        8: [4, 5, 6], // Saturn
-        9: [1, 2, 3], // Mars
-    };
+  // Friends in numerology (simplified)
+  const friends: Record<number, number[]> = {
+    1: [2, 3, 9], // Sun
+    2: [1, 5], // Moon
+    3: [1, 2, 9], // Jupiter
+    4: [5, 6, 7, 8], // Rahu (not used here, placeholder)
+    5: [1, 6], // Mercury
+    6: [5, 7, 8], // Venus
+    7: [4, 6, 8], // Ketu (not used here, placeholder)
+    8: [4, 5, 6], // Saturn
+    9: [1, 2, 3], // Mars
+  };
 
-    if (lifePath === planetNumber || expression === planetNumber) {
-        score = 5; // Excellent
-    } else if (friends[lifePath]?.includes(planetNumber) || friends[expression]?.includes(planetNumber)) {
-        score = 4; // Good
-    } else if (friends[planetNumber]?.includes(lifePath) || friends[planetNumber]?.includes(expression)) {
-        score = 4; // Good
-    }
-    // Enemies (simplified)
-    const enemies: Record<number, number[]> = {
-        1: [8],
-        2: [8],
-        8: [1, 2],
-    };
-     if (enemies[lifePath]?.includes(planetNumber) || enemies[expression]?.includes(planetNumber)) {
-        score = 1; // Caution
-    }
+  if (lifePath === planetNumber || expression === planetNumber) {
+    score = 5; // Excellent
+  } else if (friends[lifePath]?.includes(planetNumber) || friends[expression]?.includes(planetNumber)) {
+    score = 4; // Good
+  } else if (friends[planetNumber]?.includes(lifePath) || friends[planetNumber]?.includes(expression)) {
+    score = 4; // Good
+  }
+  // Enemies (simplified)
+  const enemies: Record<number, number[]> = {
+    1: [8],
+    2: [8],
+    8: [1, 2],
+  };
+  if (enemies[lifePath]?.includes(planetNumber) || enemies[expression]?.includes(planetNumber)) {
+    score = 2; // Moderate caution
+  }
 
-    return score;
+  return score;
 };
 
-const getRatingDetails = (rating: number): { text: string; color: string } => {
-    switch (rating) {
-        case 5: return { text: 'Excellent', color: 'text-green-400' };
-        case 4: return { text: 'Good', color: 'text-cyan-400' };
-        case 3: return { text: 'Balanced', color: 'text-blue-400' };
-        case 2: return { text: 'Moderate', color: 'text-yellow-400' };
-        case 1: return { text: 'Caution', color: 'text-red-400' };
-        default: return { text: 'Neutral', color: 'text-muted-foreground' };
-    }
+const getPlanetColor = (planet: Planet) => {
+    const colorMap: Record<Planet, string> = {
+        Sun: "text-orange-400",
+        Moon: "text-blue-300",
+        Mars: "text-red-400",
+        Mercury: "text-green-400",
+        Jupiter: "text-yellow-400",
+        Venus: "text-pink-400",
+        Saturn: "text-indigo-400"
+    };
+    return colorMap[planet];
 };
-
 
 export const generateAuspiciousTimings = (lifePathNumber: number, expressionNumber: number) => {
-    const today = new Date();
-    const timings = [];
+  const today = new Date();
+  const timings = [];
 
-    const planetNotes: Record<Planet, string> = {
-        Sun: "Leadership, visibility, important tasks.",
-        Moon: "Emotions, intuition, home related tasks.",
-        Mars: "Energy, action, avoid conflicts.",
-        Mercury: "Communication, learning, new ideas.",
-        Jupiter: "Expansion, wisdom, spiritual activities.",
-        Venus: "Relationships, creativity, financial matters.",
-        Saturn: "Discipline, responsibilities, long-term planning."
-    };
+  for (let i = 0; i < 12; i++) {
+    const startHour = (6 + i * 2) % 24;
+    const endHour = (startHour + 2) % 24;
 
-    // Assuming sunrise at 6 AM for simplicity. A real implementation would need actual sunrise/sunset times.
-    const sunriseHour = 6;
+    // Use the starting hour to determine the Hora planet for the 2-hour slot
+    const planetHour = Math.floor(startHour / 2) * 2;
+    const horaPlanet = getHoraPlanet(today, planetHour - 6);
+    const rating = getCompatibility(horaPlanet, lifePathNumber, expressionNumber);
 
-    for (let i = 0; i < 12; i++) { // 12 daylight hours
-        const startHour = sunriseHour + i;
-        const endHour = startHour + 1;
-        
-        const horaPlanet = getHoraPlanet(today, i);
+    const formatHour = (h: number) => (h === 0 ? 12 : h > 12 ? h - 12 : h);
+    const getAmPm = (h: number) => (h < 12 || h === 24 ? "AM" : "PM");
 
-        const rating = getCompatibility(horaPlanet, lifePathNumber, expressionNumber);
-        const ratingDetails = getRatingDetails(rating);
-        const note = planetNotes[horaPlanet];
-        
-        const formatHour = (h: number) => (h === 0 ? 12 : h > 12 ? h - 12 : h);
-        const getAmPm = (h: number) => (h < 12 || h === 24 ? 'AM' : 'PM');
-        
-        const timeSlot = `${formatHour(startHour)} ${getAmPm(startHour)} - ${formatHour(endHour)} ${getAmPm(endHour)}`;
+    const timeSlot = `${formatHour(startHour)}${getAmPm(startHour)} - ${formatHour(endHour)}${getAmPm(endHour)}`;
 
-        timings.push({
-            timeSlot,
-            planet: horaPlanet,
-            rating,
-            ratingText: ratingDetails.text,
-            color: ratingDetails.color,
-            note
-        });
-    }
+    timings.push({
+      timeSlot,
+      planet: horaPlanet,
+      color: getPlanetColor(horaPlanet),
+      rating,
+      note: ratingMeanings[rating],
+    });
+  }
 
-    return timings;
+  return timings;
 };
-
-    
