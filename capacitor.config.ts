@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.nextn.app',
   appName: 'nextn',
   server: {
-    url: 'https://your-deployed-app-url.com', // Replace with your deployed URL
+    url: 'https://astronum.fun', // Replace with your deployed URL
     cleartext: true
   }
 };
