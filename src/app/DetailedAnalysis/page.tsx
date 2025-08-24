@@ -94,9 +94,9 @@ function DetailedAnalysisContent() {
 
   const analysis = useMemo(() => {
     if (!userData) return null;
-    const { firstName, dateOfBirth } = userData;
+    const { firstName, lastName, dateOfBirth } = userData;
     const lifePathNumber = calculateLifePathNumber(dateOfBirth);
-    const expressionNumber = calculateExpressionNumber(firstName);
+    const expressionNumber = calculateExpressionNumber(`${firstName} ${lastName}`);
     const psychicNumber = calculatePsychicNumber(dateOfBirth);
     return { lifePathNumber, expressionNumber, psychicNumber };
   }, [userData]);
@@ -524,6 +524,3 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
-
-    
-    

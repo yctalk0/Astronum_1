@@ -40,6 +40,9 @@ export default function UserForm() {
   const [authLoading, setAuthLoading] = useState(true);
   const router = useRouter();
 
+  // Add a key to force re-render of the reCAPTCHA container
+  const [recaptchaKey, setRecaptchaKey] = useState(0);
+
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -67,9 +70,13 @@ export default function UserForm() {
   }, [router]);
 
   useEffect(() => {
-    if (authLoading) return; // Wait until auth state is resolved and UI is rendered
+    if (authLoading || step === 2) return; 
 
-    // Setup reCAPTCHA verifier once the component mounts
+    if (window.recaptchaVerifier) {
+      window.recaptchaVerifier.clear();
+    }
+
+    // Setup reCAPTCHA verifier 
     window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
       size: 'invisible',
       callback: (response: any) => {
@@ -79,6 +86,8 @@ export default function UserForm() {
         setError('reCAPTCHA expired. Please try sending the OTP again.');
         if (window.recaptchaVerifier) {
           window.recaptchaVerifier.clear();
+          // Force re-render of the container
+          setRecaptchaKey(prev => prev + 1);
         }
       },
     });
@@ -88,7 +97,7 @@ export default function UserForm() {
         window.recaptchaVerifier.clear();
       }
     };
-  }, [auth, authLoading]);
+  }, [auth, authLoading, step, recaptchaKey]);
 
   const handleNextStep = () => {
     if (step === 1 && isStep1Valid) {
@@ -96,7 +105,7 @@ export default function UserForm() {
     }
   };
 
-  const isStep1Valid = firstName.trim() !== '' && lastName.trim() !== '' && countryCode.trim() !== '' && phoneNumber.trim() !== '' && dateOfBirth.trim() !== '' && email.trim() !== '';
+  const isStep1Valid = firstName.trim() !== '' && lastName.trim() !== '' && countryCode.trim() !== '' && phoneNumber.trim() !== '' && dateOfBirth.trim() !== '' && email.trim() !== '' && acceptedTerms;
   const isStep2Valid = otp.trim() !== '';
 
   const handlePhoneSignIn = async () => {
@@ -131,13 +140,19 @@ export default function UserForm() {
     setError(null);
     setLoading(true);
     try {
-      const phoneNumberWithCode = `${countryCode}${phoneNumber}`;
-      console.log("Resending OTP to:", phoneNumberWithCode);
+      // Force re-render of reCAPTCHA
+      setRecaptchaKey(prev => prev + 1);
+      
+      // Wait for reCAPTCHA to be ready
+      await new Promise(resolve => setTimeout(resolve, 100));
 
       const appVerifier = window.recaptchaVerifier;
        if (!appVerifier) {
           throw new Error("reCAPTCHA verifier not initialized.");
       }
+      
+      const phoneNumberWithCode = `${countryCode}${phoneNumber}`;
+      console.log("Resending OTP to:", phoneNumberWithCode);
       
       window.confirmationResult = await signInWithPhoneNumber(auth, phoneNumberWithCode, appVerifier);
       console.log("New OTP sent successfully.");
@@ -215,7 +230,7 @@ export default function UserForm() {
             <CardDescription className="font-body">please provide the correct details for Numerology results</CardDescription>
         </CardHeader>
         <CardContent>
-            <div id="recaptcha-container"></div>
+            <div id="recaptcha-container" key={recaptchaKey}></div>
 
             {error && (
                 <div className="p-3 mb-4 text-sm text-destructive-foreground bg-destructive/90 rounded-md" role="alert">
@@ -310,7 +325,7 @@ export default function UserForm() {
                 </div>
                 <Button
                   onClick={handleNextStep}
-                  disabled={!isStep1Valid || loading || !acceptedTerms}
+                  disabled={!isStep1Valid || loading}
                   className="w-full"
                 >
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
