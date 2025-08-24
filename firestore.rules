@@ -1,13 +1,21 @@
-
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Users can only read and write their own profile and notifications
     match /NumerologyUsers/{userId} {
-      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null;
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Allow users to manage their own notifications subcollection
+      match /notifications/{notificationId} {
+        allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
+      }
     }
-    match /ReadingHistory/{readingId} {
-      allow read, create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+
+    // Users can manage their own reading history
+    match /ReadingHistory/{docId} {
+        allow read, create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+        allow update, delete: if request.auth != null && request.auth.uid == resource.data.userId;
     }
   }
 }
