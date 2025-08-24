@@ -1,20 +1,21 @@
-
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // A user can read their own profile document.
+
+    // Rule for the NumerologyUsers collection itself
     match /NumerologyUsers/{userId} {
-      allow read, update: if request.auth.uid == userId;
-      
-      // A user can manage their own notifications subcollection.
-      match /notifications/{notificationId} {
-        allow list, read, write: if request.auth.uid == userId;
-      }
+      allow get, update: if request.auth.uid == userId;
     }
 
-    // Users can create and read their own reading history.
-    match /ReadingHistory/{readingId} {
-      allow read, create: if request.auth.uid == request.resource.data.userId;
+    // Separate rule for the notifications subcollection
+    match /NumerologyUsers/{userId}/notifications/{notificationId} {
+      allow read, list, write: if request.auth.uid == userId;
+    }
+
+    // Allow users to manage their own reading history
+    match /ReadingHistory/{docId} {
+      allow read, write, list: if request.auth.uid == resource.data.userId;
     }
   }
 }
