@@ -232,29 +232,31 @@ function PredictionResultContent() {
         
         {/* Header overlay on banner */}
         <div className="absolute top-4 left-0 right-0 flex items-center justify-between px-4 z-20">
-          <button
-            onClick={onBack}
-            className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
-          >
-            <i className="ri-arrow-left-line text-white text-lg"></i>
-          </button>
-          
-          {user && (
-            <div className="relative">
-                <button
-                onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
-                >
-                <i className="ri-user-line text-white text-lg"></i>
-                </button>
-            </div>
-          )}
-        </div>
-        
-        {/* Title at bottom left */}
-        <div className="absolute bottom-4 left-4 z-10">
-          <h1 className="text-lg font-bold text-white">Daily Numerology</h1>
-        </div>
+           <button
+             onClick={onBack}
+             className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
+           >
+             <i className="ri-arrow-left-line text-white text-lg"></i>
+           </button>
+           
+           <div className="flex items-center gap-2 bg-black/30 backdrop-blur-sm rounded-full px-4 py-2">
+               <Image src="/assets/images/logo.png" alt="Astronum Logo" width={24} height={24} />
+               <h1 className="text-lg font-bold text-white">Astronum</h1>
+           </div>
+
+           {user ? (
+             <div className="relative">
+                 <button
+                 onClick={() => setShowProfileMenu(!showProfileMenu)}
+                 className="w-10 h-10 flex items-center justify-center bg-black/30 backdrop-blur-sm rounded-full"
+                 >
+                 <i className="ri-user-line text-white text-lg"></i>
+                 </button>
+             </div>
+           ) : (
+             <div className="w-10 h-10"></div>
+           )}
+         </div>
       </div>
 
       {/* Profile Menu Dropdown */}
@@ -442,5 +444,3 @@ export default function PredictionResult() {
         </Suspense>
     )
 }
-
-    
