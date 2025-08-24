@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, ConfirmationResult } from 'firebase/auth';
 import { app } from '@/lib/firebase';
@@ -24,6 +24,31 @@ export default function LoginPage() {
   const router = useRouter();
   const auth = getAuth(app);
 
+  useEffect(() => {
+    // This effect manages the lifecycle of the RecaptchaVerifier instance
+    // to prevent memory leaks and issues with React's component lifecycle.
+    if (!window.recaptchaVerifier) {
+      // Initialize RecaptchaVerifier if it doesn't exist
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
+        size: 'invisible',
+        callback: () => {
+          // reCAPTCHA solved, allow signInWithPhoneNumber.
+        },
+        'expired-callback': () => {
+          // Response expired. User will be asked to solve reCAPTCHA again on next sign-in attempt.
+        }
+      });
+    }
+
+    return () => {
+      // Cleanup function to clear the verifier when the component unmounts
+      if (window.recaptchaVerifier) {
+        window.recaptchaVerifier.clear();
+        window.recaptchaVerifier = undefined;
+      }
+    };
+  }, [auth]);
+
   const handlePhoneNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPhoneNumber(e.target.value);
   };
@@ -32,29 +57,14 @@ export default function LoginPage() {
     setOtp(e.target.value);
   };
 
-  const setupRecaptcha = () => {
-    if (!window.recaptchaVerifier) {
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-        size: 'invisible',
-        callback: () => {
-          // reCAPTCHA solved, allow signInWithPhoneNumber.
-        },
-        'expired-callback': () => {
-            if (window.recaptchaVerifier) {
-                window.recaptchaVerifier.clear();
-            }
-            window.recaptchaVerifier = undefined;
-        }
-      });
-    }
-    return window.recaptchaVerifier;
-  }
-
   const handleSendOtp = async () => {
     setError(null);
     setLoading(true);
     try {
-      const recaptchaVerifier = setupRecaptcha();
+      if (!window.recaptchaVerifier) {
+        throw new Error("reCAPTCHA verifier not initialized. Please refresh the page.");
+      }
+      const recaptchaVerifier = window.recaptchaVerifier;
       // NOTE: Phone number must be in E.164 format. Assuming a default country code if not provided.
       const formattedPhoneNumber = phoneNumber.startsWith('+') ? phoneNumber : `+91${phoneNumber}`;
       const confirmation = await signInWithPhoneNumber(auth, formattedPhoneNumber, recaptchaVerifier);
