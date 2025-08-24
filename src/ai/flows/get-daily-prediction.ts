@@ -110,19 +110,18 @@ export const getDailyPredictionFlow = ai.defineFlow(
     luckyNumberSet.add(reducedUniversalDay);
     
     // 2. Its Friendly Numbers
-    (friendlyMap[reducedUniversalDay] || []).forEach(n => luckyNumberSet.add(n));
+    (friendlyMap[reducedUniversalDay] || []).forEach(n => luckyNumberSet.add(reduceNumberStrict(n)));
 
     // 3. Personal Cycle Numbers
-    luckyNumberSet.add(report.personalDay);
-    luckyNumberSet.add(report.personalMonth);
-    luckyNumberSet.add(report.personalYear);
+    luckyNumberSet.add(reduceNumberStrict(report.personalDay));
+    luckyNumberSet.add(reduceNumberStrict(report.personalMonth));
+    luckyNumberSet.add(reduceNumberStrict(report.personalYear));
 
     // 4. Core Boosters (friends of Moolank/Namank)
-    (friendlyMap[report.psychicNumber] || []).forEach(n => luckyNumberSet.add(n));
-    (friendlyMap[report.expressionNumber] || []).forEach(n => luckyNumberSet.add(n));
+    (friendlyMap[report.psychicNumber] || []).forEach(n => luckyNumberSet.add(reduceNumberStrict(n)));
+    (friendlyMap[report.expressionNumber] || []).forEach(n => luckyNumberSet.add(reduceNumberStrict(n)));
 
     const uniqueLuckyNumbers = Array.from(luckyNumberSet)
-      .map(num => reduceNumberStrict(num))
       .filter((value, index, self) => self.indexOf(value) === index) // Re-check for uniqueness after reduction
       .slice(0, 5);
 
