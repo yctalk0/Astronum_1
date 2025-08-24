@@ -235,20 +235,24 @@ export const generateAuspiciousTimings = (lifePathNumber: number, expressionNumb
 
   for (let i = 0; i < 12; i++) {
     const startHour24 = (6 + i * 2) % 24;
-    const endHour24 = (startHour24 + 2);
-    
-    // The hora is determined by the start of the 2-hour block
-    const horaPlanet = getHoraPlanet(today, startHour24 - 6);
+    const endHour24 = (startHour24 + 2) % 24;
+
+    // The hora is determined by the number of hours passed since sunrise (6 AM)
+    const hoursSinceSunrise = i * 2;
+    const horaPlanet = getHoraPlanet(today, hoursSinceSunrise);
     const rating = getCompatibility(horaPlanet, lifePathNumber, expressionNumber);
 
     const formatHour = (h: number) => {
-      const hour12 = h % 12 === 0 ? 12 : h % 12;
-      return hour12;
+        const hour12 = h % 12 === 0 ? 12 : h % 12;
+        return hour12;
     };
     
     const getAmPm = (h: number) => (h < 12 || h === 24 ? "AM" : "PM");
     
-    const timeSlot = `${formatHour(startHour24)}${getAmPm(startHour24)} - ${formatHour(endHour24 % 24)}${getAmPm(endHour24 % 24)}`;
+    // Handle the display for 12 AM correctly
+    const finalEndHour = endHour24 === 0 ? 24 : endHour24;
+
+    const timeSlot = `${formatHour(startHour24)}${getAmPm(startHour24)} - ${formatHour(finalEndHour)}${getAmPm(finalEndHour)}`;
 
     timings.push({
       timeSlot,
