@@ -101,36 +101,44 @@ const getHoraPlanet = (date: Date, hour: number): Planet => {
 
 const getCompatibility = (planet: Planet, lifePath: number, expression: number): number => {
   const planetNumber = planetToNumber[planet];
-  let score = 2; // Start with moderate as a base
 
-  // Friends in numerology (simplified)
-  const friends: Record<number, number[]> = {
-    1: [2, 3, 9], // Sun
-    2: [1, 5], // Moon
-    3: [1, 2, 9], // Jupiter
-    4: [5, 6, 7, 8], // Rahu (not used here, placeholder)
-    5: [1, 6], // Mercury
-    6: [5, 7, 8], // Venus
-    7: [4, 6, 8], // Ketu (not used here, placeholder)
-    8: [4, 5, 6], // Saturn
-    9: [1, 2, 3], // Mars
+  // Relationship definitions (simplified)
+  const relationships: { [key: number]: { friends: number[]; enemies: number[]; neutral: number[] } } = {
+      1: { friends: [2, 3, 4, 5, 7, 9], enemies: [6, 8], neutral: [] },
+      2: { friends: [1, 3, 4, 5, 7], enemies: [8, 9], neutral: [6] },
+      3: { friends: [1, 2, 5, 9], enemies: [4, 6, 7], neutral: [8] },
+      4: { friends: [1, 2, 6, 7, 8], enemies: [3, 5, 9], neutral: [] },
+      5: { friends: [1, 2, 3, 6], enemies: [4, 7, 8, 9], neutral: [] },
+      6: { friends: [4, 5, 8], enemies: [1, 3, 9], neutral: [2, 7] },
+      7: { friends: [1, 2, 4], enemies: [3, 5, 8, 9], neutral: [6] },
+      8: { friends: [4, 6], enemies: [1, 2, 3, 5, 7, 9], neutral: [] },
+      9: { friends: [1, 2, 3], enemies: [4, 5, 6, 7, 8], neutral: [] },
   };
 
-  if (lifePath === planetNumber || expression === planetNumber) {
-    score = 5; // Excellent
-  } else if (friends[lifePath]?.includes(planetNumber) || friends[expression]?.includes(planetNumber)) {
-    score = 4; // Good
-  } else if (friends[planetNumber]?.includes(lifePath) || friends[planetNumber]?.includes(expression)) {
-    score = 4; // Good
+  // Default to neutral
+  let score = 2; // 2 stars for Neutral
+
+  const lifePathRel = relationships[lifePath];
+  const expressionRel = relationships[expression];
+
+  // Check for enemy relationship first (highest precedence for caution)
+  if (lifePathRel.enemies.includes(planetNumber) || expressionRel.enemies.includes(planetNumber)) {
+      return 1; // 1 star for Caution
   }
-  // Enemies (simplified)
-  const enemies: Record<number, number[]> = {
-    1: [8],
-    2: [8],
-    8: [1, 2],
-  };
-  if (enemies[lifePath]?.includes(planetNumber) || enemies[expression]?.includes(planetNumber)) {
-    score = 1; // Caution
+
+  // Check for direct match (highest positive score)
+  if (lifePath === planetNumber || expression === planetNumber) {
+      return 5; // 5 stars for Excellent
+  }
+
+  // Check for friend relationship
+  if (lifePathRel.friends.includes(planetNumber) || expressionRel.friends.includes(planetNumber)) {
+      score = 4; // 4 stars for Good
+  }
+  
+  // Neutral relationships get 3 stars
+   if (lifePathRel.neutral.includes(planetNumber) || expressionRel.neutral.includes(planetNumber)) {
+      score = 3; // 3 stars for Moderate
   }
 
   return score;
