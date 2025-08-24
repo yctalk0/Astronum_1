@@ -228,8 +228,8 @@ function PredictionResultContent() {
         </button>
         
         <div className="flex items-center gap-2">
-            <Image src="/assets/images/logo.png" alt="Astronum Logo" width={24} height={24} />
-            <h1 className="text-lg font-bold text-foreground">Astronum</h1>
+            <Image src="/assets/images/logo.png" alt="Astronum Logo" width={32} height={32} />
+            <h1 className="text-xl font-bold text-foreground">Astronum</h1>
         </div>
 
         {user ? (
@@ -244,19 +244,6 @@ function PredictionResultContent() {
         ) : (
           <div className="w-10 h-10"></div>
         )}
-      </div>
-
-      {/* Top Banner Image */}
-      <div className="relative h-48 w-full">
-        <Image 
-          src="/assets/images/image.jpg"
-          alt="Numerology Banner"
-          fill
-          style={{objectFit: 'cover'}}
-          className="object-cover w-full h-full"
-          priority
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
       </div>
 
       {/* Profile Menu Dropdown */}
@@ -303,6 +290,19 @@ function PredictionResultContent() {
           onClick={() => setShowProfileMenu(false)}
         ></div>
       )}
+      
+      {/* Top Banner Image */}
+      <div className="relative h-48 w-full">
+        <Image 
+          src="/assets/images/image.jpg"
+          alt="Numerology Banner"
+          fill
+          style={{objectFit: 'cover'}}
+          className="object-cover w-full h-full"
+          priority
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
+      </div>
 
       <div className="px-4 pb-6 bg-background pt-2">
         {/* User info section - positioned under banner */}
