@@ -25,6 +25,12 @@ function PredictionResultContent() {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
+  
+  // Extract params outside of useEffect
+  const guestFirstName = searchParams.get('firstName');
+  const guestLastName = searchParams.get('lastName');
+  const guestDateOfBirth = searchParams.get('dateOfBirth');
+
 
   useEffect(() => {
     const requestPermission = async (user: User) => {
@@ -63,15 +69,12 @@ function PredictionResultContent() {
         }
       } else {
         // Handle guest user
-        const firstName = searchParams.get('firstName');
-        const lastName = searchParams.get('lastName');
-        const dateOfBirth = searchParams.get('dateOfBirth');
-        if (firstName && lastName && dateOfBirth) {
+        if (guestFirstName && guestLastName && guestDateOfBirth) {
             setUserData({ 
                 uid: 'guest', 
-                firstName, 
-                lastName, 
-                dateOfBirth,
+                firstName: guestFirstName, 
+                lastName: guestLastName, 
+                dateOfBirth: guestDateOfBirth,
                 email: '',
                 countryCode: '',
                 phoneNumber: '',
@@ -84,7 +87,7 @@ function PredictionResultContent() {
     });
 
     return () => unsubscribe();
-  }, [router, searchParams]);
+  }, [router, guestFirstName, guestLastName, guestDateOfBirth]);
 
   useEffect(() => {
     const fetchPrediction = async () => {
