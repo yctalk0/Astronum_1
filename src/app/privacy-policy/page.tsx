@@ -23,7 +23,7 @@ export default function PrivacyPolicyPage() {
       </div>
 
       <div className="px-4 py-6">
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-6 border border-border prose prose-invert max-w-none prose-h2:text-foreground prose-h3:text-foreground prose-p:text-muted-foreground prose-ul:text-muted-foreground prose-strong:text-foreground">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-6 border border-border prose prose-sm prose-invert max-w-none prose-h2:text-foreground prose-h3:text-foreground prose-p:text-muted-foreground prose-ul:text-muted-foreground prose-strong:text-foreground">
           <p><strong>Effective Date:</strong> {new Date().toLocaleDateString()}</p>
           
           <p>
@@ -150,7 +150,7 @@ export default function PrivacyPolicyPage() {
           <h2>12. Grievance Officer</h2>
           <p>In compliance with Indian IT Act & global app policies, you can contact our Grievance Officer for any concerns:</p>
           <p>
-            <strong>Grievance Officer:</strong> [Name]<br/>
+            <strong>Grievance Officer:</strong> Venus Digital<br/>
             <strong>Email:</strong> astronuminfo@gmail.com<br/>
             <strong>Address:</strong> Mumbai
           </p>

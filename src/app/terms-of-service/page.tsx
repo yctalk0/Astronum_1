@@ -23,7 +23,7 @@ export default function TermsOfServicePage() {
       </div>
 
       <div className="px-4 py-6">
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-6 border border-border prose prose-invert max-w-none prose-h2:text-foreground prose-h3:text-foreground prose-p:text-muted-foreground prose-ul:text-muted-foreground prose-strong:text-foreground">
+        <div className="bg-card backdrop-blur-sm rounded-2xl p-6 border border-border prose prose-sm prose-invert max-w-none prose-h2:text-foreground prose-h3:text-foreground prose-p:text-muted-foreground prose-ul:text-muted-foreground prose-strong:text-foreground">
           <p><strong>Effective Date:</strong> {new Date().toLocaleDateString()}</p>
           
           <p>
@@ -110,7 +110,7 @@ export default function TermsOfServicePage() {
             <li>Venus Digital reserves the right to modify these Terms at any time.</li>
             <li>Updates will be posted in the app and effective immediately upon posting.</li>
           </ul>
-
+          
           <h2>11. Contact Us</h2>
           <p>
             For questions, support, or complaints regarding these Terms:
