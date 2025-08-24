@@ -5,7 +5,7 @@ service cloud.firestore {
 
     // Rule for the NumerologyUsers collection itself
     match /NumerologyUsers/{userId} {
-      allow get, update: if request.auth.uid == userId;
+      allow create, get, update: if request.auth.uid == userId;
     }
 
     // Separate rule for the notifications subcollection
