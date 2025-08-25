@@ -3,22 +3,20 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-  
-    // Allow users to read and update their own profile information.
-    // They can only create a document if the new document's ID matches their UID.
+    // Users can manage their own user document
     match /NumerologyUsers/{userId} {
-      allow read, update: if request.auth != null && request.auth.uid == userId;
-      allow create: if request.auth != null && request.resource.id == userId;
+      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null;
 
-      // Allow users to manage their own notifications subcollection.
+      // Users can manage their own notifications
       match /notifications/{notificationId} {
         allow read, write, delete: if request.auth != null && request.auth.uid == userId;
       }
     }
 
-    // Allow users to create and read their own reading history.
+    // Users can create and read their own reading history
     match /ReadingHistory/{docId} {
-      allow read, create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow create, read: if request.auth != null && request.auth.uid == request.resource.data.userId;
     }
   }
 }
