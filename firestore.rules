@@ -1,22 +1,27 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can manage their own user document
+  
+    // NumerologyUsers Collection
+    // Users can only read and write to their own document.
     match /NumerologyUsers/{userId} {
       allow read, update, delete: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null;
 
-      // Users can manage their own notifications
+      // Notifications Subcollection
+      // Users can manage their own notifications.
       match /notifications/{notificationId} {
         allow read, write, delete: if request.auth != null && request.auth.uid == userId;
       }
     }
 
-    // Users can create and read their own reading history
-    match /ReadingHistory/{docId} {
-      allow create, read: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    // ReadingHistory Collection
+    // Users can create their own reading history and can only query for their own documents.
+    match /ReadingHistory/{historyId} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if false; // History should be immutable
     }
   }
 }
