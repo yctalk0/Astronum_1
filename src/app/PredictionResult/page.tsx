@@ -292,7 +292,7 @@ function PredictionResultContent() {
       )}
       
       {/* Top Banner Image */}
-      <div className="relative h-48 w-full">
+      <div className="relative h-48 w-full mt-4">
         <Image 
           src="/assets/images/image.jpg"
           alt="Numerology Banner"
@@ -334,9 +334,7 @@ function PredictionResultContent() {
 
         {/* Prediction Chart */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-6 mb-4 border border-border">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="text-base font-semibold text-foreground">Today's mood prediction as per Numerology</h3>
-          </div>
+          <h3 className="text-base font-semibold text-foreground mb-6">Today's mood prediction as per Numerology</h3>
           <PredictionChart predictions={prediction.predictions} />
         </div>
 
