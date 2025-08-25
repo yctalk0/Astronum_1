@@ -18,11 +18,19 @@ export default function LoginPage() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const router = useRouter();
   const auth = getAuth(app);
+
+  useEffect(() => {
+    if (resendCooldown > 0) {
+      const timer = setTimeout(() => setResendCooldown(resendCooldown - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [resendCooldown]);
 
   useEffect(() => {
     // This effect manages the lifecycle of the RecaptchaVerifier instance
@@ -70,11 +78,32 @@ export default function LoginPage() {
       const confirmation = await signInWithPhoneNumber(auth, formattedPhoneNumber, recaptchaVerifier);
       window.confirmationResult = confirmation;
       setOtpSent(true);
+      setResendCooldown(30); // Start 30-second cooldown
     } catch (error: any) {
       console.error('Error sending OTP:', error);
       setError(error.message);
     } finally {
         setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setError(null);
+    setLoading(true);
+    try {
+      if (!window.recaptchaVerifier) {
+        throw new Error("reCAPTCHA verifier not initialized. Please refresh the page.");
+      }
+      const recaptchaVerifier = window.recaptchaVerifier;
+      const formattedPhoneNumber = phoneNumber.startsWith('+') ? phoneNumber : `+91${phoneNumber}`;
+      const confirmation = await signInWithPhoneNumber(auth, formattedPhoneNumber, recaptchaVerifier);
+      window.confirmationResult = confirmation;
+      setResendCooldown(30); // Restart 30-second cooldown
+    } catch (error: any) {
+      console.error('Error resending OTP:', error);
+      setError(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -133,6 +162,13 @@ export default function LoginPage() {
               className="w-full bg-green-600 text-white py-2 px-4 rounded-lg font-bold hover:bg-green-700 transition-all disabled:opacity-50"
             >
               {loading ? 'Verifying...' : 'Verify OTP'}
+            </button>
+            <button
+              onClick={handleResendOtp}
+              disabled={loading || resendCooldown > 0}
+              className="w-full bg-gray-600 text-white py-2 px-4 rounded-lg font-bold hover:bg-gray-700 transition-all disabled:opacity-50"
+            >
+              {resendCooldown > 0 ? `Resend OTP in ${resendCooldown}s` : 'Resend OTP'}
             </button>
           </div>
         )}
