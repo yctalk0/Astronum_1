@@ -150,7 +150,16 @@ export default function PrivacyPolicyPage() {
             <li>Despite strong protections, no online system can guarantee <strong>100% security</strong>. Users share data at their own risk.</li>
           </ul>
 
-          <h2>6. Notifications &amp; Reminders</h2>
+          <h2>6. Advertising & Third-Party Ad Services (AdMob Section)</h2>
+          <p>Astronum may display ads and sponsored content using Google AdMob or other advertising networks.</p>
+          <ul>
+            <li>These third-party ad networks may use cookies, device identifiers, or anonymized user data to provide relevant ads based on your activity, preferences, or approximate location.</li>
+            <li>No personally identifiable information (such as your name, email, or date of birth) is shared with advertisers.</li>
+            <li>Ads may be personalized (based on your interests) or non-personalized (contextual ads). You may control ad personalization through your device or Google account ad settings.</li>
+            <li>By using Astronum, you consent to the display of ads within the App.</li>
+          </ul>
+
+          <h2>7. Notifications &amp; Reminders</h2>
           <ul>
             <li>We may send up to <strong>4 daily auspicious timing notifications</strong> based on your numerology.</li>
             <li>Notifications may include affirmations, reminders, lucky numbers, or content recommendations.</li>
@@ -158,7 +167,7 @@ export default function PrivacyPolicyPage() {
             <li>Marketing or promotional messages are sent <strong>only with user consent</strong>.</li>
           </ul>
 
-          <h2>7. Children’s Privacy</h2>
+          <h2>8. Children’s Privacy</h2>
           <ul>
             <li>Astronum is <strong>not intended for children under 13 years of age</strong>.</li>
             <li>We do not knowingly collect data from minors.</li>
@@ -166,14 +175,14 @@ export default function PrivacyPolicyPage() {
             <li>Parents/guardians can request deletion by contacting us.</li>
           </ul>
 
-          <h2>8. International Users</h2>
+          <h2>9. International Users</h2>
           <ul>
             <li>If you access Astronum outside of India, your data may be transferred to servers in other jurisdictions (including the United States, Singapore, and the EU) where our service providers operate.</li>
             <li>By using our services, you consent to such transfers in compliance with local laws.</li>
             <li>We take steps to ensure cross-border data transfers meet <strong>GDPR</strong> and <strong>Indian IT Act</strong> requirements.</li>
           </ul>
 
-          <h2>9. User Rights</h2>
+          <h2>10. User Rights</h2>
           <p>Depending on your jurisdiction, you have rights under GDPR, CCPA, and Indian IT Act, including:</p>
           <ul>
             <li><strong>Access:</strong> Request a copy of your personal data.</li>
@@ -185,21 +194,21 @@ export default function PrivacyPolicyPage() {
           </ul>
           <p>Requests can be made by emailing <a href="mailto:astronuminfo@gmail.com">astronuminfo@gmail.com</a>. We will respond within <strong>30 days</strong>.</p>
 
-          <h2>10. Disclaimer on Predictions</h2>
+          <h2>11. Disclaimer on Predictions</h2>
           <ul>
             <li>Numerology-based predictions, affirmations, and auspicious timings are intended for <strong>guidance, motivation, and entertainment</strong>.</li>
             <li>We do not guarantee results in business, health, career, relationships, or finances.</li>
             <li>All decisions based on predictions remain the <strong>sole responsibility of the user</strong>.</li>
           </ul>
 
-          <h2>11. Third-Party Links</h2>
+          <h2>12. Third-Party Links</h2>
           <ul>
             <li>Our app may contain links to third-party websites, services, or advertisements.</li>
             <li>Clicking such links is at your discretion; we are not responsible for their privacy practices.</li>
             <li>We encourage you to review their privacy policies separately.</li>
           </ul>
 
-          <h2>12. Consent</h2>
+          <h2>13. Consent</h2>
           <p>By downloading, registering, subscribing, or using Astronum, you:</p>
           <ul>
             <li>Consent to the collection, processing, and use of your information as described here.</li>
@@ -207,14 +216,14 @@ export default function PrivacyPolicyPage() {
             <li>Accept that promotional or optional communications require separate opt-in.</li>
           </ul>
           
-          <h2>13. Changes to This Privacy Policy</h2>
+          <h2>14. Changes to This Privacy Policy</h2>
           <ul>
             <li>We may update this Privacy Policy from time to time to reflect legal, technical, or business changes.</li>
             <li>Updates will be published within the app and become effective immediately upon posting.</li>
             <li>Significant changes will be highlighted via in-app notification or email.</li>
           </ul>
 
-          <h2>14. Compliance with Laws</h2>
+          <h2>15. Compliance with Laws</h2>
           <p>Astronum complies with the following regulations where applicable:</p>
           <ul>
             <li><strong>Indian IT Act, 2000 &amp; IT Rules, 2011</strong> (Grievance Redressal &amp; Data Protection).</li>
@@ -223,7 +232,7 @@ export default function PrivacyPolicyPage() {
             <li><strong>COPPA (Children’s Online Privacy Protection Act, USA).</strong></li>
           </ul>
 
-          <h2>15. Grievance Officer</h2>
+          <h2>16. Grievance Officer</h2>
           <p>As per the Indian IT Act and global privacy requirements, we have appointed a Grievance Officer:</p>
           <p>
             <strong>Grievance Officer:</strong> Venus Digital<br/>
