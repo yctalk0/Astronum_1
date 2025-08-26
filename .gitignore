@@ -43,3 +43,11 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
+
+# Android local config (do NOT commit local SDK or keystore files)
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+keystore.properties
+local.properties

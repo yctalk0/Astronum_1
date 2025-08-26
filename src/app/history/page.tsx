@@ -362,7 +362,7 @@ export default function ReadingHistoryPage() {
         {/* Quick Actions */}
         <div className="mt-6 bg-gray-800/90 backdrop-blur-sm rounded-2xl p-4 border border-gray-700/50">
           <h3 className="text-white font-semibold mb-3 text-sm">Quick Actions</h3>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3">
             <Link 
               href="/"
               className="flex items-center justify-center bg-purple-500 hover:bg-purple-600 rounded-lg p-3 text-sm text-white font-medium transition-colors"
@@ -370,10 +370,6 @@ export default function ReadingHistoryPage() {
               <i className="ri-add-line mr-2"></i>
               New Reading
             </Link>
-            <button className="flex items-center justify-center bg-gray-700/50 hover:bg-gray-700 rounded-lg p-3 text-sm text-white font-medium transition-colors">
-              <i className="ri-download-line mr-2"></i>
-              Export Data
-            </button>
           </div>
         </div>
 

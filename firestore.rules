@@ -17,8 +17,10 @@ service cloud.firestore {
 
     // Users can create and read their own reading history.
     match /ReadingHistory/{readingId} {
-      allow read: if resource.data.userId == request.auth.uid;
-      allow create: if request.resource.data.userId == request.auth.uid;
+      // Allow reads only for authenticated users whose uid matches the document's userId
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      // Allow create only if authenticated and the new document's userId matches the caller
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
     }
   }
 }

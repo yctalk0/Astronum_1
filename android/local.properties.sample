@@ -1,0 +1,4 @@
+# local.properties sample for Android SDK path on Windows
+# Copy this file to android/local.properties and update the SDK path.
+
+sdk.dir=C:\\Users\\<YourUser>\\AppData\\Local\\Android\\Sdk
