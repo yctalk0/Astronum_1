@@ -120,17 +120,58 @@ export async function getReadingHistory(userId: string): Promise<ReadingHistoryI
 
 // --- Notifications ---
 
-export function onNotificationsUpdate(userId: string, callback: (notifications: Notification[]) => void): Unsubscribe {
+export function onNotificationsUpdate(
+  userId: string,
+  callback: (notifications: Notification[]) => void,
+  onError?: (err: any) => void
+): Unsubscribe {
+    // Guard: do not attach listener if no userId provided
+    if (!userId) {
+        const msg = 'onNotificationsUpdate called without userId — no listener attached.';
+        console.warn(msg);
+        if (onError) onError(new Error(msg));
+        return () => {};
+    }
+
     const notificationsRef = collection(db, `NumerologyUsers/${userId}/notifications`);
     const q = query(notificationsRef, orderBy("createdAt", "desc"), limit(50));
 
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+    const unsubscribe = onSnapshot(
+      q,
+      (querySnapshot) => {
         const notifications: Notification[] = [];
         querySnapshot.forEach((doc) => {
             notifications.push({ id: doc.id, ...doc.data() } as Notification);
         });
         callback(notifications);
-    });
+      },
+      (error) => {
+        // Surface the error to caller if provided, and log locally.
+        console.warn('Failed to listen to notifications snapshot:', error);
+        if (onError) {
+          try { onError(error); } catch (e) { console.warn('onError handler threw:', e); }
+        }
+
+        // Try a one-time getDocs fallback in case onSnapshot fails due to security rules
+        (async () => {
+          try {
+            const snap = await getDocs(q);
+            const notifications: Notification[] = [];
+            snap.forEach((doc) => {
+              notifications.push({ id: doc.id, ...doc.data() } as Notification);
+            });
+            callback(notifications);
+          } catch (getErr) {
+            console.warn('getDocs fallback failed for notifications:', getErr);
+            if (onError) {
+              try { onError(getErr); } catch (e) { console.warn('onError handler threw:', e); }
+            }
+            // If permission denied or other error, return empty list
+            callback([]);
+          }
+        })();
+      }
+    );
 
     return unsubscribe;
 }

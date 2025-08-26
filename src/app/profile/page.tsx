@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { updatePassword } from 'firebase/auth';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 
 
 export default function ProfilePage() {
@@ -41,6 +42,11 @@ export default function ProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
   const [passwordSuccess, setPasswordSuccess] = useState('');
+
+  // Delete account dialog state
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
 
   useEffect(() => {
@@ -161,6 +167,30 @@ export default function ProfilePage() {
     }
   };
 
+
+  const handleDeleteAccount = async () => {
+    setDeleteError('');
+    if (!user) return;
+    setDeleting(true);
+    try {
+      const functions = getFunctions();
+      const deleteFn = httpsCallable(functions, 'deleteUserAccount');
+      const res = await deleteFn();
+      const data: any = (res && (res as any).data) || undefined;
+      if (data && (data.success === true || data === true)) {
+        // after account deletion sign the user out and redirect
+        await auth.signOut();
+        router.push('/');
+      } else {
+        setDeleteError('Failed to delete account. Please try again later.');
+      }
+    } catch (err: any) {
+      console.error('Delete account error:', err);
+      setDeleteError(err?.message || 'Failed to delete account.');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -468,14 +498,37 @@ export default function ProfilePage() {
                 <i className="ri-logout-box-line mr-2"></i>
                 Logout
               </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                className="w-full"
-              >
-                <i className="ri-delete-bin-line mr-2"></i>
-                Delete Account
-              </Button>
+              <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+                <DialogTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    className="w-full"
+                  >
+                    <i className="ri-delete-bin-line mr-2"></i>
+                    Delete Account
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-card border-border text-foreground">
+                  <DialogHeader>
+                    <DialogTitle>Delete Account</DialogTitle>
+                    <DialogDescription>
+                      This will permanently delete your account and all associated data. This action cannot be undone.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="py-4">
+                    {deleteError && <p className="text-red-400 text-sm mb-2">{deleteError}</p>}
+                    <div className="text-sm text-muted-foreground mb-4">Are you sure you want to delete your account? This will remove your profile, reading history, notifications and predictions.</div>
+                    <div className="flex gap-2">
+                      <Button variant="secondary" onClick={() => setShowDeleteDialog(false)}>Cancel</Button>
+                      <Button variant="destructive" onClick={handleDeleteAccount} disabled={deleting}>
+                        {deleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin inline-block" /> : null}
+                        {deleting ? 'Deleting...' : 'Delete Account'}
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
         </form>

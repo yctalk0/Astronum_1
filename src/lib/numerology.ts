@@ -8,8 +8,8 @@
  */
 export function REDUCE(n: number): number {
   let currentNum = n;
-  // Master numbers 11, 22 are not reduced in some systems, but for this app we will reduce them.
-  while (currentNum > 9 && currentNum !== 11 && currentNum !== 22) {
+  // Reduce any multi-digit number to a single digit (1-9) by summing its digits repeatedly.
+  while (currentNum > 9) {
     currentNum = String(currentNum)
       .split('')
       .reduce((acc, digit) => acc + parseInt(digit, 10), 0);
@@ -194,11 +194,13 @@ const getCompatibility = (planet: Planet, lifePath: number, expression: number):
   // Default to neutral
   let score = 2; // 2 stars for Neutral
 
-  const lifePathRel = relationships[lifePath];
-  const expressionRel = relationships[expression];
+  // Guard against invalid lifePath/expression values by falling back to neutral relations
+  const defaultRel = { friends: [] as number[], enemies: [] as number[], neutral: [] as number[] };
+  const lifePathRel = relationships[lifePath] ?? defaultRel;
+  const expressionRel = relationships[expression] ?? defaultRel;
 
   // Check for enemy relationship first (highest precedence for caution)
-  if (lifePathRel.enemies.includes(planetNumber) || expressionRel.enemies.includes(planetNumber)) {
+  if ((lifePathRel.enemies || []).includes(planetNumber) || (expressionRel.enemies || []).includes(planetNumber)) {
       return 1; // 1 star for Caution
   }
 
@@ -208,13 +210,13 @@ const getCompatibility = (planet: Planet, lifePath: number, expression: number):
   }
 
   // Check for friend relationship
-  if (lifePathRel.friends.includes(planetNumber) || expressionRel.friends.includes(planetNumber)) {
+  if ((lifePathRel.friends || []).includes(planetNumber) || (expressionRel.friends || []).includes(planetNumber)) {
       score = 4; // 4 stars for Good
   }
   
   // Neutral relationships get 3 stars
-   if (lifePathRel.neutral.includes(planetNumber) || expressionRel.neutral.includes(planetNumber)) {
-      score = 3; // 3 stars for Moderate
+   if ((lifePathRel.neutral || []).includes(planetNumber) || (expressionRel.neutral || []).includes(planetNumber)) {
+      score = Math.max(score, 3); // ensure at least 3
   }
 
   return score;

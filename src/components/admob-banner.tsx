@@ -8,7 +8,9 @@ const AdMobBanner = () => {
     const showBanner = async () => {
       try {
        await AdMob.initialize({});
-       const options: BannerAdOptions = {
+       // BannerAdOptions type from the Capacitor plugin can be a namespace in some builds.
+       // Use a looser local type here to avoid TS conflicts with the plugin typings.
+       const options: any = {
          adId: 'ca-app-pub-3940256099942544/6300978111', // Test Ad ID
          adSize: BannerAdSize.ADAPTIVE_BANNER,
          position: BannerAdPosition.BOTTOM_CENTER,

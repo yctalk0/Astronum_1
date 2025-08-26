@@ -21,7 +21,7 @@ export default {
         headline: ['Roboto', 'serif'],
         code: ['monospace'],
       },
-      typography: ({ theme }) => ({
+      typography: ({ theme }: { theme: any }) => ({
         DEFAULT: {
           css: {
             '--tw-prose-body': theme('colors.foreground'),

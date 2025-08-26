@@ -12,7 +12,7 @@ import { useRouter } from 'next/navigation';
 
 
 export default function ReadingHistoryPage() {
-  const { user } = useAuth();
+  const { user, initialized } = useAuth();
   const [readingHistory, setReadingHistory] = useState<ReadingHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
@@ -25,6 +25,9 @@ export default function ReadingHistoryPage() {
   const { theme } = useTheme();
 
   useEffect(() => {
+    // Wait for auth initialization before attempting to load user data.
+    if (!initialized) return;
+
     const fetchHistory = async () => {
       setLoading(true);
       if (user) {
@@ -38,7 +41,7 @@ export default function ReadingHistoryPage() {
       setLoading(false);
     };
     fetchHistory();
-  }, [user]);
+  }, [user, initialized]);
 
   useEffect(() => {
     // Pre-calculate expensive numbers

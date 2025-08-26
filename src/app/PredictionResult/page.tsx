@@ -119,9 +119,18 @@ function PredictionResultContent() {
             localStorage.setItem(storageKey, JSON.stringify(result));
             localStorage.setItem(lastDateKey, today);
 
-            // Save to history
+            // Save to history (server-side)
             if (user) { // Logged-in user
-                await saveReadingToHistory(user.uid, result);
+                try {
+                  const token = await user.getIdToken();
+                  await fetch('/api/save-reading', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token, prediction: result })
+                  });
+                } catch (err) {
+                  console.error('Failed to save reading to server endpoint:', err);
+                }
             } else { // Guest user
                 const guestHistoryKey = 'guestReadingHistory';
                 const history = JSON.parse(localStorage.getItem(guestHistoryKey) || '[]');
@@ -442,8 +451,3 @@ export default function PredictionResult() {
         </Suspense>
     )
 }
-
-    
-    
-
-    

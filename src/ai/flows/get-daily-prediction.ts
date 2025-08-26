@@ -27,7 +27,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
     outputSchema: DailyPredictionOutputSchema,
   },
   async (input: z.infer<typeof DailyPredictionInputSchema>) => {
-    const { dateOfBirth } = input;
+    const { dateOfBirth, firstName } = input;
     const today = new Date();
     const dob = new Date(dateOfBirth);
 
@@ -69,18 +69,86 @@ export const getDailyPredictionFlow = ai.defineFlow(
         return current;
     };
 
-    const yourTriad = planetData[destinyNumber as keyof typeof planetData].triad.map(reduceNumberStrict);
-    const dayTriad = planetData[universalDay as keyof typeof planetData].triad.map(reduceNumberStrict);
-    const personalDayTriad = planetData[personalDay as keyof typeof planetData].triad.map(reduceNumberStrict);
-    
+    // Helper: normalize numbers to keys that exist in planetData.
+    // Keep masters mapped to nearest archetype (11 -> 2, 22 -> 4, 33 -> 6) and reduce other numbers to 1..9.
+    const normalizeToKey = (n: number) => {
+      if (n === 11) return 2;
+      if (n === 22) return 4;
+      if (n === 33) return 6;
+      let v = Math.abs(Math.round(n));
+      while (v > 9) {
+        v = String(v).split('').reduce((acc, d) => acc + Number(d), 0);
+      }
+      return v;
+    };
+
+    const getTriadFor = (n: number) => {
+      const k = normalizeToKey(n) as keyof typeof planetData;
+      const entry = planetData[k];
+      if (entry && Array.isArray(entry.triad) && entry.triad.length > 0) {
+        return entry.triad.map(reduceNumberStrict);
+      }
+      // fallback: reduce the number itself to a single digit
+      return [reduceNumberStrict(n)];
+    };
+
+    const yourTriad = getTriadFor(destinyNumber);
+    const dayTriad = getTriadFor(universalDay);
+    const personalDayTriad = getTriadFor(personalDay);
+
     const mergedTriad = [...new Set([...yourTriad, ...dayTriad, ...personalDayTriad])];
-    const luckyNumbers = mergedTriad.sort((a, b) => a - b).slice(0, 4);
+
+    // Deterministic selection of lucky numbers based on user seed + numerology
+    const localSeed = (firstName || '') + String(dateOfBirth) + String(destinyNumber) + String(personalDay);
+    function seedHash(s: string) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h;
+    }
+    const rndLocal = (label: string) => seedHash(localSeed + label) / 0xFFFFFFFF;
+
+    // Ensure we have at least numbers 1-9 available
+    const allNumbers = [...mergedTriad];
+    for (let n = 1; n <= 9; n++) if (!allNumbers.includes(n)) allNumbers.push(n);
+
+    const scoredNums = allNumbers.map((num, idx) => {
+      const base = rndLocal('num' + idx);
+      const numerologyInfluence = ((destinyNumber % 5) + (personalDay % 4)) / 10;
+      return { num, score: base + numerologyInfluence };
+    });
+
+    const luckyNumbers = scoredNums
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map(s => s.num);
 
     // 6) Lucky Colors
-    const yourColors = planetData[destinyNumber as keyof typeof planetData].colors;
-    const dayColors = planetData[universalDay as keyof typeof planetData].colors;
-    const personalDayColors = planetData[personalDay as keyof typeof planetData].colors;
-    const luckyColors = [...new Set([...yourColors, ...dayColors, ...personalDayColors])].slice(0, 3);
+    // Safe color lookup using the same normalization strategy as triads.
+    const getColorsFor = (n: number) => {
+      const k = normalizeToKey(n) as keyof typeof planetData;
+      const entry = planetData[k];
+      if (entry && Array.isArray(entry.colors) && entry.colors.length > 0) {
+        return entry.colors;
+      }
+      // fallback: empty array
+      return [];
+    };
+
+    const yourColors = getColorsFor(destinyNumber);
+    const dayColors = getColorsFor(universalDay);
+    const personalDayColors = getColorsFor(personalDay);
+    const combinedColors = [...new Set([...yourColors, ...dayColors, ...personalDayColors])];
+
+    const scoredColors = combinedColors.map((c, idx) => {
+      const base = rndLocal('col' + idx);
+      const influence = ((destinyNumber % 3) * 0.1) + ((personalDay % 2) * 0.05);
+      return { color: c, score: base + influence };
+    });
+
+    const luckyColors = scoredColors.sort((a,b)=>b.score - a.score).slice(0,3).map(s=>s.color);
 
     // 9) Percentages
     const traitProfiles = {
@@ -121,25 +189,94 @@ export const getDailyPredictionFlow = ai.defineFlow(
         percentages[aspect as keyof typeof percentages] = Math.round(score);
     });
 
-    const favorableActivities = [
+    const activityPool = [
         "Plan & organize tasks",
         "Meditation or breathwork",
         "Creative writing/brainstorming",
-        "Avoid impulsive spending"
+        "Avoid impulsive spending",
+        "Connect with a mentor/seek advice",
+        "Physical exercise or yoga",
+        "Deep work on a priority task",
+        "Networking or social outreach",
+        "Declutter and organize your space",
+        "Study or take an online course",
+        "Artistic practice (painting, music)",
+        "Reflective journaling",
+        "Mindful walking in nature",
+        "Financial review and budgeting",
+        "Experiment with a new recipe"
+    ];
+    
+    // Deterministic hash based on firstName + dateOfBirth so output differs per user but is repeatable
+    const seed = (firstName || '') + String(dateOfBirth);
+    function hashString(s: string) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return h;
+    }
+    const rnd = (n: number) => hashString(seed + n) / 0xFFFFFFFF;
+    
+    // Score activities by combining hash-derived randomness and numerology influences (destinyNumber, personalDay)
+    const scored = activityPool.map((act, idx) => {
+      const base = rnd(idx);
+      const numerologyInfluence = ((destinyNumber % 3) + (personalDay % 2)) / 5;
+      return { act, score: base + numerologyInfluence };
+    });
+    
+    const favorableActivities = scored
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4)
+      .map(s => s.act);
+
+    // Generate today's focus and predictionText deterministically
+    const focusTemplates = [
+      "Ground your creativity with structure and calm reflection.",
+      "Prioritize one important creative task and protect it from interruptions.",
+      "Use practical planning to turn inspiration into a concrete result today.",
+      "Connect with others to refine and share your ideas.",
+      "Balance action with rest: take deliberate steps toward long-term goals."
+    ];
+    const predictionTemplates = [
+      `Today's energy encourages you to blend your creative impulses with practical planning. A structured approach will help you make the most of your innovative ideas.`,
+      `A focused, methodical approach will amplify your creative output; small disciplined steps bring large rewards today.`,
+      `You're encouraged to communicate your ideas clearly; collaboration will accelerate progress.`,
+      `Energy favors learning and experimentation—try a new method or tool to expand your skills.`,
+      `Take time for reflection and self-care; clarity will arise and inform better decisions later.`
     ];
 
-    const todaysFocus = "Ground your creativity with structure and calm reflection.";
+    // pick indices from seed
+    const pickIndex = (label: string, max: number) => Math.abs(seedHash(((firstName||'')+String(dateOfBirth)+label))) % max;
+    const focusIdx = pickIndex('focus', focusTemplates.length);
+    const predIdx = pickIndex('pred', predictionTemplates.length);
 
-    const predictionText = `Today's energy encourages you to blend your creative impulses with practical planning. A structured approach will help you make the most of your innovative ideas.`;
+    const todaysFocus = focusTemplates[focusIdx];
+    const predictionText = predictionTemplates[predIdx];
+
+    const auspiciousOptions = [
+      "10:00–12:00 and 15:00–17:00",
+      "08:00–10:00 and 18:00–20:00",
+      "11:00–13:00",
+      "14:00–16:00",
+      "09:00–11:00 and 16:00–18:00"
+    ];
+    const auspiciousTiming = auspiciousOptions[pickIndex('ausp', auspiciousOptions.length)];
 
     return {
       luckyNumbers,
       luckyColors: luckyColors.map(name => ({ name, hex: '' })), // Placeholder for hex
       favorableActivities: favorableActivities.join(', '),
       todaysFocus,
-      auspiciousTiming: "10:00–12:00 and 15:00–17:00", // Placeholder
+      auspiciousTiming: auspiciousTiming,
       predictionText,
       predictions: percentages,
     };
   }
 );
+
+export async function getDailyPrediction(input: z.infer<typeof DailyPredictionInputSchema>) {
+  // Wrapper to call the genkit-defined flow from server code / API routes.
+  return getDailyPredictionFlow(input);
+}
