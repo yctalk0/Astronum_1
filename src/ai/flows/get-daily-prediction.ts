@@ -58,6 +58,13 @@ export const getDailyPredictionFlow = ai.defineFlow(
         8: { planet: 'Saturn', traits: 'discipline, karma, responsibility', triad: [2, 8], colors: ['Black', 'Dark Blue'] },
         9: { planet: 'Mars', traits: 'drive, courage, completion, service', triad: [3, 6, 9], colors: ['Red', 'Maroon'] }
     };
+    
+    const colorHexMap: { [key: string]: string } = {
+        'Red': '#EF4444', 'Gold': '#F59E0B', 'White': '#FFFFFF', 'Light Blue': '#3B82F6',
+        'Yellow': '#FBBF24', 'Blue': '#2563EB', 'Grey': '#6B7280', 'Green': '#10B981',
+        'Pink': '#EC4899', 'Brown': '#78350F', 'Black': '#000000', 'Dark Blue': '#1E3A8A',
+        'Maroon': '#881337'
+    };
 
     // 5) Lucky Numbers
     const reduceNumberStrict = (n: number) => {
@@ -266,7 +273,7 @@ export const getDailyPredictionFlow = ai.defineFlow(
 
     return {
       luckyNumbers,
-      luckyColors: luckyColors.map(name => ({ name, hex: '' })), // Placeholder for hex
+      luckyColors: luckyColors.map(name => ({ name, hex: colorHexMap[name] || '#FFFFFF' })),
       favorableActivities: favorableActivities.join(', '),
       todaysFocus,
       auspiciousTiming: auspiciousTiming,

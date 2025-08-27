@@ -50,14 +50,9 @@ dependencies {
     // SUB-PROJECT DEPENDENCIES END
 }
 
- // PLUGIN GRADLE EXTENSIONS START
- def cordovaVars = file("cordova.variables.gradle")
- if (cordovaVars.exists()) {
-     apply from: cordovaVars
- } else {
-     logger.info("cordova.variables.gradle not found in capacitor-cordova-android-plugins — skipping")
- }
- // PLUGIN GRADLE EXTENSIONS END
+// PLUGIN GRADLE EXTENSIONS START
+apply from: "cordova.variables.gradle"
+// PLUGIN GRADLE EXTENSIONS END
 
 for (def func : cdvPluginPostBuildExtras) {
     func()

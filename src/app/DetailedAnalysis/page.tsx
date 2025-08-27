@@ -348,12 +348,15 @@ function DetailedAnalysisContent() {
 
             <div>
               <h4 className="text-yellow-400 text-sm font-medium mb-2">Lucky Colors Today</h4>
-              <div className="flex gap-2 mb-2">
+              <div className="flex flex-wrap gap-4 mb-2">
                 {prediction.luckyColors.map((color, index) => (
                   <div key={index} className="flex items-center">
                     <div 
-                      className="w-6 h-6 rounded-full mr-2 border border-border"
-                      style={{ backgroundColor: color.hex }}
+                      className="w-6 h-6 rounded-full mr-2"
+                      style={{ 
+                        backgroundColor: color.hex,
+                        border: color.hex.toLowerCase() === '#000000' || color.hex.toLowerCase() === '#ffffff' ? '1px solid #4A5568' : 'none'
+                      }}
                     ></div>
                     <span className="text-muted-foreground text-sm">{color.name}</span>
                   </div>
