@@ -400,45 +400,7 @@ export default function ProfilePage() {
             </div>
             
             <div className="space-y-2">
-              <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
-                <DialogTrigger asChild>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="w-full flex items-center justify-between p-3 text-foreground"
-                  >
-                    <span>Change Password</span>
-                    <i className="ri-arrow-right-s-line"></i>
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="bg-card border-border text-foreground">
-                  <DialogHeader>
-                    <DialogTitle>Change Password</DialogTitle>
-                    <DialogDescription>
-                      Enter a new password below.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4 py-4">
-                    <Input 
-                      type="password"
-                      placeholder="New Password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                    />
-                     <Input 
-                      type="password"
-                      placeholder="Confirm New Password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                    />
-                     {passwordError && <p className="text-red-400 text-sm">{passwordError}</p>}
-                     {passwordSuccess && <p className="text-green-400 text-sm">{passwordSuccess}</p>}
-                  </div>
-                  <DialogFooter>
-                    <Button onClick={handleChangePassword}>Save Password</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
+              {/* Change Password dialog temporarily disabled */}
 
               <Link 
                 href="/privacy-policy"
