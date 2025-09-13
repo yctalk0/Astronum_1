@@ -86,12 +86,18 @@ export const scheduleDailyNotifications = onSchedule("every day 00:00", async (e
 
 // The task worker function that sends the notification
 export const sendNotification = functions.tasks.taskQueue().onDispatch(async (data: any) => {
-    const { token, message } = data;
+    const { token, message, title } = data;
 
+    // Send a data-only payload for native apps to handle,
+    // and include 'notification' for web clients.
     const payload = {
         token: token,
+        data: {
+            title: title || "Auspicious Time Reminder",
+            body: message,
+        },
         notification: {
-            title: "Auspicious Time Reminder",
+            title: title || "Auspicious Time Reminder",
             body: message,
         },
     };

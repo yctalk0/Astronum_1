@@ -14,6 +14,8 @@ import Link from 'next/link';
 import { getMessaging, getToken } from "firebase/messaging";
 import { Button } from '@/components/ui/button';
 import { AdMob, RewardedAdOptions, AdLoadInfo } from '@capacitor-community/admob';
+import { Capacitor } from '@capacitor/core';
+import { PushNotifications } from '@capacitor/push-notifications';
 
 function PredictionResultContent() {
   const [user, setUser] = useState<User | null>(null);
@@ -30,26 +32,51 @@ function PredictionResultContent() {
 
 
   useEffect(() => {
-    const requestPermission = async (user: User) => {
-      console.log('Requesting messaging permission...');
-      try {
-        const messaging = getMessaging(app);
-        const permission = await Notification.requestPermission();
-        if (permission === 'granted') {
-          console.log('Notification permission granted.');
-          const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
-          if (currentToken) {
-            console.log('FCM Token:', currentToken);
-            await updateUserProfile(user.uid, { fcmToken: currentToken });
-          } else {
-            console.log('No registration token available. Request permission to generate one.');
-          }
+    const registerForPushNotifications = async (user: User) => {
+        if (Capacitor.isNativePlatform()) {
+            console.log("Registering for native push notifications...");
+            let permStatus = await PushNotifications.checkPermissions();
+
+            if (permStatus.receive === 'prompt') {
+                permStatus = await PushNotifications.requestPermissions();
+            }
+
+            if (permStatus.receive !== 'granted') {
+                console.warn('User denied push notification permission.');
+                return;
+            }
+
+            await PushNotifications.register();
+            
+            PushNotifications.addListener('registration', async (token) => {
+                console.log('Push registration success, token:', token.value);
+                await updateUserProfile(user.uid, { fcmToken: token.value });
+            });
+
+            PushNotifications.addListener('registrationError', (error: any) => {
+                console.error('Error on registration:', error);
+            });
         } else {
-          console.log('Unable to get permission to notify.');
+            console.log('Requesting messaging permission for web...');
+            try {
+                const messaging = getMessaging(app);
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    console.log('Notification permission granted.');
+                    const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
+                    if (currentToken) {
+                        console.log('FCM Token:', currentToken);
+                        await updateUserProfile(user.uid, { fcmToken: currentToken });
+                    } else {
+                        console.log('No registration token available.');
+                    }
+                } else {
+                    console.log('Unable to get permission to notify.');
+                }
+            } catch (err) {
+                console.log('An error occurred while retrieving token for web. ', err);
+            }
         }
-      } catch (err) {
-        console.log('An error occurred while retrieving token. ', err);
-      }
     };
     
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -58,8 +85,8 @@ function PredictionResultContent() {
         const profile = await getUserData(currentUser.uid);
         if (profile) {
             setUserData(profile);
-            if (!profile.fcmToken && "Notification" in window) {
-              requestPermission(currentUser);
+            if (!profile.fcmToken) {
+              registerForPushNotifications(currentUser);
             }
         } else {
             router.push('/');
@@ -195,6 +222,11 @@ function PredictionResultContent() {
   }
 
   const handleDetailedAnalysisClick = async () => {
+    if (!Capacitor.isNativePlatform()) {
+      navigateToDetailedAnalysis();
+      return;
+    }
+
     const today = new Date().toDateString();
     const adShownKey = user ? `adShown_${user.uid}` : 'adShown_guest';
     const lastAdDate = localStorage.getItem(adShownKey);
@@ -282,7 +314,7 @@ function PredictionResultContent() {
               className="w-10 h-10 flex items-center justify-center bg-card rounded-full overflow-hidden"
             >
               {userData?.profilePictureUrl ? (
-                <Image src={userData.profilePictureUrl} alt="Profile" layout="fill" objectFit="cover" />
+                <Image src={userData.profilePictureUrl} alt="Profile" fill objectFit="cover" />
               ) : (
                 <i className="ri-user-line text-foreground text-lg"></i>
               )}
@@ -415,7 +447,7 @@ function PredictionResultContent() {
             <h3 className="text-base font-semibold text-foreground">Lucky Numbers</h3>
           </div>
           <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
-            Today's lucky numbers are {prediction.luckyNumbers.slice(0, 3).join(', ')}. These numbers are based on your provided details and can be used for important decisions or activities.
+            Today's lucky numbers are {prediction.luckyNumbers.slice(0, 3).join(', ')}. Use these numbers for important decisions or activities.
           </p>
         </div>
 
