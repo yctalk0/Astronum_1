@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { generateNumerologyInsights, GenerateNumerologyInsightsInputSchema } from '@/ai/flows/generate-numerology-insights';
+import { generateNumerologyInsightsFlow, GenerateNumerologyInsightsInputSchema } from '@/ai/flows/generate-numerology-insights';
 
 export async function POST(req: NextRequest) {
   const body = await req.json();
@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
 
   try {
     // Run the Genkit flow with the validated input
-    const insights = await generateNumerologyInsights(validatedInput.data);
+    const insights = await generateNumerologyInsightsFlow(validatedInput.data);
     
     // Return the generated insights
     return NextResponse.json(insights);

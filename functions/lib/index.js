@@ -27,46 +27,15 @@ exports.scheduleDailyNotifications = (0, scheduler_1.onSchedule)("every day 00:0
     const writePromises = [];
     usersSnapshot.forEach((doc) => {
         const user = doc.data();
-        if (!user.dateOfBirth) {
-            logger.warn(`User ${user.uid} missing dateOfBirth. Skipping.`);
-            return;
-        }
-        // parse DOB into dd, mm, yyyy (supports "DD/MM/YYYY" and "YYYY-MM-DD")
-        let dd = "";
-        let mm = "";
-        let yyyy = "";
-        try {
-            if (user.dateOfBirth.includes("/")) {
-                const parts = user.dateOfBirth.split("/");
-                dd = parts[0];
-                mm = parts[1];
-                yyyy = parts[2];
-            }
-            else if (user.dateOfBirth.includes("-")) {
-                const parts = user.dateOfBirth.split("-");
-                // assume YYYY-MM-DD
-                yyyy = parts[0];
-                mm = parts[1];
-                dd = parts[2];
-            }
-            else {
-                const parsed = new Date(user.dateOfBirth);
-                dd = String(parsed.getUTCDate());
-                mm = String(parsed.getUTCMonth() + 1);
-                yyyy = String(parsed.getUTCFullYear());
-            }
-        }
-        catch (err) {
-            logger.error(`Failed to parse DOB for user ${user.uid}:`, err);
+        if (!user.dateOfBirth || !user.dateOfBirth.includes('-')) {
+            logger.warn(`User ${user.uid} missing or has invalid dateOfBirth. Skipping.`);
             return;
         }
         try {
-            const out = (0, numerology_1.generateDailyNumerology)({
+            const out = (0, numerology_1.generatePrediction)({
                 firstName: user.firstName || "User",
-                dob_DD: Number(dd),
-                dob_MM: Number(mm),
-                dob_YYYY: Number(yyyy),
-                timeZone: "Asia/Kolkata"
+                lastName: user.lastName || "",
+                dob: user.dateOfBirth, // Pass DD-MM-YYYY string
             });
             // Save prediction to Firestore (collection: NumerologyPredictions, docId: `${uid}_${date}`)
             const docId = `${user.uid}_${out.date}`;

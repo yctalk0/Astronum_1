@@ -79,7 +79,7 @@ export default function NumerologyCalculator() {
     setPending(true);
     const formData = new FormData(event.currentTarget);
     const name = formData.get('name');
-    const birthDate = formData.get('birthDate');
+    const birthDateValue = birthDate;
 
     try {
       const response = await fetch('/api/numerology', {
@@ -87,7 +87,7 @@ export default function NumerologyCalculator() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ name, birthDate }),
+        body: JSON.stringify({ name, birthDate: birthDateValue }),
       });
 
       const result = await response.json();
@@ -159,7 +159,19 @@ export default function NumerologyCalculator() {
           </div>
 
           <div className="flex justify-center">
-            <SubmitButton />
+            <Button type="submit" disabled={pending} className="w-full sm:w-auto" size="lg">
+              {pending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Calculating...
+                </>
+              ) : (
+                <>
+                  <Sparkles className="mr-2 h-4 w-4" />
+                  Reveal My Numbers
+                </>
+              )}
+            </Button>
           </div>
         </form>
       </Card>

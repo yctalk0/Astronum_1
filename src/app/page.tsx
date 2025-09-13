@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, ConfirmationResult } from 'firebase/auth';
@@ -41,8 +41,7 @@ export default function UserForm() {
   const [authLoading, setAuthLoading] = useState(true);
   const router = useRouter();
 
-  // Add a key to force re-render of the reCAPTCHA container
-  const [recaptchaKey, setRecaptchaKey] = useState(0);
+  const recaptchaContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -73,32 +72,26 @@ export default function UserForm() {
   useEffect(() => {
     if (authLoading || step === 2) return; 
 
-    if (window.recaptchaVerifier) {
-      window.recaptchaVerifier.clear();
+    const setupRecaptcha = () => {
+        // Instead of calling .clear(), we ensure the container is empty.
+        if (recaptchaContainerRef.current) {
+          recaptchaContainerRef.current.innerHTML = '';
+        }
+
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current!, {
+            'size': 'invisible',
+            'callback': (response: any) => {
+                console.log('reCAPTCHA solved, indicating user is legitimate.');
+            },
+            'expired-callback': () => {
+                setError('reCAPTCHA expired. Please try sending the OTP again.');
+            }
+        });
     }
 
-    // Setup reCAPTCHA verifier 
-    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', {
-      size: 'invisible',
-      callback: (response: any) => {
-        console.log('reCAPTCHA solved, indicating user is legitimate.');
-      },
-      'expired-callback': () => {
-        setError('reCAPTCHA expired. Please try sending the OTP again.');
-        if (window.recaptchaVerifier) {
-          window.recaptchaVerifier.clear();
-          // Force re-render of the container
-          setRecaptchaKey(prev => prev + 1);
-        }
-      },
-    });
+    setupRecaptcha();
 
-    return () => {
-      if (window.recaptchaVerifier) {
-        window.recaptchaVerifier.clear();
-      }
-    };
-  }, [auth, authLoading, step, recaptchaKey]);
+  }, [auth, authLoading, step]);
 
   const handleNextStep = () => {
     if (step === 1 && isStep1Valid) {
@@ -141,13 +134,17 @@ export default function UserForm() {
     setError(null);
     setLoading(true);
     try {
-      // Force re-render of reCAPTCHA
-      setRecaptchaKey(prev => prev + 1);
+      if (recaptchaContainerRef.current) {
+        recaptchaContainerRef.current.innerHTML = '';
+      }
       
       // Wait for reCAPTCHA to be ready
       await new Promise(resolve => setTimeout(resolve, 100));
 
-      const appVerifier = window.recaptchaVerifier;
+      const appVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current!, {
+          'size': 'invisible',
+          'callback': () => {},
+      });
        if (!appVerifier) {
           throw new Error("reCAPTCHA verifier not initialized.");
       }
@@ -157,7 +154,8 @@ export default function UserForm() {
       
       window.confirmationResult = await signInWithPhoneNumber(auth, phoneNumberWithCode, appVerifier);
       console.log("New OTP sent successfully.");
-    } catch (error: any) {
+    } catch (error: any)
+      {
       console.error("Error resending OTP:", error);
       setError(error.message);
     } finally {
@@ -209,6 +207,23 @@ export default function UserForm() {
       }
   };
 
+  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const rawValue = e.target.value.replace(/\D/g, '');
+    let formattedValue = '';
+    
+    if (rawValue.length > 0) {
+      formattedValue = rawValue.slice(0, 2);
+    }
+    if (rawValue.length > 2) {
+      formattedValue += '-' + rawValue.slice(2, 4);
+    }
+    if (rawValue.length > 4) {
+      formattedValue += '-' + rawValue.slice(4, 8);
+    }
+
+    setDateOfBirth(formattedValue);
+  };
+
 
   if (authLoading) {
     return (
@@ -234,7 +249,7 @@ export default function UserForm() {
             <CardDescription className="font-body">please provide the correct details for Numerology results</CardDescription>
         </CardHeader>
         <CardContent>
-            <div id="recaptcha-container" key={recaptchaKey}></div>
+            <div ref={recaptchaContainerRef}></div>
 
             {error && (
                 <div className="p-3 mb-4 text-sm text-destructive-foreground bg-destructive/90 rounded-md" role="alert">
@@ -297,15 +312,18 @@ export default function UserForm() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="dateOfBirth" className="font-headline">Date of Birth</Label>
-                  <Input
-                    type="date"
-                    id="dateOfBirth"
-                    value={dateOfBirth}
-                    onChange={(e) => setDateOfBirth(e.target.value)}
-                    required
-                    className="appearance-none"
-                  />
+                    <Label htmlFor="dateOfBirth" className="font-headline">Date of Birth</Label>
+                    <Input
+                        type="text"
+                        id="dateOfBirth"
+                        value={dateOfBirth}
+                        onChange={handleDateChange}
+                        placeholder="DD-MM-YYYY"
+                        required
+                        className="appearance-none"
+                        maxLength={10}
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">Please use DD-MM-YYYY format.</p>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox 
@@ -318,11 +336,11 @@ export default function UserForm() {
                     className="text-sm text-muted-foreground leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
                   >
                     I accept the{' '}
-                    <Link href="/terms-of-service" className="text-primary hover:underline">
+                    <Link href="/terms-of-service" className="text-cyan-400 hover:underline">
                       Terms and Conditions
                     </Link>{' '}
                     and{' '}
-                    <Link href="/privacy-policy" className="text-primary hover:underline">
+                    <Link href="/privacy-policy" className="text-cyan-400 hover:underline">
                       Privacy Policy
                     </Link>
                   </label>

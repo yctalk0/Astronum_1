@@ -1,12 +1,36 @@
-import { generateDailyNumerology } from '../functions/src/numerology';
+import {
+  calculateLifePathNumber,
+  calculatePersonalDay,
+  calculatePersonalMonth,
+  calculatePersonalYear,
+  calculatePsychicNumber,
+} from '../src/lib/numerology';
 
-const out = generateDailyNumerology({
-  firstName: 'Yogesh',
-  dob_DD: 30,
-  dob_MM: 12,
-  dob_YYYY: 1986,
-  targetDateString: '2025-08-26',
-  timeZone: 'Asia/Kolkata'
-});
+const dob = '1990-01-01';
+const targetDate = '2024-07-15';
+const timeZone = 'UTC';
 
-console.log(JSON.stringify(out, null, 2));
+function getNumerologyReport(dob: string, targetDate: string) {
+  const psychicNumber = calculatePsychicNumber(dob);
+  const lifePathNumber = calculateLifePathNumber(dob);
+
+  const date = new Date(targetDate);
+  const personalYear = calculatePersonalYear(dob, date.getFullYear());
+  const personalMonth = calculatePersonalMonth(personalYear, date.getMonth() + 1);
+  const personalDay = calculatePersonalDay(personalMonth, date.getDate());
+
+  return {
+    psychicNumber,
+    lifePathNumber,
+    personalYear,
+    personalMonth,
+    personalDay,
+  };
+}
+
+async function run() {
+  const report = getNumerologyReport(dob, targetDate);
+  console.log(JSON.stringify(report, null, 2));
+}
+
+run();

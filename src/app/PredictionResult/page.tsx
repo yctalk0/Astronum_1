@@ -3,8 +3,6 @@
 
 import { useMemo, useState, useEffect, Suspense } from 'react';
 import PredictionChart from '../PredictionChart/page';
-import { calculatePsychicNumber, calculateLifePathNumber } from '@/lib/numerology';
-import { getDailyPredictionFlow } from '@/ai/flows/get-daily-prediction';
 import { DailyPredictionOutput } from '@/ai/flows/schemas';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { auth, app } from '@/lib/firebase';
@@ -15,11 +13,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getMessaging, getToken } from "firebase/messaging";
 import { Button } from '@/components/ui/button';
+import { AdMob, RewardedAdOptions, AdLoadInfo } from '@capacitor-community/admob';
 
 function PredictionResultContent() {
   const [user, setUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<UserProfile | null>(null);
-  const [numerologyReport, setNumerologyReport] = useState<{ psychicNumber: number; lifePathNumber: number; } | null>(null);
   const [prediction, setPrediction] = useState<DailyPredictionOutput | null>(null);
   const [loading, setLoading] = useState(true);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -27,16 +25,15 @@ function PredictionResultContent() {
   const searchParams = useSearchParams();
   
   // Extract params outside of useEffect
-  const guestFirstName = searchParams.get('firstName');
-  const guestLastName = searchParams.get('lastName');
-  const guestDateOfBirth = searchParams.get('dateOfBirth');
+  const guestFirstName = searchParams.get('firstName') || 'Yogesh';
+  const guestDateOfBirth = searchParams.get('dateOfBirth') || '30-12-1986';
 
 
   useEffect(() => {
     const requestPermission = async (user: User) => {
       console.log('Requesting messaging permission...');
-      const messaging = getMessaging(app);
       try {
+        const messaging = getMessaging(app);
         const permission = await Notification.requestPermission();
         if (permission === 'granted') {
           console.log('Notification permission granted.');
@@ -61,7 +58,7 @@ function PredictionResultContent() {
         const profile = await getUserData(currentUser.uid);
         if (profile) {
             setUserData(profile);
-            if (!profile.fcmToken) {
+            if (!profile.fcmToken && "Notification" in window) {
               requestPermission(currentUser);
             }
         } else {
@@ -69,11 +66,11 @@ function PredictionResultContent() {
         }
       } else {
         // Handle guest user
-        if (guestFirstName && guestLastName && guestDateOfBirth) {
+        if (guestFirstName && guestDateOfBirth) {
             setUserData({ 
                 uid: 'guest', 
                 firstName: guestFirstName, 
-                lastName: guestLastName, 
+                lastName: '', 
                 dateOfBirth: guestDateOfBirth,
                 email: '',
                 countryCode: '',
@@ -87,38 +84,33 @@ function PredictionResultContent() {
     });
 
     return () => unsubscribe();
-  }, [router, guestFirstName, guestLastName, guestDateOfBirth]);
+  }, [router, guestFirstName, guestDateOfBirth]);
 
   useEffect(() => {
     const fetchPrediction = async () => {
         if (!userData) return;
   
-        const today = new Date().toDateString();
-        const storageKey = `dailyPrediction_${user?.uid || 'guest'}`;
-        const lastDateKey = `lastPredictionDate_${user?.uid || 'guest'}`;
-  
-        const lastPredictionDate = localStorage.getItem(lastDateKey);
-        const storedPrediction = localStorage.getItem(storageKey);
-  
-        if (lastPredictionDate === today && storedPrediction) {
-          setPrediction(JSON.parse(storedPrediction));
-          setLoading(false);
-        } else {
-          try {
+        try {
             setLoading(true);
-            const psychicNumber = calculatePsychicNumber(userData.dateOfBirth);
-            const lifePathNumber = calculateLifePathNumber(userData.dateOfBirth);
-            setNumerologyReport({ psychicNumber, lifePathNumber });
-    
-            const result = await getDailyPredictionFlow({
-              dateOfBirth: userData.dateOfBirth,
-              firstName: userData.firstName,
+
+            const response = await fetch('/api/daily-prediction', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                dateOfBirth: userData.dateOfBirth,
+                firstName: userData.firstName,
+              }),
             });
+
+            if (!response.ok) {
+                const errorBody = await response.text();
+                console.error("API Error Body:", errorBody);
+                throw new Error('Failed to fetch prediction');
+            }
+    
+            const result: DailyPredictionOutput = await response.json();
             setPrediction(result);
             
-            localStorage.setItem(storageKey, JSON.stringify(result));
-            localStorage.setItem(lastDateKey, today);
-
             // Save to history (server-side)
             if (user) { // Logged-in user
                 try {
@@ -147,13 +139,9 @@ function PredictionResultContent() {
           } finally {
             setLoading(false);
           }
-        }
       };
   
       if (userData) {
-          const psychicNumber = calculatePsychicNumber(userData.dateOfBirth);
-          const lifePathNumber = calculateLifePathNumber(userData.dateOfBirth);
-          setNumerologyReport({ psychicNumber, lifePathNumber });
           fetchPrediction();
       }
   }, [userData, user]);
@@ -168,6 +156,19 @@ function PredictionResultContent() {
     };
     return date.toLocaleDateString('en-US', options);
   };
+  
+  const formatDOB = (dateString: string) => {
+    if (!dateString) return 'Invalid Date';
+    // Handles both YYYY-MM-DD and DD-MM-YYYY
+    const parts = dateString.split(/[-/]/);
+    if (parts.length === 3) {
+      if (parts[0].length === 4) { // YYYY-MM-DD
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+      return dateString; // Assume DD-MM-YYYY
+    }
+    return dateString;
+  };
 
   const handleLogout = () => {
     setShowProfileMenu(false);
@@ -180,19 +181,52 @@ function PredictionResultContent() {
     router.back();
   }
 
-  const handleDetailedAnalysisClick = () => {
-     if (!userData) return;
-     if (user) {
-        router.push(`/DetailedAnalysis`);
-     } else {
-        const params = new URLSearchParams({
-            firstName: userData.firstName,
-            lastName: userData.lastName,
-            dateOfBirth: userData.dateOfBirth,
-        });
-        router.push(`/DetailedAnalysis?${params.toString()}`);
-     }
+  const navigateToDetailedAnalysis = () => {
+    if (!userData) return;
+    if (user) {
+       router.push(`/DetailedAnalysis`);
+    } else {
+       const params = new URLSearchParams({
+           firstName: userData.firstName,
+           dateOfBirth: userData.dateOfBirth,
+       });
+       router.push(`/DetailedAnalysis?${params.toString()}`);
+    }
+  }
+
+  const handleDetailedAnalysisClick = async () => {
+    const today = new Date().toDateString();
+    const adShownKey = user ? `adShown_${user.uid}` : 'adShown_guest';
+    const lastAdDate = localStorage.getItem(adShownKey);
+
+    if (lastAdDate === today) {
+      navigateToDetailedAnalysis();
+      return;
+    }
+
+    try {
+      const options: RewardedAdOptions = {
+        adId: 'ca-app-pub-3940256099942544/5224354917', // Test ID
+        isTesting: true,
+      };
+      await AdMob.prepareRewardVideoAd(options);
+      await AdMob.showRewardVideoAd();
+      
+      AdMob.addListener('rewardedVideoAdDismissed', (info: AdLoadInfo) => {
+        localStorage.setItem(adShownKey, today);
+        navigateToDetailedAnalysis();
+      });
+      AdMob.addListener('rewardedVideoAdFailedToLoad', (info: AdLoadInfo) => {
+        console.log('Rewarded ad failed to load, navigating directly.');
+        navigateToDetailedAnalysis();
+      });
+
+    } catch (e) {
+      console.error('Error with rewarded ad:', e);
+      navigateToDetailedAnalysis();
+    }
   };
+
 
   const handleProfileClick = () => {
     setShowProfileMenu(false);
@@ -214,7 +248,7 @@ function PredictionResultContent() {
     router.push('/help');
   };
 
-  if (loading || !userData || !numerologyReport || !prediction) {
+  if (loading || !userData || !prediction) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
@@ -243,12 +277,16 @@ function PredictionResultContent() {
 
         {user ? (
           <div className="relative">
-              <button
+            <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="w-10 h-10 flex items-center justify-center bg-card rounded-full"
-              >
-              <i className="ri-user-line text-foreground text-lg"></i>
-              </button>
+              className="w-10 h-10 flex items-center justify-center bg-card rounded-full overflow-hidden"
+            >
+              {userData?.profilePictureUrl ? (
+                <Image src={userData.profilePictureUrl} alt="Profile" layout="fill" objectFit="cover" />
+              ) : (
+                <i className="ri-user-line text-foreground text-lg"></i>
+              )}
+            </button>
           </div>
         ) : (
           <div className="w-10 h-10"></div>
@@ -260,7 +298,7 @@ function PredictionResultContent() {
         <div className="fixed top-16 right-4 w-56 bg-card/95 backdrop-blur-sm rounded-xl border border-border shadow-lg z-[9999]">
           <div className="p-3 border-b border-border">
             <div className="text-foreground font-medium text-sm capitalize">{userData.firstName} {userData.lastName}</div>
-            <div className="text-muted-foreground text-xs">{formatDate(userData.dateOfBirth)}</div>
+            <div className="text-muted-foreground text-xs">{formatDOB(userData.dateOfBirth)}</div>
           </div>
           <div className="p-2">
             <button onClick={handleProfileClick} className="w-full flex items-center px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 rounded-lg text-sm transition-colors">
@@ -319,22 +357,22 @@ function PredictionResultContent() {
           <div className="flex items-center justify-between">
             {/* Left side - Name and Date */}
             <div className="text-left">
-              <h2 className="text-lg font-bold text-foreground capitalize mb-0.5">{userData.firstName} {userData.lastName}</h2>
+              <h2 className="text-lg font-bold text-foreground capitalize">{userData.firstName} {userData.lastName}</h2>
               <p className="text-muted-foreground text-xs mb-0">{formatDate(new Date())}</p>
             </div>
             
             {/* Right side - Life Path and Destiny Numbers */}
             <div className="flex space-x-3">
               <div className="text-center">
-                <div className="text-xs text-muted-foreground mb-1">Psychic</div>
+                <div className="text-xs text-muted-foreground mb-1">Birth</div>
                 <div className="w-8 h-8 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto border border-primary/50">
-                  <span className="font-bold text-base">{numerologyReport.psychicNumber}</span>
+                  <span className="font-bold text-base">{prediction.birthNumber}</span>
                 </div>
               </div>
               <div className="text-center">
                 <div className="text-xs text-muted-foreground mb-1">Life Path</div>
                 <div className="w-8 h-8 bg-primary/10 text-primary rounded-full flex items-center justify-center mx-auto border border-primary/50">
-                  <span className="font-bold text-base">{numerologyReport.lifePathNumber}</span>
+                  <span className="font-bold text-base">{prediction.destinyNumber}</span>
                 </div>
               </div>
             </div>
@@ -344,7 +382,7 @@ function PredictionResultContent() {
         {/* Prediction Chart */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-6 mb-4 border border-border">
           <h3 className="text-base font-semibold text-foreground mb-6">Today's mood prediction as per Numerology</h3>
-          <PredictionChart predictions={prediction.predictions} />
+          <PredictionChart predictions={prediction.scores} />
         </div>
 
         {/* Ad Banner Placeholder */}
@@ -363,7 +401,7 @@ function PredictionResultContent() {
             <h3 className="text-base font-semibold text-foreground">Favorable Activities</h3>
           </div>
           <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
-            {prediction.favorableActivities}
+            {Array.isArray(prediction.favorableActivities) ? prediction.favorableActivities.join(', ') : prediction.favorableActivities}
           </p>
         </div>
 
@@ -377,7 +415,7 @@ function PredictionResultContent() {
             <h3 className="text-base font-semibold text-foreground">Lucky Numbers</h3>
           </div>
           <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
-            Today's lucky numbers are {prediction.luckyNumbers.join(', ')}. Use these numbers for important decisions or activities.
+            Today's lucky numbers are {prediction.luckyNumbers.slice(0, 3).join(', ')}. These numbers are based on your provided details and can be used for important decisions or activities.
           </p>
         </div>
 
@@ -390,7 +428,7 @@ function PredictionResultContent() {
             <h3 className="text-base font-semibold text-foreground">Lucky Colors</h3>
           </div>
           <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
-            Wear or surround yourself with {prediction.luckyColors.map(c => c.name).join(' and ')} today for enhanced positive energy and success.
+            Wear or surround yourself with {prediction.luckyColors.join(' and ')} today for enhanced positive energy and success. These colors are based on your provided details.
           </p>
         </div>
 
@@ -403,7 +441,7 @@ function PredictionResultContent() {
             <h3 className="text-base font-semibold text-foreground">Auspicious Timing</h3>
           </div>
           <p className="text-muted-foreground text-sm leading-relaxed ml-11 -mt-2">
-            Most favorable hours: {prediction.auspiciousTiming}. Plan important tasks during these times.
+             Most favorable hours, based on your provided details: {prediction.auspiciousSlots.map(s => s.slot).join(', ')}. Plan important tasks during these times.
           </p>
         </div>
 
@@ -418,7 +456,7 @@ function PredictionResultContent() {
           <div className="space-y-3">
             <div className="bg-indigo-500/10 rounded-lg p-3">
               <p className="text-muted-foreground text-sm leading-relaxed">
-                {prediction.predictionText}
+                {prediction.todayFocus}
               </p>
             </div>
           </div>

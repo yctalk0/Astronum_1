@@ -1,0 +1,105 @@
+name: CI - Build Android Debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
+      ANDROID_SDK_ROOT: ${{ runner.temp }}/android-sdk
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+
+      - name: Setup Java (Temurin 17)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Next.js app
+        run: npm run build
+
+      - name: Install Android command line tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y wget unzip
+          mkdir -p $ANDROID_SDK_ROOT/cmdline-tools
+          cd $ANDROID_SDK_ROOT
+          # Download recent command line tools (version may change in future)
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip -O cmdline-tools.zip
+          unzip -q cmdline-tools.zip -d cmdline-tools
+          rm cmdline-tools.zip
+          # Place tools under expected path
+          mkdir -p $ANDROID_SDK_ROOT/cmdline-tools/latest
+          mv $ANDROID_SDK_ROOT/cmdline-tools/cmdline-tools/* $ANDROID_SDK_ROOT/cmdline-tools/latest/
+          export PATH=$ANDROID_SDK_ROOT/cmdline-tools/latest/bin:$PATH
+          yes | sdkmanager --sdk_root=$ANDROID_SDK_ROOT --licenses || true
+          sdkmanager --sdk_root=$ANDROID_SDK_ROOT "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+
+      - name: Show Android SDK info
+        run: |
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls -la $ANDROID_SDK_ROOT || true
+          sdkmanager --sdk_root=$ANDROID_SDK_ROOT --list || true
+
+      - name: Capacitor sync (Android)
+        run: npx cap sync android
+
+      - name: Build Android debug APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug -x lint --no-daemon
+
+      - name: Collect APK
+        run: |
+          mkdir -p ./apk_output
+          cp android/app/build/outputs/apk/debug/app-debug.apk ./apk_output/ || true
+          ls -la ./apk_output || true
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: apk_output/app-debug.apk
+
+      - name: Commit APK to branch (apk/debug-apk)
+        if: always()
+        env:
+          GIT_EMAIL: actions@github.com
+          GIT_NAME: github-actions
+        run: |
+          # if the apk wasn't built, skip
+          if [ ! -f apk_output/app-debug.apk ]; then
+            echo "APK not found, skipping commit."
+            exit 0
+          fi
+          git config user.email "$GIT_EMAIL"
+          git config user.name "$GIT_NAME"
+          git checkout -b apk/debug-apk || git checkout apk/debug-apk || true
+          mkdir -p apk
+          cp apk_output/app-debug.apk apk/app-debug.apk
+          git add apk/app-debug.apk
+          # Use a timestamped commit message
+          git commit -m "Add debug APK (CI build) - $(date -u +"%Y-%m-%dT%H:%M:%SZ")" || echo "No changes to commit"
+          # Push using the automatic token available to the runner
+          git push --set-upstream origin HEAD --force || echo "Push failed"

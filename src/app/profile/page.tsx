@@ -48,6 +48,46 @@ export default function ProfilePage() {
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
+  const formatDateForInput = (dateString: string) => {
+    if (!dateString) return '';
+    // Handles both YYYY-MM-DD and DD-MM-YYYY
+    const parts = dateString.split(/[-/]/);
+    if (parts.length === 3) {
+      if (parts[0].length === 4) { // YYYY-MM-DD
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+      return dateString; // Assume DD-MM-YYYY
+    }
+    return dateString;
+  };
+  
+  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Keep only digits and limit to 8 digits (DDMMYYYY)
+    const rawValue = e.target.value.replace(/\D/g, '').slice(0, 8);
+    const day = rawValue.slice(0, 2);
+    const month = rawValue.slice(2, 4);
+    const year = rawValue.slice(4, 8);
+
+    // Always show the separators so dashes are visible while typing.
+    // Example outputs as the user types:
+    // "3"       -> "3"
+    // "30"      -> "30-"
+    // "301"     -> "30-1"
+    // "3012"    -> "30-12-"
+    // "301220"  -> "30-12-20"
+    let formattedInput = day;
+    if (rawValue.length >= 2) {
+      formattedInput += '-';
+    }
+    formattedInput += month;
+    if (rawValue.length >= 4) {
+      formattedInput += '-';
+    }
+    formattedInput += year;
+
+    setDateOfBirth(formattedInput);
+  };
+
 
   useEffect(() => {
     if (user) {
@@ -61,7 +101,7 @@ export default function ProfilePage() {
           setEmail(userData.email);
           setCountryCode(userData.countryCode);
           setPhoneNumber(userData.phoneNumber);
-          setDateOfBirth(userData.dateOfBirth);
+          setDateOfBirth(formatDateForInput(userData.dateOfBirth));
           setProfilePictureUrl(userData.profilePictureUrl);
           setNotificationsEnabled(userData.notificationsEnabled ?? true);
         }
@@ -307,9 +347,10 @@ export default function ProfilePage() {
               <div>
                 <label className="block text-sm font-medium text-muted-foreground mb-2">Date of Birth</label>
                 <Input
-                  type="date"
+                  type="text"
+                  placeholder="DD-MM-YYYY"
                   value={dateOfBirth}
-                  onChange={(e) => setDateOfBirth(e.target.value)}
+                  onChange={handleDateChange}
                   className="w-full text-sm"
                 />
               </div>
@@ -400,7 +441,45 @@ export default function ProfilePage() {
             </div>
             
             <div className="space-y-2">
-              {/* Change Password dialog temporarily disabled */}
+              {/* <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
+                <DialogTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="w-full flex items-center justify-between p-3 text-foreground"
+                  >
+                    <span>Change Password</span>
+                    <i className="ri-arrow-right-s-line"></i>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="bg-card border-border text-foreground">
+                  <DialogHeader>
+                    <DialogTitle>Change Password</DialogTitle>
+                    <DialogDescription>
+                      Enter a new password below.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
+                    <Input 
+                      type="password"
+                      placeholder="New Password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                    />
+                     <Input 
+                      type="password"
+                      placeholder="Confirm New Password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                    />
+                     {passwordError && <p className="text-red-400 text-sm">{passwordError}</p>}
+                     {passwordSuccess && <p className="text-green-400 text-sm">{passwordSuccess}</p>}
+                  </div>
+                  <DialogFooter>
+                    <Button onClick={handleChangePassword}>Save Password</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog> */}
 
               <Link 
                 href="/privacy-policy"

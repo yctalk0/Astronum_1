@@ -2,11 +2,14 @@
 'use client';
 
 import { useMemo } from 'react';
-import { generateAuspiciousTimings } from '@/lib/numerology';
 
 interface AuspiciousTimingsProps {
-  lifePathNumber: number;
-  expressionNumber: number;
+  slots: {
+    slot: string;
+    planet: string;
+    rating: number;
+    notes: string;
+  }[];
 }
 
 const StarRating = ({ rating }: { rating: number }) => {
@@ -24,11 +27,18 @@ const StarRating = ({ rating }: { rating: number }) => {
   );
 };
 
-export default function AuspiciousTimings({ lifePathNumber, expressionNumber }: AuspiciousTimingsProps) {
-  const timings = useMemo(
-    () => generateAuspiciousTimings(lifePathNumber, expressionNumber),
-    [lifePathNumber, expressionNumber]
-  );
+const planetColors: {[key: string]: string} = {
+    Sun: "text-red-400",
+    Moon: "text-blue-300",
+    Mars: "text-red-500",
+    Mercury: "text-green-400",
+    Jupiter: "text-yellow-400",
+    Venus: "text-pink-400",
+    Saturn: "text-gray-400",
+    Unknown: "text-gray-400"
+  };
+
+export default function AuspiciousTimings({ slots }: AuspiciousTimingsProps) {
 
   return (
     <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
@@ -40,18 +50,18 @@ export default function AuspiciousTimings({ lifePathNumber, expressionNumber }: 
       </div>
       
       <div className="space-y-3">
-        {timings.map((timing, index) => (
+        {slots.map((timing, index) => (
           <div key={index} className="bg-muted/50 rounded-lg p-2">
             <div className="flex items-center justify-between mb-1">
                 <div className='flex items-center'>
-                    <div className="text-sm font-bold text-foreground mr-3">{timing.timeSlot}</div>
-                    <div className={`text-xs font-semibold px-2 py-0.5 rounded-full ${timing.color} bg-opacity-10`}>
+                    <div className="text-sm font-bold text-foreground mr-3">{timing.slot}</div>
+                    <div className={`text-xs font-semibold px-2 py-0.5 rounded-full ${planetColors[timing.planet] || 'text-gray-400'} bg-opacity-10`}>
                         {timing.planet}
                     </div>
                 </div>
                 <StarRating rating={timing.rating} />
             </div>
-            <p className="text-xs text-muted-foreground leading-relaxed pl-1">{timing.note}</p>
+            <p className="text-xs text-muted-foreground leading-relaxed pl-1">{timing.notes}</p>
           </div>
         ))}
       </div>

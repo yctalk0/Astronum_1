@@ -3,10 +3,10 @@ import * as logger from "firebase-functions/logger";
 import {onSchedule} from "firebase-functions/v2/scheduler";
 import {initializeApp} from "firebase-admin/app";
 import {getFirestore} from "firebase-admin/firestore";
-import {getMessaging} from "firebase-admin/messaging";
+import {getMessaging}from "firebase-admin/messaging";
 import {getFunctions} from "firebase-admin/functions";
 import * as functions from "firebase-functions";
-import { generateDailyNumerology } from "./numerology";
+import { generatePrediction } from "./numerology";
 import { getAuth } from "firebase-admin/auth";
 
 // Initialize Firebase Admin SDK
@@ -19,7 +19,7 @@ interface UserProfile {
     uid: string;
     firstName: string;
     lastName: string;
-    dateOfBirth: string;
+    dateOfBirth: string; // Expects DD-MM-YYYY
     fcmToken?: string;
     notificationsEnabled?: boolean;
 }
@@ -39,45 +39,16 @@ export const scheduleDailyNotifications = onSchedule("every day 00:00", async (e
   usersSnapshot.forEach((doc) => {
     const user = doc.data() as UserProfile;
 
-    if (!user.dateOfBirth) {
-      logger.warn(`User ${user.uid} missing dateOfBirth. Skipping.`);
-      return;
-    }
-
-    // parse DOB into dd, mm, yyyy (supports "DD/MM/YYYY" and "YYYY-MM-DD")
-    let dd: string | number = "";
-    let mm: string | number = "";
-    let yyyy: string | number = "";
-    try {
-      if (user.dateOfBirth.includes("/")) {
-        const parts = user.dateOfBirth.split("/");
-        dd = parts[0];
-        mm = parts[1];
-        yyyy = parts[2];
-      } else if (user.dateOfBirth.includes("-")) {
-        const parts = user.dateOfBirth.split("-");
-        // assume YYYY-MM-DD
-        yyyy = parts[0];
-        mm = parts[1];
-        dd = parts[2];
-      } else {
-        const parsed = new Date(user.dateOfBirth);
-        dd = String(parsed.getUTCDate());
-        mm = String(parsed.getUTCMonth() + 1);
-        yyyy = String(parsed.getUTCFullYear());
-      }
-    } catch (err) {
-      logger.error(`Failed to parse DOB for user ${user.uid}:`, err);
+    if (!user.dateOfBirth || !user.dateOfBirth.includes('-')) {
+      logger.warn(`User ${user.uid} missing or has invalid dateOfBirth. Skipping.`);
       return;
     }
 
     try {
-      const out = generateDailyNumerology({
+      const out = generatePrediction({
         firstName: user.firstName || "User",
-        dob_DD: Number(dd),
-        dob_MM: Number(mm),
-        dob_YYYY: Number(yyyy),
-        timeZone: "Asia/Kolkata"
+        lastName: user.lastName || "",
+        dob: user.dateOfBirth, // Pass DD-MM-YYYY string
       });
 
       // Save prediction to Firestore (collection: NumerologyPredictions, docId: `${uid}_${date}`)

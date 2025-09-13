@@ -48,17 +48,21 @@ export async function saveUserData(userData: Omit<UserProfile, 'createdAt' | 'pr
     }, { merge: true });
 }
 
+let userCache: { [uid: string]: UserProfile } = {};
+
 export async function getUserData(uid: string): Promise<UserProfile | null> {
-    console.log('Attempting to fetch user data for UID:', uid);
+    if (userCache[uid]) {
+        return userCache[uid];
+    }
+
     const userRef = doc(db, "NumerologyUsers", uid);
-    console.log('User document reference created:', userRef.path);
     const docSnap = await getDoc(userRef);
 
     if (docSnap.exists()) {
-        console.log('User document found.');
-        return docSnap.data() as UserProfile;
+        const userData = docSnap.data() as UserProfile;
+        userCache[uid] = userData;
+        return userData;
     } else {
-        console.log("No such document!");
         return null;
     }
 }
@@ -85,12 +89,13 @@ export async function saveReadingToHistory(userId: string, prediction: DailyPred
     const querySnapshot = await getDocs(q);
 
     if (querySnapshot.empty) {
+        const { date, ...restOfPrediction } = prediction;
         const newReadingRef = doc(historyRef);
         await setDoc(newReadingRef, {
             id: newReadingRef.id,
             userId: userId,
             date: today,
-            ...prediction,
+            ...restOfPrediction,
             createdAt: serverTimestamp()
         });
 

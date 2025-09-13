@@ -8,8 +8,15 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { getUserData, UserProfile } from '@/services/user';
 import AuspiciousTimings from '@/components/auspicious-timings';
-import { getDailyPredictionFlow } from '@/ai/flows/get-daily-prediction';
 import { DailyPredictionOutput } from '@/ai/flows/schemas';
+
+const colorNameToHex: { [key: string]: string } = {
+    "Gold": "#FFD700", "Silver": "#C0C0C0", "Yellow": "#FFFF00",
+    "Blue": "#0000FF", "Green": "#008000", "Light Blue": "#ADD8E6",
+    "Purple": "#800080", "Dark Blue": "#00008B", "Red": "#FF0000",
+    "Pink": "#FFC0CB", "Rose": "#FF007F", "Teal": "#008080", "Indigo": "#4B0082",
+    "Orange": "#FFA500", "White": "#FFFFFF", "Brown": "#A52A2A"
+};
 
 function DetailedAnalysisContent() {
   const [user, setUser] = useState<User | null>(null);
@@ -71,10 +78,18 @@ function DetailedAnalysisContent() {
       } else {
         try {
           setLoading(true);
-          const result = await getDailyPredictionFlow({
-            dateOfBirth: userData.dateOfBirth,
-            firstName: userData.firstName,
+          const response = await fetch('/api/daily-prediction', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              dateOfBirth: userData.dateOfBirth,
+              firstName: userData.firstName,
+            }),
           });
+          if (!response.ok) {
+            throw new Error('Failed to fetch prediction');
+          }
+          const result: DailyPredictionOutput = await response.json();
           setPrediction(result);
           localStorage.setItem(storageKey, JSON.stringify(result));
           localStorage.setItem(lastDateKey, today);
@@ -93,13 +108,13 @@ function DetailedAnalysisContent() {
 
 
   const analysis = useMemo(() => {
-    if (!userData) return null;
-    const { firstName, dateOfBirth } = userData;
-    const lifePathNumber = calculateLifePathNumber(dateOfBirth);
-    const expressionNumber = calculateExpressionNumber(firstName);
-    const psychicNumber = calculatePsychicNumber(dateOfBirth);
-    return { lifePathNumber, expressionNumber, psychicNumber };
-  }, [userData]);
+    if (!prediction) return null;
+    return {
+      lifePathNumber: prediction.destinyNumber,
+      expressionNumber: prediction.nameNumber,
+      psychicNumber: prediction.birthNumber,
+    };
+  }, [prediction]);
 
   const getLifePathMeaning = (number: number) => {
     const meanings: { [key: number]: { title: string; description: string; traits: string[] } } = {
@@ -285,10 +300,11 @@ function DetailedAnalysisContent() {
         </div>
 
         {/* Auspicious Timings */}
-        <AuspiciousTimings
-            lifePathNumber={analysis.lifePathNumber}
-            expressionNumber={analysis.expressionNumber}
-        />
+        {prediction.auspiciousSlots && (
+            <AuspiciousTimings
+                slots={prediction.auspiciousSlots}
+            />
+        )}
 
         {/* Ad Banner Placeholder */}
         <div className="my-4">
@@ -337,37 +353,35 @@ function DetailedAnalysisContent() {
             <div>
               <h4 className="text-yellow-400 text-sm font-medium mb-2">Lucky Numbers Today</h4>
               <div className="flex gap-2">
-                {prediction.luckyNumbers.map((number, index) => (
+                {prediction.luckyNumbers.slice(0, 3).map((number, index) => (
                   <div key={index} className="w-8 h-8 bg-yellow-400/30 text-yellow-300 rounded-full flex items-center justify-center border border-yellow-500/50">
                     <span className="font-bold text-sm">{number}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-muted-foreground text-xs mt-2">Use these for important decisions, lottery tickets, or dates</p>
+              <p className="text-muted-foreground text-xs mt-2">These numbers are based on your provided details. Use these for important decisions, lottery tickets, or dates</p>
             </div>
 
             <div>
               <h4 className="text-yellow-400 text-sm font-medium mb-2">Lucky Colors Today</h4>
-              <div className="flex flex-wrap gap-4 mb-2">
-                {prediction.luckyColors.map((color, index) => (
+              <div className="flex gap-2 mb-2">
+                {prediction.luckyColors.map((colorName, index) => (
                   <div key={index} className="flex items-center">
                     <div 
-                      className="w-6 h-6 rounded-full mr-2"
-                      style={{ 
-                        backgroundColor: color.hex,
-                        border: color.hex.toLowerCase() === '#000000' || color.hex.toLowerCase() === '#ffffff' ? '1px solid #4A5568' : 'none'
-                      }}
+                      className="w-6 h-6 rounded-full mr-2 border border-border"
+                      style={{ backgroundColor: colorNameToHex[colorName] || '#FFFFFF' }}
                     ></div>
-                    <span className="text-muted-foreground text-sm">{color.name}</span>
+                    <span className="text-muted-foreground text-sm">{colorName}</span>
                   </div>
                 ))}
               </div>
-              <p className="text-muted-foreground text-xs">Wear or surround yourself with these colors for enhanced energy</p>
+              <p className="text-muted-foreground text-xs">These colors are based on your provided details. Wear or surround yourself with these colors for enhanced energy</p>
             </div>
           </div>
         </div>
 
         {/* Compatibility Insights */}
+        {prediction.compatibility && (
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
             <div className="w-8 h-8 bg-pink-500/20 rounded-full flex items-center justify-center mr-3">
@@ -379,7 +393,7 @@ function DetailedAnalysisContent() {
             <div>
               <h4 className="text-pink-400 text-sm font-medium mb-2">Most Compatible Numbers</h4>
               <div className="flex gap-2 mb-2">
-                {[1, 5, 7].filter(n => n !== analysis.lifePathNumber).slice(0, 2).map((num, index) => (
+                {prediction.compatibility.most.map((num, index) => (
                   <div key={index} className="bg-pink-500/20 text-pink-400 px-2 py-1 rounded-lg text-sm">
                     {num}
                   </div>
@@ -389,7 +403,7 @@ function DetailedAnalysisContent() {
             <div>
               <h4 className="text-pink-400 text-sm font-medium mb-2">Challenging Numbers</h4>
               <div className="flex gap-2">
-                {[4, 8].filter(n => n !== analysis.lifePathNumber).slice(0, 2).map((num, index) => (
+                 {prediction.compatibility.challenging.map((num, index) => (
                   <div key={index} className="bg-red-500/20 text-red-400 px-2 py-1 rounded-lg text-sm">
                     {num}
                   </div>
@@ -398,6 +412,7 @@ function DetailedAnalysisContent() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Ad Banner Placeholder */}
         <div className="my-4">
@@ -407,6 +422,7 @@ function DetailedAnalysisContent() {
         </div>
 
         {/* Career Guidance */}
+        {prediction.career && (
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-4 border border-border">
           <div className="flex items-center mb-3">
              <div className="w-8 h-8 bg-blue-500/20 rounded-full flex items-center justify-center mr-3">
@@ -418,88 +434,15 @@ function DetailedAnalysisContent() {
             <div>
               <h4 className="text-blue-400 text-sm font-medium mb-2">Ideal Career Paths</h4>
               <div className="text-muted-foreground text-sm space-y-1">
-                {analysis.lifePathNumber === 1 && (
-                  <>
-                    <div>• Leadership roles, Entrepreneurship</div>
-                    <div>• Management, Innovation fields</div>
-                  </>
-                )}
-                {analysis.lifePathNumber === 2 && (
-                  <>
-                    <div>• Counseling, Mediation, HR</div>
-                    <div>• Healthcare, Social work</div>
-                  </>
-                )}
-                {analysis.lifePathNumber === 3 && (
-                  <>
-                    <div>• Arts, Entertainment, Writing</div>
-                    <div>• Marketing, Public speaking</div>
-                  </>
-                )}
-                {analysis.lifePathNumber === 4 && (
-                  <>
-                    <div>• Engineering, Construction</div>
-                    <div>• Accounting, Project management</div>
-                  </>
-                )}
-                {analysis.lifePathNumber === 5 && (
-                  <>
-                    <div>• Travel, Sales, Media</div>
-                    <div>• Adventure sports, Tourism</div>
-                  </>
-                )}
-                {analysis.lifePathNumber === 6 && (
-                  <>
-                    <div>• Healthcare, Teaching</div>
-                    <div>• Childcare, Interior design</div>
-                  </>
-                )}
-                {analysis.lifePathNumber === 7 && (
-                  <>
-                    <div>• Research, Science, Spirituality</div>
-                    <div>• Psychology, Investigation</div>
-                  </>
-                )}
-                {analysis.lifePathNumber === 8 && (
-                  <>
-                    <div>• Business, Finance, Real estate</div>
-                    <div>• Corporate leadership, Banking</div>
-                  </>
-                )}
-                {analysis.lifePathNumber === 9 && (
-                  <>
-                    <div>• Humanitarian work, Teaching</div>
-                    <div>• Healing arts, Global causes</div>
-                  </>
-                )}
+                {prediction.career.map((path, index) => (
+                    <div key={index}>• {path}</div>
+                ))}
               </div>
             </div>
           </div>
         </div>
+        )}
 
-        {/* Daily Prediction Text */}
-        <div className="bg-card backdrop-blur-sm rounded-2xl p-4 mb-6 border border-border">
-          <div className="flex items-center mb-3">
-            <div className="w-8 h-8 bg-indigo-500/20 rounded-full flex items-center justify-center mr-3">
-              <i className="ri-calendar-line text-indigo-400 text-lg"></i>
-            </div>
-            <h3 className="text-base font-semibold text-foreground">Today's Focus</h3>
-          </div>
-          <div className="space-y-3">
-            <div className="bg-indigo-500/10 rounded-lg p-3">
-              <h4 className="text-indigo-400 text-sm font-medium mb-2">Key Themes for Today</h4>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                {prediction.predictionText}
-              </p>
-            </div>
-            <div>
-              <h4 className="text-indigo-400 text-sm font-medium mb-2">Action Steps</h4>
-              <div className="text-muted-foreground text-sm leading-relaxed">
-                {prediction.favorableActivities}
-              </div>
-            </div>
-          </div>
-        </div>
 
         <button 
           onClick={onBack}
@@ -527,7 +470,3 @@ export default function DetailedAnalysis() {
         </Suspense>
     )
 }
-
-    
-
-    

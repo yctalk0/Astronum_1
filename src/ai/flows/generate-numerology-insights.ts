@@ -1,5 +1,3 @@
-
-
 /**
  * @fileOverview Generates personalized numerology insights based on calculated core numbers.
  *
@@ -24,12 +22,6 @@ const GenerateNumerologyInsightsOutputSchema = z.object({
   personalityInsight: z.string().describe('Insight for the Personality Number.'),
 });
 export type GenerateNumerologyInsightsOutput = z.infer<typeof GenerateNumerologyInsightsOutputSchema>;
-
-export async function generateNumerologyInsights(
-  input: GenerateNumerologyInsightsInput
-): Promise<GenerateNumerologyInsightsOutput> {
-  return generateNumerologyInsightsFlow(input);
-}
 
 const prompt = ai.definePrompt({
   name: 'generateNumerologyInsightsPrompt',
@@ -56,3 +48,9 @@ export const generateNumerologyInsightsFlow = ai.defineFlow(
     return output!;
   }
 );
+
+export async function generateNumerologyInsights(
+  input: GenerateNumerologyInsightsInput
+): Promise<GenerateNumerologyInsightsOutput> {
+  return generateNumerologyInsightsFlow(input);
+}

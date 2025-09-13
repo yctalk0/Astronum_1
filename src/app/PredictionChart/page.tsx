@@ -21,23 +21,23 @@ export default function PredictionChart({ predictions = {} }: PredictionChartPro
   }, []);
 
   const categories = [
-    { key: 'health', label: 'Health', color: '#10B981' }, // Green
-    { key: 'energy', label: 'Energy', color: '#EF4444' }, // Red
-    { key: 'money', label: 'Money', color: '#F59E0B' }, // Amber
-    { key: 'love', label: 'Love', color: '#EC4899' }, // Pink
-    { key: 'emotions', label: 'Emotions', color: '#3B82F6' }, // Blue
-    { key: 'intuition', label: 'Intuition', color: '#8B5CF6' }, // Purple
-    { key: 'mind', label: 'Mind', color: theme === 'dark' ? '#FFFFFF' : '#4F46E5' }, // White in dark, Indigo in light
-    { key: 'job', label: 'Job', color: '#808080' }, // Grey
-    { key: 'creativity', label: 'Creativity', color: 'linear-gradient(to right, #8B5CF6, #EC4899, #F59E0B)' } // Multicolor
+    { key: 'Health', label: 'Health', color: '#10B981' }, // Green
+    { key: 'Energy', label: 'Energy', color: '#EF4444' }, // Red
+    { key: 'Money', label: 'Money', color: '#F59E0B' }, // Amber
+    { key: 'Love', label: 'Love', color: '#EC4899' }, // Pink
+    { key: 'Emotions', label: 'Emotions', color: '#3B82F6' }, // Blue
+    { key: 'Intuition', label: 'Intuition', color: '#8B5CF6' }, // Purple
+    { key: 'Mind', label: 'Mind', color: theme === 'dark' ? '#FFFFFF' : '#4F46E5' }, // White in dark, Indigo in light
+    { key: 'Job', label: 'Job', color: '#808080' }, // Grey
+    { key: 'Creativity', label: 'Creativity', color: 'linear-gradient(to right, #8B5CF6, #EC4899, #F59E0B)' } // Multicolor
   ];
 
   return (
     <div className="space-y-4">
       {categories.map((category) => {
         const originalPercentage = predictions[category.key] || 0;
-        const displayPercentage = Math.max(5, originalPercentage);
-        const isCreativity = category.key === 'creativity';
+        const displayPercentage = Math.max(5, originalPercentage); // Ensure a minimum of 5% for the bar width
+        const isCreativity = category.key === 'Creativity';
         const barColor = isCreativity ? category.color : category.color;
 
         return (
