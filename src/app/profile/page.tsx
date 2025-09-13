@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { updatePassword } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import imageCompression from 'browser-image-compression';
 
 
 export default function ProfilePage() {
@@ -160,19 +161,25 @@ export default function ProfilePage() {
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file && user) {
-      setSaving(true);
-      try {
-        const url = await uploadProfilePicture(user.uid, file);
-        setProfilePictureUrl(url);
-        setShowSaveMessage(true);
-        setTimeout(() => setShowSaveMessage(false), 3000);
-      } catch (error) {
-        console.error("Failed to upload profile picture:", error);
-      } finally {
-        setSaving(false);
-      }
+        setSaving(true);
+        try {
+            const options = {
+                maxSizeMB: 0.5, // (max file size in MB)
+                maxWidthOrHeight: 1024,
+                useWebWorker: true
+            };
+            const compressedFile = await imageCompression(file, options);
+            const url = await uploadProfilePicture(user.uid, compressedFile);
+            setProfilePictureUrl(url);
+            setShowSaveMessage(true);
+            setTimeout(() => setShowSaveMessage(false), 3000);
+        } catch (error) {
+            console.error("Failed to upload profile picture:", error);
+        } finally {
+            setSaving(false);
+        }
     }
-  };
+};
 
   const handleChangePassword = async () => {
     setPasswordError('');
