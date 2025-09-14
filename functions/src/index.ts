@@ -1,19 +1,10 @@
 // @ts-nocheck
 import * as logger from "firebase-functions/logger";
 import {onSchedule} from "firebase-functions/v2/scheduler";
-import {initializeApp} from "firebase-admin/app";
-import {getFirestore} from "firebase-admin/firestore";
-import {getMessaging}from "firebase-admin/messaging";
-import {getFunctions} from "firebase-admin/functions";
 import * as functions from "firebase-functions";
 import { generatePrediction } from "./numerology";
 import { getAuth } from "firebase-admin/auth";
-
-// Initialize Firebase Admin SDK
-initializeApp();
-const db = getFirestore();
-const messaging = getMessaging();
-const taskQueue = getFunctions().taskQueue("sendNotification");
+import { db, messaging, taskQueue } from './firebaseAdmin';
 
 interface UserProfile {
     uid: string;
@@ -24,15 +15,17 @@ interface UserProfile {
     notificationsEnabled?: boolean;
 }
 
-// This function runs daily at midnight America/Los_Angeles time.
-export const scheduleDailyNotifications = onSchedule("every day 00:00", async (event: any) => {
-  logger.info("Starting daily numerology generation job.");
+// This function runs every hour to check for users whose local time is midnight.
+export const scheduleDailyNotifications = onSchedule("every 1 hours", async (event: any) => {
+  logger.info("Starting hourly check for daily numerology generation job.");
 
   const usersSnapshot = await db.collection("NumerologyUsers").get();
   if (usersSnapshot.empty) {
     logger.info("No users found.");
     return;
   }
+  
+  const now = new Date();
 
   const writePromises: Promise<any>[] = [];
 
@@ -41,6 +34,12 @@ export const scheduleDailyNotifications = onSchedule("every day 00:00", async (e
 
     if (!user.dateOfBirth || !user.dateOfBirth.includes('-')) {
       logger.warn(`User ${user.uid} missing or has invalid dateOfBirth. Skipping.`);
+      return;
+    }
+    
+    // Check if it's midnight in the user's timezone
+    const userTime = new Date(now.toLocaleString("en-US", { timeZone: user.timezone || "UTC" }));
+    if (userTime.getHours() !== 0) {
       return;
     }
 

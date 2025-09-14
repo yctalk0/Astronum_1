@@ -13,7 +13,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getMessaging, getToken } from "firebase/messaging";
 import { Button } from '@/components/ui/button';
-import { AdMob, RewardedAdOptions, AdLoadInfo } from '@capacitor-community/admob';
+import { AdMob } from '@capacitor-community/admob';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 
@@ -237,18 +237,18 @@ function PredictionResultContent() {
     }
 
     try {
-      const options: RewardedAdOptions = {
+      const options = {
         adId: 'ca-app-pub-3940256099942544/5224354917', // Test ID
         isTesting: true,
       };
       await AdMob.prepareRewardVideoAd(options);
       await AdMob.showRewardVideoAd();
       
-      AdMob.addListener('rewardedVideoAdDismissed', (info: AdLoadInfo) => {
+      AdMob.addListener('rewardedVideoAdDismissed', () => {
         localStorage.setItem(adShownKey, today);
         navigateToDetailedAnalysis();
       });
-      AdMob.addListener('rewardedVideoAdFailedToLoad', (info: AdLoadInfo) => {
+      AdMob.addListener('rewardedVideoAdFailedToLoad', (_info: any) => {
         console.log('Rewarded ad failed to load, navigating directly.');
         navigateToDetailedAnalysis();
       });
@@ -311,10 +311,10 @@ function PredictionResultContent() {
           <div className="relative">
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="w-10 h-10 flex items-center justify-center bg-card rounded-full overflow-hidden"
+              className="w-10 h-10 flex items-center justify-center bg-card rounded-full overflow-hidden relative"
             >
               {userData?.profilePictureUrl ? (
-                <Image src={userData.profilePictureUrl} alt="Profile" fill objectFit="cover" />
+                <Image src={userData.profilePictureUrl} alt="Profile" fill style={{ objectFit: 'cover' }} />
               ) : (
                 <i className="ri-user-line text-foreground text-lg"></i>
               )}

@@ -276,7 +276,17 @@ interface GeneratePredictionOptions {
 
 export function generatePrediction(options: GeneratePredictionOptions): object {
     const { firstName, dob } = options;
+
+    if (!dob || typeof dob !== 'string' || dob.split('-').length !== 3) {
+        throw new Error('Invalid or missing date of birth. Expected format: DD-MM-YYYY');
+    }
+
     const [day, month, year] = dob.split('-').map(Number);
+    
+    if (isNaN(day) || isNaN(month) || isNaN(year)) {
+        throw new Error('Invalid date components. Please ensure the date is numeric.');
+    }
+
     const today = new Date();
 
     // Core Numbers

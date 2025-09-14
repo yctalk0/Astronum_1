@@ -15,6 +15,7 @@ export interface UserProfile {
     profilePictureUrl?: string;
     fcmToken?: string;
     notificationsEnabled?: boolean;
+    timezone?: string;
     createdAt: any;
 }
 

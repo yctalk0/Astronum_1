@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDailyPredictionFlow } from '@/ai/flows/get-daily-prediction';
+import { getDailyPrediction } from '@/ai/flows/get-daily-prediction';
 import { DailyPredictionInputSchema } from '@/ai/flows/schemas';
 
 export async function POST(req: NextRequest) {
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Run the prediction function with the validated input
-    const prediction = await getDailyPredictionFlow(validatedInput.data);
+    const prediction = await getDailyPrediction(validatedInput.data);
     
     // Return the generated prediction
     return NextResponse.json(prediction);

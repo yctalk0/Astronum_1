@@ -96,6 +96,21 @@ export default function ProfilePage() {
         setLoading(true);
         const userData = await getUserData(user.uid);
         if (userData) {
+          // --- Timezone Auto-Update ---
+          // If the user's timezone isn't stored or has changed, update it in Firestore.
+          // This is a good-enough approach for most cases. A more robust solution
+          // might involve asking for confirmation if it changes, but this is seamless.
+          const currentTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          if (userData.timezone !== currentTimezone) {
+            try {
+              await updateUserProfile(user.uid, { timezone: currentTimezone });
+              // Update local state to prevent re-triggering on every render
+              userData.timezone = currentTimezone;
+            } catch (error) {
+              console.warn("Could not auto-update user timezone:", error);
+            }
+          }
+          
           setProfile(userData);
           setFirstName(userData.firstName);
           setLastName(userData.lastName);
@@ -264,9 +279,9 @@ export default function ProfilePage() {
         {/* Profile Image Section */}
         <div className="bg-card backdrop-blur-sm rounded-2xl p-4 my-4 border border-border">
           <div className="text-center">
-            <div className="w-20 h-20 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3 relative overflow-hidden">
+          <div className="w-20 h-20 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3 relative overflow-hidden">
               {profilePictureUrl ? (
-                  <Image src={profilePictureUrl} alt="Profile" layout="fill" objectFit="cover" />
+                  <Image src={profilePictureUrl} alt="Profile" fill style={{ objectFit: 'cover' }} />
               ) : (
                 <i className="ri-user-line text-primary-foreground text-2xl"></i>
               )}
