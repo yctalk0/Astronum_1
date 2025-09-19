@@ -87,19 +87,32 @@ jobs:
         env:
           GIT_EMAIL: actions@github.com
           GIT_NAME: github-actions
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # if the apk wasn't built, skip
           if [ ! -f apk_output/app-debug.apk ]; then
             echo "APK not found, skipping commit."
             exit 0
           fi
+          
+          # Clone the target repository
+          git clone https://yctalk0:${GH_TOKEN}@github.com/yctalk0/Astronum_1.git target_repo
+          cd target_repo
+
           git config user.email "$GIT_EMAIL"
           git config user.name "$GIT_NAME"
-          git checkout -b apk/debug-apk || git checkout apk/debug-apk || true
+
+          # Create or switch to the apk/debug-apk branch
+          git checkout -b apk/debug-apk || git checkout apk/debug-apk
+
+          # Copy the APK into the cloned repo
           mkdir -p apk
-          cp apk_output/app-debug.apk apk/app-debug.apk
+          cp ../apk_output/app-debug.apk apk/app-debug.apk
+          
+          # Add, commit, and push the APK
           git add apk/app-debug.apk
-          # Use a timestamped commit message
           git commit -m "Add debug APK (CI build) - $(date -u +"%Y-%m-%dT%H:%M:%SZ")" || echo "No changes to commit"
-          # Push using the automatic token available to the runner
-          git push --set-upstream origin HEAD --force || echo "Push failed"
+          git push --set-upstream origin apk/debug-apk --force || echo "Push failed"
+          
+          echo "APK has been pushed to the apk/debug-apk branch of the yctalk0/Astronum_1 repository."
+

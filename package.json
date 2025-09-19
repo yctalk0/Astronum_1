@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@capacitor-community/admob": "^7.0.3",
-    "@capacitor/android": "^6.0.0",
+    "@capacitor/android": "^6.2.1",
     "@capacitor/ios": "^6.0.0",
     "@capacitor/push-notifications": "^6.0.0",
     "@genkit-ai/firebase": "^1.16.1",
@@ -68,8 +68,8 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.0.0",
-    "@capacitor/core": "^6.0.0",
+    "@capacitor/cli": "^6.2.1",
+    "@capacitor/core": "^6.2.1",
     "@tailwindcss/typography": "^0.5.13",
     "@types/node": "^20.19.14",
     "@types/react": "^18",
