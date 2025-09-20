@@ -1,5 +1,3 @@
-
-
 // src/lib/numerology.ts
 
 /**
@@ -186,4 +184,31 @@ export function calculatePersonalDay(personalMonth: number, currentDay: number):
   if (isNaN(personalMonth)) return NaN;
   const total = personalMonth + REDUCE(currentDay);
   return REDUCE(total);
+}
+export function getMostCompatibleNumbers(psychicNumber: number, lifePathNumber: number): number[] {
+    let compatibleNumbers: number[] = [];
+
+    // Example compatibility logic (can be replaced with a more detailed system)
+    const compatibility: { [key: number]: number[] } = {
+        1: [2, 3, 9],
+        2: [1, 5, 6],
+        3: [1, 2, 9],
+        4: [5, 6, 8],
+        5: [1, 4, 6],
+        6: [2, 4, 5],
+        7: [3, 6, 9],
+        8: [4, 5, 7],
+        9: [1, 2, 3]
+    };
+
+    if (compatibility[psychicNumber]) {
+        compatibleNumbers = compatibility[psychicNumber];
+    }
+
+    // Special condition for Birth Number and Destiny Number being 3
+    if (psychicNumber === 3 && lifePathNumber === 3) {
+        compatibleNumbers = compatibleNumbers.filter(n => n !== 6);
+    }
+
+    return compatibleNumbers.slice(0, 3); // Ensure only three numbers are returned
 }

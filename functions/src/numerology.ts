@@ -232,15 +232,21 @@ export function getTodaysFocus(universalDay: number, destinyNumber: number, pers
 }
 
 // Step 7: Compatibility
-export function getCompatibility(birthNumber: number): { most: number[], challenging: number[] } {
-    const most = HARMONY_TRIADS[birthNumber] || [];
+export function getCompatibility(birthNumber: number, destinyNumber: number): { most: number[], challenging: number[] } {
+    let most = HARMONY_TRIADS[birthNumber] || [];
+    
+    // Special condition for Birth Number and Destiny Number being 3
+    if (birthNumber === 3 && destinyNumber === 3) {
+        most = most.filter(n => n !== 6);
+    }
+
     const challenging: number[] = [];
     for (let i = 1; i <= 9; i++) {
         if (!most.includes(i)) {
             challenging.push(i);
         }
     }
-    return { most, challenging };
+    return { most: most.slice(0, 3), challenging };
 }
 
 // Step 8: Career Suggestions
@@ -332,7 +338,7 @@ export function generatePrediction(options: GeneratePredictionOptions): object {
     const favorableActivities = favorableActivitiesList.join(', ');
 
     // Compatibility
-    const compatibility = getCompatibility(birthNumber);
+    const compatibility = getCompatibility(birthNumber, destinyNumber);
 
     // Career
     const career = getCareerSuggestions(destinyNumber);
