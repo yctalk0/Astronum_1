@@ -1,47 +1,47 @@
+// src/lib/firebaseAdmin.ts
 import admin from 'firebase-admin';
 
-const initializeFirebaseAdmin = () => {
-  if (admin.apps.length > 0) {
-    return admin.app();
-  }
+// Check if the app is already initialized to prevent errors during hot reloading
+if (!admin.apps.length) {
+  try {
+    console.log("Attempting to initialize Firebase Admin SDK...");
 
-  let serviceAccount: any = undefined;
+    const serviceAccountBase64 = process.env.FIREBASE_SERVICE_ACCOUNT_BASE64;
+    const googleAppCredentialsPath = process.env.GOOGLE_APPLICATION_CREDENTIALS;
 
-  // First, try to get from environment variable
-  if (process.env.SERVICE_ACCOUNT_KEY) {
-    try {
-      serviceAccount = JSON.parse(process.env.SERVICE_ACCOUNT_KEY);
-    } catch (err) {
-      console.error('Failed to parse SERVICE_ACCOUNT_KEY env var', err);
+    if (serviceAccountBase64) {
+      console.log("Found FIREBASE_SERVICE_ACCOUNT_BASE64. Decoding and initializing...");
+      const decodedServiceAccount = Buffer.from(serviceAccountBase64, 'base64').toString('utf-8');
+      const serviceAccount = JSON.parse(decodedServiceAccount);
+      admin.initializeApp({
+        credential: admin.credential.cert(serviceAccount),
+        // If you use Realtime Database, uncomment and set your databaseURL
+        // databaseURL: "https://your-project-id.firebaseio.com"
+      });
+      console.log('Firebase Admin SDK initialized successfully using Base64.');
+    } else if (googleAppCredentialsPath) {
+      console.log("Found GOOGLE_APPLICATION_CREDENTIALS. Initializing...");
+      // For this to work, the GOOGLE_APPLICATION_CREDENTIALS environment variable
+      // must point to the *actual path* of your serviceAccountKey.json file.
+      // And the file must exist at that path during runtime (for API routes).
+      admin.initializeApp({
+        credential: admin.credential.applicationDefault(),
+      });
+      console.log('Firebase Admin SDK initialized successfully using GOOGLE_APPLICATION_CREDENTIALS.');
+    } else {
+      throw new Error('Firebase Admin SDK service account credentials are not available in environment variables (FIREBASE_SERVICE_ACCOUNT_BASE64 or GOOGLE_APPLICATION_CREDENTIALS).');
     }
-  }
-  // Fallback to local file if env var not present/valid
-  else {
-    try {
-      // The serviceAccountKey.json file is expected to be in the project root
-      serviceAccount = require('../../serviceAccountKey.json');
-    } catch (e) {
-      console.error(
-        'serviceAccountKey.json not found and SERVICE_ACCOUNT_KEY not provided.',
-        e,
-      );
-    }
-  }
 
-  if (serviceAccount) {
-    return admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount),
-    });
-  } else {
-    // Throw an error to prevent the app from running without proper authentication
-    throw new Error(
-      'Firebase Admin SDK initialization failed: Service account credentials are not available.',
-    );
+  } catch (error: any) {
+    console.error('Firebase Admin SDK initialization failed:', error.message);
+    // During build, an unhandled error here will stop the build process.
+    // It's important that this error is thrown so the build clearly fails if setup is incorrect.
+    throw new Error(`Firebase Admin SDK initialization failed: ${error.message}`);
   }
-};
+} else {
+  console.log("Firebase Admin SDK already initialized.");
+}
 
-const app = initializeFirebaseAdmin();
-const db = admin.firestore();
-const auth = admin.auth();
-
-export { app, db, auth };
+export default admin;
+export const auth = admin.auth();
+export const db = admin.firestore();
