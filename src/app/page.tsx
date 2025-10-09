@@ -71,27 +71,27 @@ export default function UserForm() {
   }, [router]);
 
   useEffect(() => {
-    if (authLoading || step === 2 || !recaptchaContainerRef.current) return;
-
-    const setupRecaptcha = () => {
-        // Instead of calling .clear(), we ensure the container is empty.
-        if (recaptchaContainerRef.current) {
-          recaptchaContainerRef.current.innerHTML = '';
+    if (authLoading || !recaptchaContainerRef.current) return;
+  
+    // Only set up reCAPTCHA on the first step to avoid re-initializing it
+    // when the user is on the OTP step.
+    if (step === 1 && !window.recaptchaVerifier) {
+      // Clear any previous verifier instances to avoid conflicts
+      if (recaptchaContainerRef.current) {
+        recaptchaContainerRef.current.innerHTML = '';
+      }
+      
+      window.recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
+        'size': 'invisible',
+        'callback': (response: any) => {
+          console.log('reCAPTCHA solved, indicating user is legitimate.');
+        },
+        'expired-callback': () => {
+          setError('reCAPTCHA expired. Please try sending the OTP again.');
         }
-
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current!, {
-            'size': 'invisible',
-            'callback': (response: any) => {
-                console.log('reCAPTCHA solved, indicating user is legitimate.');
-            },
-            'expired-callback': () => {
-                setError('reCAPTCHA expired. Please try sending the OTP again.');
-            }
-        });
+      });
+      window.recaptchaVerifier.render(); // Explicitly render the verifier
     }
-
-    setupRecaptcha();
-
   }, [auth, authLoading, step]);
 
   const handleNextStep = () => {
@@ -402,6 +402,9 @@ export default function UserForm() {
                             Resend Code
                         </Button>
                     </div>
+                    <div className="mt-6">
+                        <AdMobBanner />
+                    </div>
                 </div>
             )}
         </CardContent>
@@ -409,5 +412,3 @@ export default function UserForm() {
     </div>
   );
 }
-
-    
