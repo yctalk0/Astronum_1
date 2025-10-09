@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { updatePassword } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import imageCompression from 'browser-image-compression';
+import AdMobBanner from '@/components/admob-banner';
 
 
 export default function ProfilePage() {
@@ -380,9 +381,7 @@ export default function ProfilePage() {
           </div>
           
           <div className="my-4">
-              <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
-                  <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
-              </div>
+              <AdMobBanner adId="ca-app-pub-5614674834657815/6324677958" />
           </div>
 
           {/* Notification Settings */}
