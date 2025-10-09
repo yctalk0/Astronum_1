@@ -3,19 +3,21 @@
 import { useEffect } from 'react';
 import { AdMob, BannerAdOptions, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
 
-const AdMobBanner = () => {
+interface AdMobBannerProps {
+  adId: string;
+}
+
+const AdMobBanner = ({ adId }: AdMobBannerProps) => {
   useEffect(() => {
     const showBanner = async () => {
       try {
        await AdMob.initialize({});
-       // BannerAdOptions type from the Capacitor plugin can be a namespace in some builds.
-       // Use a looser local type here to avoid TS conflicts with the plugin typings.
-       const options: any = {
-         adId: 'ca-app-pub-5614674834657815/8791059196',
+       const options: BannerAdOptions = {
+         adId: adId,
          adSize: BannerAdSize.ADAPTIVE_BANNER,
          position: BannerAdPosition.BOTTOM_CENTER,
          margin: 0,
-         isTesting: false,
+         isTesting: false, // Set to false for production ads
        };
        await AdMob.showBanner(options);
      } catch (e) {
@@ -24,7 +26,12 @@ const AdMobBanner = () => {
    };
 
     showBanner();
-  }, []);
+
+    // Hide banner on component unmount
+    return () => {
+        AdMob.hideBanner().catch(e => console.error("Error hiding banner", e));
+    }
+  }, [adId]);
 
   return (
     <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">

@@ -71,26 +71,34 @@ export default function UserForm() {
   }, [router]);
 
   useEffect(() => {
-    if (authLoading || !recaptchaContainerRef.current) return;
+    if (typeof window === 'undefined' || authLoading) return;
   
-    // Only set up reCAPTCHA on the first step to avoid re-initializing it
-    // when the user is on the OTP step.
-    if (step === 1 && !window.recaptchaVerifier) {
-      // Clear any previous verifier instances to avoid conflicts
-      if (recaptchaContainerRef.current) {
-        recaptchaContainerRef.current.innerHTML = '';
+    const setupRecaptcha = () => {
+      if (!recaptchaContainerRef.current) {
+        // If the container is not ready, wait a bit and retry.
+        setTimeout(setupRecaptcha, 100);
+        return;
       }
       
-      window.recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
-        'size': 'invisible',
-        'callback': (response: any) => {
-          console.log('reCAPTCHA solved, indicating user is legitimate.');
-        },
-        'expired-callback': () => {
-          setError('reCAPTCHA expired. Please try sending the OTP again.');
-        }
-      });
-      window.recaptchaVerifier.render(); // Explicitly render the verifier
+      if (!window.recaptchaVerifier) {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, recaptchaContainerRef.current, {
+          'size': 'invisible',
+          'callback': (response: any) => {
+            console.log('reCAPTCHA solved.');
+          },
+          'expired-callback': () => {
+            setError('reCAPTCHA expired. Please try sending the OTP again.');
+          }
+        });
+        window.recaptchaVerifier.render().catch((err) => {
+          console.error("reCAPTCHA render error:", err);
+          setError("Failed to initialize reCAPTCHA. Please refresh and try again.");
+        });
+      }
+    }
+  
+    if (step === 1) {
+      setupRecaptcha();
     }
   }, [auth, authLoading, step]);
 
@@ -355,7 +363,7 @@ export default function UserForm() {
                   {loading ? 'Sending OTP...' : 'Get OTP'}
                 </Button>
                 <div className="mt-6">
-                  <AdMobBanner />
+                  <AdMobBanner adId="ca-app-pub-5614674834657815/8791059196" />
                 </div>
               </div>
             )}
@@ -403,7 +411,7 @@ export default function UserForm() {
                         </Button>
                     </div>
                     <div className="mt-6">
-                        <AdMobBanner />
+                        <AdMobBanner adId="ca-app-pub-5614674834657815/8791059196" />
                     </div>
                 </div>
             )}

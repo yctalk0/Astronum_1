@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { AdMob } from '@capacitor-community/admob';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
+import AdMobBanner from '@/components/admob-banner';
 
 function PredictionResultContent() {
   const [user, setUser] = useState<User | null>(null);
@@ -419,9 +420,7 @@ function PredictionResultContent() {
 
         {/* Ad Banner Placeholder */}
         <div className="mb-4">
-            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
-                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
-            </div>
+            <AdMobBanner adId="ca-app-pub-5614674834657815/9912569172" />
         </div>
         
         {/* Favorable Activities */}
@@ -496,9 +495,7 @@ function PredictionResultContent() {
 
         {/* Ad Banner Placeholder */}
         <div className="mb-6">
-            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
-                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
-            </div>
+             <AdMobBanner adId="ca-app-pub-5614674834657815/9912569172" />
         </div>
 
         {/* Get Detailed Analysis Button */}
