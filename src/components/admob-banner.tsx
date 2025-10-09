@@ -27,8 +27,8 @@ const AdMobBanner = () => {
   }, []);
 
   return (
-    <div className="w-full h-14 bg-gray-200 rounded-lg flex items-center justify-center">
-      <p className="text-gray-500 text-sm">Ad loading...</p>
+    <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+      <p className="text-muted-foreground text-sm">Ad loading...</p>
     </div>
   );
 };
