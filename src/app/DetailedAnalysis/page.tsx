@@ -411,9 +411,7 @@ function DetailedAnalysisContent() {
 
         {/* Ad Banner Placeholder */}
         <div className="my-4">
-            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
-                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
-            </div>
+            <AdMobBanner adId="ca-app-pub-5614674834657815/5203167976" />
         </div>
 
         {/* Career Guidance */}
