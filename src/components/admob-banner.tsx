@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from 'react';
-import { AdMob, BannerAdOptions, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
+import { AdMob, type BannerAdOptions, BannerAdSize, BannerAdPosition } from '@capacitor-community/admob';
 
 interface AdMobBannerProps {
   adId: string;
