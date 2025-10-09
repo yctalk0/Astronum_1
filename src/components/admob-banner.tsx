@@ -11,7 +11,7 @@ const AdMobBanner = () => {
        // BannerAdOptions type from the Capacitor plugin can be a namespace in some builds.
        // Use a looser local type here to avoid TS conflicts with the plugin typings.
        const options: any = {
-         adId: 'ca-app-pub-5614674834657815/3159458565',
+         adId: 'ca-app-pub-5614674834657815/8791059196',
          adSize: BannerAdSize.ADAPTIVE_BANNER,
          position: BannerAdPosition.BOTTOM_CENTER,
          margin: 0,
