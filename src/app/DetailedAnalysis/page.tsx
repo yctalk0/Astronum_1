@@ -9,7 +9,6 @@ import { auth } from '@/lib/firebase';
 import { getUserData, UserProfile } from '@/services/user';
 import AuspiciousTimings from '@/components/auspicious-timings';
 import { DailyPredictionOutput } from '@/ai/flows/schemas';
-import AdMobBanner from '@/components/admob-banner';
 
 const colorNameToHex: { [key: string]: string } = {
     "Gold": "#FFD700", "Silver": "#C0C0C0", "Yellow": "#FFFF00",
@@ -233,7 +232,9 @@ function DetailedAnalysisContent() {
       <div className="px-4 pb-6">
         {/* Ad Banner Placeholder Top */}
         <div className="my-4">
-            <AdMobBanner />
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
         </div>
 
         {/* Personal Numbers Overview */}
@@ -293,7 +294,9 @@ function DetailedAnalysisContent() {
         
         {/* Ad Banner Placeholder Middle */}
         <div className="my-4">
-            <AdMobBanner />
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
         </div>
 
         {/* Auspicious Timings */}
@@ -305,7 +308,9 @@ function DetailedAnalysisContent() {
 
         {/* Ad Banner Placeholder */}
         <div className="my-4">
-            <AdMobBanner />
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
         </div>
 
         {/* Destiny Number Analysis */}
@@ -411,7 +416,9 @@ function DetailedAnalysisContent() {
 
         {/* Ad Banner Placeholder */}
         <div className="my-4">
-            <AdMobBanner />
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
         </div>
 
         {/* Career Guidance */}
@@ -446,7 +453,9 @@ function DetailedAnalysisContent() {
 
         {/* Ad Banner Placeholder Bottom */}
         <div className="my-4">
-            <AdMobBanner />
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
         </div>
       </div>
     </div>

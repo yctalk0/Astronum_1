@@ -13,6 +13,7 @@ const AdMobBanner = () => {
        const options: any = {
          adId: 'ca-app-pub-5614674834657815/3159458565',
          adSize: BannerAdSize.ADAPTIVE_BANNER,
+         position: BannerAdPosition.BOTTOM_CENTER,
          margin: 0,
          isTesting: false,
        };
@@ -25,7 +26,11 @@ const AdMobBanner = () => {
     showBanner();
   }, []);
 
-  return null;
+  return (
+    <div className="w-full h-14 bg-gray-200 rounded-lg flex items-center justify-center">
+      <p className="text-gray-500 text-sm">Ad loading...</p>
+    </div>
+  );
 };
 
 export default AdMobBanner;

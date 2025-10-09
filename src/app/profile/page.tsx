@@ -17,7 +17,6 @@ import { Input } from '@/components/ui/input';
 import { updatePassword } from 'firebase/auth';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import imageCompression from 'browser-image-compression';
-import AdMobBanner from '@/components/admob-banner';
 
 
 export default function ProfilePage() {
@@ -381,7 +380,9 @@ export default function ProfilePage() {
           </div>
           
           <div className="my-4">
-              <AdMobBanner />
+              <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                  <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+              </div>
           </div>
 
           {/* Notification Settings */}
@@ -409,7 +410,9 @@ export default function ProfilePage() {
           </div>
           
           <div className="my-4">
-              <AdMobBanner />
+              <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                  <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+              </div>
           </div>
 
           {/* App Preferences */}
@@ -445,7 +448,9 @@ export default function ProfilePage() {
           </div>
           
           <div className="my-4">
-              <AdMobBanner />
+              <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                  <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+              </div>
           </div>
 
           {/* Privacy & Security */}
@@ -591,7 +596,9 @@ export default function ProfilePage() {
           </div>
         </form>
         <div className="my-4">
-            <AdMobBanner />
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
         </div>
       </div>
     </div>

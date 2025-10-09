@@ -354,9 +354,6 @@ export default function UserForm() {
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {loading ? 'Sending OTP...' : 'Get OTP'}
                 </Button>
-                <div className="my-4">
-                  <AdMobBanner />
-                </div>
               </div>
             )}
 

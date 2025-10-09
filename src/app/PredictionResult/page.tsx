@@ -13,7 +13,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getMessaging, getToken } from "firebase/messaging";
 import { Button } from '@/components/ui/button';
-import AdMobBanner from '@/components/admob-banner';
 import { AdMob } from '@capacitor-community/admob';
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
@@ -420,7 +419,9 @@ function PredictionResultContent() {
 
         {/* Ad Banner Placeholder */}
         <div className="mb-4">
-            <AdMobBanner />
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
         </div>
         
         {/* Favorable Activities */}
@@ -495,7 +496,9 @@ function PredictionResultContent() {
 
         {/* Ad Banner Placeholder */}
         <div className="mb-6">
-            <AdMobBanner />
+            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
+                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
+            </div>
         </div>
 
         {/* Get Detailed Analysis Button */}

@@ -3,7 +3,6 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { AuthProvider } from '@/components/auth-provider';
 import { ThemeProvider } from '@/components/theme-provider';
-import AdMobBanner from '@/components/admob-banner';
 
 export const metadata: Metadata = {
   title: 'Astronum',
@@ -47,7 +46,6 @@ export default function RootLayout({
           </AuthProvider>
         </ThemeProvider>
         <Toaster />
-        <AdMobBanner />
       </body>
     </html>
   );
