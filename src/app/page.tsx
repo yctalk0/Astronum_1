@@ -15,6 +15,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2 } from 'lucide-react';
 import Image from 'next/image';
+import AdMobBanner from '@/components/admob-banner';
 
 // Extend the Window interface
 declare global {
@@ -353,6 +354,9 @@ export default function UserForm() {
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {loading ? 'Sending OTP...' : 'Get OTP'}
                 </Button>
+                <div className="my-4">
+                  <AdMobBanner />
+                </div>
               </div>
             )}
 
@@ -401,9 +405,7 @@ export default function UserForm() {
                 </div>
             )}
              <div className="mt-6">
-                <div className="w-full h-14 bg-gray-200 rounded-lg flex items-center justify-center">
-                    <p className="text-gray-500 text-sm">Ad banner placeholder</p>
-                </div>
+                <AdMobBanner />
             </div>
         </CardContent>
       </Card>
