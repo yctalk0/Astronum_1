@@ -10,6 +10,9 @@ const config: CapacitorConfig = {
       presentationOptions: ["badge", "sound", "alert"],
     },
   },
+  server: {
+    hostname: 'mobile.app'
+  }
 };
 
 export default config;
