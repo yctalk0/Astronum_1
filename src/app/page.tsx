@@ -71,7 +71,7 @@ export default function UserForm() {
   }, [router]);
 
   useEffect(() => {
-    if (authLoading || step === 2) return; 
+    if (authLoading || step === 2 || !recaptchaContainerRef.current) return;
 
     const setupRecaptcha = () => {
         // Instead of calling .clear(), we ensure the container is empty.
@@ -354,6 +354,9 @@ export default function UserForm() {
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   {loading ? 'Sending OTP...' : 'Get OTP'}
                 </Button>
+                <div className="mt-6">
+                  <AdMobBanner />
+                </div>
               </div>
             )}
 
@@ -401,11 +404,10 @@ export default function UserForm() {
                     </div>
                 </div>
             )}
-             <div className="mt-6">
-                <AdMobBanner />
-            </div>
         </CardContent>
       </Card>
     </div>
   );
 }
+
+    
