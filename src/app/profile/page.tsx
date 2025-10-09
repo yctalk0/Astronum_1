@@ -445,7 +445,7 @@ export default function ProfilePage() {
           </div>
           
           <div className="my-4">
-              <AdMobBanner adId="ca-app-pub-5614674834657815/7446187937" />
+              <AdMobBanner adId="ca-app-pub-5614674834657815/3506942923" />
           </div>
 
           {/* Privacy & Security */}
