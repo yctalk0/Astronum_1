@@ -445,9 +445,7 @@ export default function ProfilePage() {
           </div>
           
           <div className="my-4">
-              <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
-                  <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
-              </div>
+              <AdMobBanner adId="ca-app-pub-5614674834657815/7446187937" />
           </div>
 
           {/* Privacy & Security */}
@@ -593,9 +591,7 @@ export default function ProfilePage() {
           </div>
         </form>
         <div className="my-4">
-            <div className="w-full h-14 bg-card rounded-lg flex items-center justify-center border border-border">
-                <p className="text-muted-foreground text-sm">Ad banner placeholder</p>
-            </div>
+            <AdMobBanner adId="ca-app-pub-5614674834657815/7446187937" />
         </div>
       </div>
     </div>
