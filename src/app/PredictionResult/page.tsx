@@ -495,7 +495,7 @@ function PredictionResultContent() {
 
         {/* Ad Banner Placeholder */}
         <div className="mb-6">
-             <AdMobBanner adId="ca-app-pub-5614674834657815/9912569172" />
+             <AdMobBanner adId="ca-app-pub-5614674834657815/8599487503" />
         </div>
 
         {/* Get Detailed Analysis Button */}
